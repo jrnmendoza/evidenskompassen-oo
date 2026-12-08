@@ -1,6 +1,6 @@
 # Mejlutkast · Betatest av Evidenskompassen (Operation Ortopedi)
 
-> **Innan du skickar:** Byt ut `[LÄNK TILL APPEN]` mot din publicerade GitHub Pages-länk samt `[DATUM]` och `[DITT NAMN]`.
+> **Innan du skickar:** Byt bara ut `[DATUM]` och `[DITT NAMN]` nedan — länken till appen är redan ifylld (`https://jrnmendoza.github.io/evidenskompassen-oo/`).
 
 ## Förslag på ämnesrad
 - **Alternativ A:** `Vill du betatesta ett nytt litet verktyg för vår Journal Club på OO? (3 min)`
@@ -64,9 +64,9 @@ För att undvika att man bara svarar "det som låter bäst i teorin" finns två 
 | **Snabbare artikelval** | De 34 förvalda PubMed-kandidaterna med färdiga diskussionsfrågor sparar tid när vi ska förbereda kommande träffar. |
 
 ### Så här betatestar du (tar ca 3–5 minuter)
-1. Öppna appen här: **[LÄNK TILL APPEN]** *(funkar både i mobilen och på datorn)*
-2. Välj din yrkesroll och testa gärna **En dag på OO · Dialog** (eller **Snabbduellen**).
-3. Kika också kort på flikarna **Insikter** och **Artiklar** efteråt.
+1. Öppna appen här: **https://jrnmendoza.github.io/evidenskompassen-oo/** *(funkar direkt i mobilen eller datorn, ingen inloggning)*
+2. Välj först din yrkesroll (Op-ssk, An-ssk eller USK) och välj sedan **En dag på OO · Dialog** (eller **Snabbduellen**).
+3. Lägg dina **3 JC-polletter** på slutet så sparas ditt anonyma svar automatiskt i den gemensamma översikten, och kika gärna på flikarna **Insikter** och **Artiklar** efteråt.
 
 ### Vad jag gärna vill ha din ärliga feedback på
 Svara gärna kort på det här mejlet senast **[DATUM]** med dina tankar kring:
