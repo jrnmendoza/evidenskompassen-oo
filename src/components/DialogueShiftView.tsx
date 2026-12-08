@@ -66,7 +66,7 @@ interface DialogueShiftViewProps {
 
 type ThreadItem =
   | { kind: 'character'; speaker: CharacterId; text: string; key: string }
-  | { kind: 'player'; text: string; key: string };
+  | { kind: 'player'; label: string; detail: string; key: string };
 
 const BALANCE_META: Array<{
   key: keyof WorkdayBalance;
@@ -672,7 +672,8 @@ export function DialogueShiftView({
   if (pickedTurn1) {
     thread.push({
       kind: 'player',
-      text: pickedTurn1.spokenReply,
+      label: pickedTurn1.label,
+      detail: pickedTurn1.spokenReply,
       key: `${currentScene.id}-p1`,
     });
     pickedTurn1.characterReactions.forEach((line, i) => {
@@ -688,7 +689,8 @@ export function DialogueShiftView({
   if (pickedTurn2) {
     thread.push({
       kind: 'player',
-      text: pickedTurn2.spokenReply,
+      label: pickedTurn2.label,
+      detail: pickedTurn2.spokenReply,
       key: `${currentScene.id}-p2`,
     });
     thread.push({
@@ -773,9 +775,10 @@ export function DialogueShiftView({
                       }}
                     >
                       <div className="dialogue-speaker" style={{ color: roleMeta.color }}>
-                        Du · {roleMeta.label}
+                        Ditt val · {roleMeta.label}
                       </div>
-                      <p className="dialogue-text">”{item.text}”</p>
+                      <p className="dialogue-choice-title">{item.label}</p>
+                      <p className="dialogue-choice-detail">{item.detail}</p>
                     </div>
                   </motion.div>
                 );
@@ -810,9 +813,9 @@ export function DialogueShiftView({
           {!pickedTurn1 && (
             <div className="dialogue-prompt-area">
               <div className="dialogue-prompt-label">
-                Det finns inget givet facit — hur svarar du?
+                Det finns inget givet facit — hur väljer du att prioritera i läget?
               </div>
-              <div className="rpg-choices" role="group" aria-label="Välj ditt svar i situationen">
+              <div className="rpg-choices" role="group" aria-label="Välj hur du prioriterar i situationen">
                 {turn1Choices.map((choice) => (
                   <button
                     key={choice.id}
@@ -821,7 +824,7 @@ export function DialogueShiftView({
                     onClick={() => handlePickTurn1(choice)}
                   >
                     <span className="rpg-choice-label">{choice.label}</span>
-                    <span className="rpg-choice-detail">”{choice.spokenReply}”</span>
+                    <span className="rpg-choice-detail">{choice.spokenReply}</span>
                   </button>
                 ))}
               </div>
@@ -836,8 +839,8 @@ export function DialogueShiftView({
               animate={{ opacity: 1, transform: 'translateY(0px)' }}
               transition={{ duration: 0.22, ease: [0.23, 1, 0.32, 1] }}
             >
-              <div className="dialogue-prompt-label">Hur väger du nästa steg?</div>
-              <div className="rpg-choices" role="group" aria-label="Välj nästa steg">
+              <div className="dialogue-prompt-label">Hur väljer du att agera i nästa steg?</div>
+              <div className="rpg-choices" role="group" aria-label="Välj nästa åtgärd">
                 {turn2Choices.map((choice) => (
                   <button
                     key={choice.id}
@@ -846,7 +849,7 @@ export function DialogueShiftView({
                     onClick={() => handlePickTurn2(choice)}
                   >
                     <span className="rpg-choice-label">{choice.label}</span>
-                    <span className="rpg-choice-detail">”{choice.spokenReply}”</span>
+                    <span className="rpg-choice-detail">{choice.spokenReply}</span>
                   </button>
                 ))}
               </div>
