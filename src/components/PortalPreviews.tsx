@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { Sparkles } from 'lucide-react';
 import { prefersReducedMotion } from '../lib/sound';
+import { TopicIcon } from './TopicGraphic';
 
 const DIALOG_STOPS = [
   {
@@ -41,29 +42,53 @@ const DIALOG_STOPS = [
 const DUEL_MATCHUPS = [
   {
     id: 'm1',
+    leftId: 'positioning-safety',
+    leftColor: '#0F6B6E',
+    leftBg: '#E2F2F2',
     leftTitle: 'Positionering',
     leftSub: 'Tryck & nerver',
+    rightId: 'recovery-oncall',
+    rightColor: '#3B4C73',
+    rightBg: '#E7EBF5',
     rightTitle: '11 h dygnsvila',
     rightSub: 'Jour & ork',
   },
   {
     id: 'm2',
+    leftId: 'pediatric-ortho',
+    leftColor: '#A85D16',
+    leftBg: '#FAECD9',
     leftTitle: 'Barnortopedi',
     leftSub: 'Hypotermi & lugn',
+    rightId: 'green-or-materials',
+    rightColor: '#2E7D4F',
+    rightBg: '#E1F3E8',
     rightTitle: 'Grön OP',
     rightSub: 'Svinn & material',
   },
   {
     id: 'm3',
+    leftId: 'fasting-thirst-prep',
+    leftColor: '#0F6B6E',
+    leftBg: '#E2F2F2',
     leftTitle: 'Fasta & törst',
     leftSub: 'Muntorrhet (PPM)',
+    rightId: 'workflow-roles',
+    rightColor: '#1F5693',
+    rightBg: '#E3EEF9',
     rightTitle: '1+1+1 & ute-team',
     rightSub: 'Roller & lunch',
   },
   {
     id: 'm4',
+    leftId: 'amputation-gabapentin',
+    leftColor: '#A85D16',
+    leftBg: '#FAECD9',
     leftTitle: 'Gabapentin-SBAR',
     leftSub: 'Fantomsmärta',
+    rightId: 'psych-safety',
+    rightColor: '#1F5693',
+    rightBg: '#E3EEF9',
     rightTitle: 'Trygghet på sal',
     rightSub: 'Säga ifrån',
   },
@@ -168,13 +193,23 @@ export function DuelPortalVisual({ topicCount }: { topicCount: number }) {
             transition={{ duration: 0.24, ease: [0.23, 1, 0.32, 1] }}
           >
             <span className="mini-duel-card is-left">
-              <strong>{pair.leftTitle}</strong>
-              <small>{pair.leftSub}</small>
+              <span className="mini-duel-icon" style={{ background: pair.leftBg }}>
+                <TopicIcon topicId={pair.leftId} size={18} color={pair.leftColor} />
+              </span>
+              <span>
+                <strong>{pair.leftTitle}</strong>
+                <small>{pair.leftSub}</small>
+              </span>
             </span>
             <span className="mini-duel-vs">eller</span>
             <span className="mini-duel-card is-right">
-              <strong>{pair.rightTitle}</strong>
-              <small>{pair.rightSub}</small>
+              <span className="mini-duel-icon" style={{ background: pair.rightBg }}>
+                <TopicIcon topicId={pair.rightId} size={18} color={pair.rightColor} />
+              </span>
+              <span>
+                <strong>{pair.rightTitle}</strong>
+                <small>{pair.rightSub}</small>
+              </span>
             </span>
           </motion.div>
         </AnimatePresence>

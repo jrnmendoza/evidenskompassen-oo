@@ -21,6 +21,7 @@ import {
   supportsFineHover,
 } from '../lib/sound';
 import type { RoleId, TopicCard, VoteChoice } from '../types';
+import { PILLAR_THEMES, TopicCardArtHeader, TopicIcon } from './TopicGraphic';
 
 interface TopicDuelProps {
   role: RoleId;
@@ -297,18 +298,30 @@ export function TopicDuel({
               const picked = tokenPicks[topic.id];
               const isCapped = !picked && tokensUsed >= MAX_TOKENS;
               const originBadge = ORIGIN_BADGE[topic.origin];
+              const theme = PILLAR_THEMES[topic.pillar] ?? PILLAR_THEMES.clinical_safety;
               return (
                 <div
                   key={topic.id}
                   className={`epilogue-vote-row ${picked ? 'is-tokened' : ''} ${isCapped ? 'is-capped' : ''}`}
                 >
-                  <div className="epilogue-vote-info">
-                    <div style={{ fontWeight: 700, fontSize: '0.94rem' }}>{topic.title}</div>
-                    <div className="epilogue-trace-meta">
-                      <span className={`pill ${originBadge.cls}`} style={{ fontSize: '0.7rem', padding: '2px 7px' }}>
-                        {originBadge.label}
-                      </span>
-                      <span>{PILLAR_LABELS[topic.pillar]}</span>
+                  <div className="finalist-row-lead">
+                    <span
+                      className="finalist-emblem"
+                      style={{
+                        background: theme.bgStart,
+                        borderColor: theme.border,
+                      }}
+                    >
+                      <TopicIcon topicId={topic.id} size={22} color={theme.accent} />
+                    </span>
+                    <div className="epilogue-vote-info">
+                      <div style={{ fontWeight: 700, fontSize: '0.94rem' }}>{topic.title}</div>
+                      <div className="epilogue-trace-meta">
+                        <span className={`pill ${originBadge.cls}`} style={{ fontSize: '0.7rem', padding: '2px 7px' }}>
+                          {originBadge.label}
+                        </span>
+                        <span>{PILLAR_LABELS[topic.pillar]}</span>
+                      </div>
                     </div>
                   </div>
                   <div className="epilogue-vote-pills" role="group" aria-label={topic.title}>
@@ -397,45 +410,49 @@ export function TopicDuel({
           disabled={Boolean(pickedInRound)}
           onClick={() => handlePickWinner(topic.id)}
         >
-          <div className="duel-card-top">
-            <span className={`pill ${originBadge.cls}`}>{originBadge.label}</span>
-            <span className="deck-card-pillar">{PILLAR_LABELS[topic.pillar]}</span>
-          </div>
+          <TopicCardArtHeader
+            topic={topic}
+            originLabel={originBadge.label}
+            originClass={originBadge.cls}
+            pillarLabel={PILLAR_LABELS[topic.pillar]}
+          />
 
-          <div className="duel-card-body">
-            <h3>{topic.title}</h3>
-            <p className="duel-card-subtitle">{topic.subtitle}</p>
-          </div>
+          <div className="duel-card-inner">
+            <div className="duel-card-body">
+              <h3>{topic.title}</h3>
+              <p className="duel-card-subtitle">{topic.subtitle}</p>
+            </div>
 
-          <div className="duel-card-why">
-            <Info size={14} aria-hidden="true" />
-            <span>{topic.whyNow}</span>
-          </div>
+            <div className="duel-card-why">
+              <Info size={14} aria-hidden="true" />
+              <span>{topic.whyNow}</span>
+            </div>
 
-          <div className="duel-card-footer">
-            <span className="duel-card-status">
-              {topic.relatedArticleIds.length > 0 ? (
-                <>
-                  <BookOpen size={13} aria-hidden="true" />
-                  Tidigare berört ({topic.relatedArticleIds.length})
-                </>
-              ) : (
-                'Obeskriven lucka i JC'
-              )}
-            </span>
-            <span className="duel-pick-cta" style={{ color: roleMeta.color }}>
-              {isChosen ? (
-                <>
-                  <Check size={14} aria-hidden="true" />
-                  Vald
-                </>
-              ) : (
-                <>
-                  Välj ({side === 'A' ? '←' : '→'})
-                  <ArrowRight size={14} className="duel-pick-arrow" aria-hidden="true" />
-                </>
-              )}
-            </span>
+            <div className="duel-card-footer">
+              <span className="duel-card-status">
+                {topic.relatedArticleIds.length > 0 ? (
+                  <>
+                    <BookOpen size={13} aria-hidden="true" />
+                    Tidigare berört ({topic.relatedArticleIds.length})
+                  </>
+                ) : (
+                  'Obeskriven lucka i JC'
+                )}
+              </span>
+              <span className="duel-pick-cta" style={{ color: roleMeta.color }}>
+                {isChosen ? (
+                  <>
+                    <Check size={14} aria-hidden="true" />
+                    Vald
+                  </>
+                ) : (
+                  <>
+                    Välj ({side === 'A' ? '←' : '→'})
+                    <ArrowRight size={14} className="duel-pick-arrow" aria-hidden="true" />
+                  </>
+                )}
+              </span>
+            </div>
           </div>
         </button>
       </Tilt>
@@ -487,6 +504,30 @@ export function TopicDuel({
             background: roleMeta.color,
           }}
         />
+      </div>
+
+      <div className="duel-rounds-strip" aria-label={`Duell ${roundIdx + 1} av ${totalRounds}`}>
+        {Array.from({ length: totalRounds }, (_, i) => {
+          const isDone = i < roundIdx;
+          const isCurrent = i === roundIdx;
+          return (
+            <span
+              key={i}
+              className={`duel-round-dot tabular ${isDone ? 'is-done' : ''} ${isCurrent ? 'is-current' : ''}`}
+              style={
+                isDone || isCurrent
+                  ? {
+                      borderColor: roleMeta.color,
+                      background: isDone ? roleMeta.color : roleMeta.tint,
+                      color: isDone ? '#F6F5F1' : roleMeta.color,
+                    }
+                  : undefined
+              }
+            >
+              {isDone ? <Check size={11} aria-hidden="true" /> : i + 1}
+            </span>
+          );
+        })}
       </div>
 
       <div className="duel-prompt-box">
