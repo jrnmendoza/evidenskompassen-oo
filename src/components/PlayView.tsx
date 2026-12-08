@@ -5,32 +5,36 @@ import {
   Activity,
   ArrowLeft,
   ArrowRight,
+  BookOpen,
   Clock,
+  Compass,
   HeartHandshake,
   MessageCircle,
   Scissors,
   ShieldCheck,
-  Sparkles,
   Swords,
   Volume2,
   VolumeX,
 } from 'lucide-react';
+import { CANDIDATE_ARTICLES } from '../data/candidates';
 import { ROLES, ROLE_MAP } from '../data/roles';
 import { SCENARIOS } from '../data/scenarios';
 import {
   fireCompletionConfetti,
+  isSoundEnabled,
   playChoose,
   playComplete,
   playTap,
   playTurn,
   prefersReducedMotion,
+  setSoundEnabled,
   supportsFineHover,
 } from '../lib/sound';
 import type { GameSubmission, RoleId, TopicCard, VoteChoice } from '../types';
 import { DialogueShiftView } from './DialogueShiftView';
 import { PlaySummary } from './PlaySummary';
+import { DialogPortalVisual, DuelPortalVisual } from './PortalPreviews';
 import { ScenarioRound } from './ScenarioRound';
-import { ShiftStageHero, useSoundToggle } from './ShiftStageHero';
 import { TopicDuel } from './TopicDuel';
 
 interface PlayViewProps {
@@ -51,12 +55,14 @@ interface PlayViewProps {
 type GameMode = 'dialogue' | 'duel';
 type Phase = 'pick_role' | 'pick_mode' | 'dialogue' | 'duel' | 'scenarios' | 'summary';
 
-const CAST_AVATARS = [
-  { src: './characters/astrid.jpg', alt: 'Astrid' },
-  { src: './characters/leo-parent.jpg', alt: 'Leo och pappa' },
-  { src: './characters/colleague-new.jpg', alt: 'Sam' },
-  { src: './characters/surgeon.jpg', alt: 'Ortopedjouren' },
-];
+const ROLE_LENS_COPY: Record<RoleId, string> = {
+  op_ssk:
+    'Operationssjuksköterska — ditt perspektiv på sterilitet, positionering, material, ergonomi och samarbete på sal.',
+  an_ssk:
+    'Anestesisjuksköterska — ditt perspektiv på fasta, luftväg, hypotermi, smärtlindring och trygg övervakning.',
+  usk:
+    'Undersköterska — ditt perspektiv på patientnära omvårdnad, positionering, logistik, förflyttning och ute-team.',
+};
 
 function RoleGlyph({ id, size = 22 }: { id: RoleId; size?: number }) {
   if (id === 'op_ssk') return <Scissors size={size} aria-hidden="true" />;
@@ -78,7 +84,7 @@ export function PlayView({
   const [role, setRole] = useState<RoleId | null>(null);
   const [previewRole, setPreviewRole] = useState<RoleId | null>(null);
   const [canTilt, setCanTilt] = useState(false);
-  const [soundOn, toggleSound] = useSoundToggle();
+  const [soundOn, setSoundOn] = useState<boolean>(() => isSoundEnabled());
   const [votes, setVotes] = useState<Record<string, VoteChoice>>({});
   const [scenarioIndex, setScenarioIndex] = useState(0);
   const [scenarioAnswers, setScenarioAnswers] = useState<Record<string, string>>({});
@@ -90,6 +96,15 @@ export function PlayView({
   useEffect(() => {
     setCanTilt(supportsFineHover() && !prefersReducedMotion());
   }, []);
+
+  const toggleSound = () => {
+    setSoundOn((prev) => {
+      const next = !prev;
+      setSoundEnabled(next);
+      if (next) playTap();
+      return next;
+    });
+  };
 
   const handleSelectRole = (picked: RoleId) => {
     playChoose();
@@ -220,46 +235,101 @@ export function PlayView({
   }
 
   const activeRoleMeta = role ? ROLE_MAP[role] : null;
+  const hoverRoleMeta = previewRole ? ROLE_MAP[previewRole] : null;
 
   return (
     <section className="play-stage" aria-label="Starta din runda i Evidenskompassen">
-      {/* Compact Game Opening Stepper */}
-      <div className="opening-stepper" aria-label="Steg inför start">
-        <span className={`opening-step-pill ${phase === 'pick_role' ? 'is-current' : 'is-done'}`}>
-          <span className="opening-step-num tabular">1</span>
-          Välj din roll
-        </span>
-        <span className="opening-step-line" aria-hidden="true" />
-        <span className={`opening-step-pill ${phase === 'pick_mode' ? 'is-current' : ''}`}>
-          <span className="opening-step-num tabular">2</span>
-          Välj spelläge
-        </span>
+      {/* Compact Game Opening Stepper + Sound Toggle */}
+      <div className="opening-topbar">
+        <div className="opening-stepper" aria-label="Steg inför start">
+          <span className={`opening-step-pill ${phase === 'pick_role' ? 'is-current' : 'is-done'}`}>
+            <span className="opening-step-num tabular">1</span>
+            Välj din roll
+          </span>
+          <span className="opening-step-line" aria-hidden="true" />
+          <span className={`opening-step-pill ${phase === 'pick_mode' ? 'is-current' : ''}`}>
+            <span className="opening-step-num tabular">2</span>
+            Välj spelläge
+          </span>
+        </div>
+
+        <button
+          type="button"
+          className="btn btn-secondary btn-sm"
+          onClick={toggleSound}
+          aria-pressed={soundOn}
+          aria-label={soundOn ? 'Stäng av diskreta klickljud' : 'Slå på diskreta klickljud'}
+          title={soundOn ? 'Ljud på — klicka för tyst läge' : 'Tyst — klicka för ljud'}
+        >
+          {soundOn ? (
+            <>
+              <Volume2 size={14} aria-hidden="true" />
+              <span>Ljud på</span>
+            </>
+          ) : (
+            <>
+              <VolumeX size={14} aria-hidden="true" />
+              <span>Tyst</span>
+            </>
+          )}
+        </button>
       </div>
 
       <AnimatePresence mode="wait">
         {phase === 'pick_role' ? (
           <motion.div
             key="step-pick-role"
-            initial={{ opacity: 0, transform: 'translateY(10px)' }}
+            initial={{ opacity: 0, transform: 'translateY(8px)' }}
             animate={{ opacity: 1, transform: 'translateY(0px)' }}
-            exit={{ opacity: 0, transform: 'translateY(-8px)' }}
+            exit={{ opacity: 0, transform: 'translateY(-6px)' }}
             transition={{ duration: 0.22, ease: [0.23, 1, 0.32, 1] }}
           >
-            {/* Interactive Illustrated Shift-Preview Stage on Step 1 */}
-            <ShiftStageHero
-              previewRole={previewRole}
-              soundOn={soundOn}
-              onToggleSound={toggleSound}
-            />
+            {/* Unified Unit-Wide Atmospheric Banner (represents all of Operation Ortopedi, both modes) */}
+            <div
+              className="unit-opening-banner"
+              style={{
+                ['--banner-accent' as string]: hoverRoleMeta?.color ?? '#0F6B6E',
+              }}
+            >
+              <img
+                src="./scenes/act1-morning-or.jpg"
+                alt=""
+                className="unit-opening-bg"
+                aria-hidden="true"
+              />
+              <div className="unit-opening-scrim" aria-hidden="true" />
 
-            <div className="opening-prompt-head">
-              <h1>Vem kliver in på passet idag?</h1>
-              <p className="entry-lead">
-                Välj din yrkesroll på Operation Ortopedi — dina svar hjälper oss forma nästa
-                Journal Club helt anonymt.
-              </p>
+              <div className="unit-opening-content">
+                <div className="unit-opening-eyebrow">
+                  <Compass size={14} aria-hidden="true" />
+                  <span>Operation Ortopedi · Malmö · Journal Club</span>
+                </div>
+
+                <h1>Vem kliver in på passet idag?</h1>
+
+                <p className="unit-opening-sub" aria-live="polite">
+                  {previewRole
+                    ? ROLE_LENS_COPY[previewRole]
+                    : 'Välj din yrkesroll först — i nästa steg väljer du mellan ett kort dialogpass eller snabba dueller.'}
+                </p>
+
+                <div className="unit-pulse-chips">
+                  <span className="unit-pulse-chip tabular">
+                    {topics.length} aktuella OO-ämnen
+                  </span>
+                  <span className="unit-pulse-chip tabular">
+                    <BookOpen size={12} aria-hidden="true" />
+                    {CANDIDATE_ARTICLES.length} PubMed-studier
+                  </span>
+                  <span className="unit-pulse-chip">
+                    <ShieldCheck size={12} aria-hidden="true" />
+                    100 % anonymt
+                  </span>
+                </div>
+              </div>
             </div>
 
+            {/* Step 1 Hero Action: 3 Tactile Profession Character Cards (immediately above the fold) */}
             <div className="role-select-grid" role="list" aria-label="Välj din yrkesroll">
               {ROLES.map((item) => (
                 <Tilt
@@ -323,9 +393,9 @@ export function PlayView({
         ) : (
           <motion.div
             key="step-pick-mode"
-            initial={{ opacity: 0, transform: 'translateY(10px)' }}
+            initial={{ opacity: 0, transform: 'translateY(8px)' }}
             animate={{ opacity: 1, transform: 'translateY(0px)' }}
-            exit={{ opacity: 0, transform: 'translateY(-8px)' }}
+            exit={{ opacity: 0, transform: 'translateY(-6px)' }}
             transition={{ duration: 0.24, ease: [0.23, 1, 0.32, 1] }}
           >
             {/* Locked-in Role Identity Banner */}
@@ -358,43 +428,27 @@ export function PlayView({
                   </div>
                 </div>
 
-                <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                  <button
-                    type="button"
-                    className="btn btn-secondary btn-sm"
-                    onClick={toggleSound}
-                    aria-pressed={soundOn}
-                    aria-label={soundOn ? 'Stäng av ljud' : 'Slå på ljud'}
-                    title={soundOn ? 'Ljud på' : 'Ljud av'}
-                  >
-                    {soundOn ? (
-                      <Volume2 size={14} aria-hidden="true" />
-                    ) : (
-                      <VolumeX size={14} aria-hidden="true" />
-                    )}
-                  </button>
-                  <button
-                    type="button"
-                    className="btn btn-secondary btn-sm"
-                    onClick={handleBackToRole}
-                  >
-                    <ArrowLeft size={14} aria-hidden="true" />
-                    Byt roll
-                  </button>
-                </div>
+                <button
+                  type="button"
+                  className="btn btn-secondary btn-sm"
+                  onClick={handleBackToRole}
+                >
+                  <ArrowLeft size={14} aria-hidden="true" />
+                  Byt roll
+                </button>
               </div>
             )}
 
             <div className="opening-prompt-head">
               <h1>Hur vill du spela idag?</h1>
               <p className="entry-lead">
-                Båda lägena är helt anonyma och skickar samma rollindelade signal till{' '}
-                <strong>Insikter</strong> för nästa Journal Club.
+                Båda lägena avslutas med <strong>3 JC-polletter</strong> och skickar samma
+                anonyma, rollindelade signal direkt till <strong>Insikter</strong>.
               </p>
             </div>
 
+            {/* Step 2: Each Game Portal Owns Its Own Bespoke Live Visual Preview */}
             <div className="portal-grid" role="group" aria-label="Välj vilket spel du vill spela">
-              {/* Portal 1: En dag på OO · Dialog */}
               <Tilt
                 tiltEnable={canTilt}
                 tiltMaxAngleX={4.5}
@@ -410,27 +464,7 @@ export function PlayView({
                   className="game-portal-card is-featured"
                   onClick={() => handleLaunchMode('dialogue')}
                 >
-                  <div className="portal-visual portal-visual-story">
-                    <img
-                      src="./scenes/act1-morning-or.jpg"
-                      alt=""
-                      className="portal-visual-bg"
-                      aria-hidden="true"
-                    />
-                    <div className="portal-visual-scrim" aria-hidden="true" />
-                    <div className="portal-visual-top">
-                      <span className="pill pill-past" style={{ background: 'rgba(255,255,255,0.92)' }}>
-                        <Sparkles size={12} aria-hidden="true" />
-                        Rekommenderad
-                      </span>
-                      <span className="portal-time-chip tabular">~3 min · 4 vägval</span>
-                    </div>
-                    <div className="portal-cast-row" aria-hidden="true">
-                      {CAST_AVATARS.map((c) => (
-                        <img key={c.src} src={c.src} alt="" className="portal-cast-avatar" />
-                      ))}
-                    </div>
-                  </div>
+                  <DialogPortalVisual />
 
                   <div className="portal-body">
                     <div className="portal-title-row">
@@ -457,7 +491,6 @@ export function PlayView({
                 </button>
               </Tilt>
 
-              {/* Portal 2: Snabbduellen (Pairwise Head-to-Head + 3 JC-polletter) */}
               <Tilt
                 tiltEnable={canTilt}
                 tiltMaxAngleX={4.5}
@@ -473,27 +506,7 @@ export function PlayView({
                   className="game-portal-card"
                   onClick={() => handleLaunchMode('duel')}
                 >
-                  <div className="portal-visual portal-visual-deck">
-                    <div className="portal-visual-top">
-                      <span className="pill pill-neutral" style={{ background: 'rgba(255,255,255,0.92)' }}>
-                        Snabbvariant
-                      </span>
-                      <span className="portal-time-chip tabular">~60 sek · 8 dueller</span>
-                    </div>
-
-                    {/* Interactive CSS Head-to-Head Matchup Preview */}
-                    <div className="mini-duel-preview" aria-hidden="true">
-                      <span className="mini-duel-card is-left">
-                        <strong>Positionering</strong>
-                        <small>Tryck &amp; nerver</small>
-                      </span>
-                      <span className="mini-duel-vs">eller</span>
-                      <span className="mini-duel-card is-right">
-                        <strong>11 h dygnsvila</strong>
-                        <small>Jour &amp; ork</small>
-                      </span>
-                    </div>
-                  </div>
+                  <DuelPortalVisual topicCount={topics.length} />
 
                   <div className="portal-body">
                     <div className="portal-title-row">

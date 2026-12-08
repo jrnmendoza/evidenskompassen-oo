@@ -2485,11 +2485,116 @@ p {
 /* ==========================================================================
    Two-Step Interactive Game Opening (Step 1: Role -> Step 2: Game Mode)
    ========================================================================== */
+.opening-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
 .opening-stepper {
   display: flex;
   align-items: center;
   gap: 10px;
-  margin-bottom: 14px;
+}
+
+/* Unified Step 1 Operation Ortopedi Banner (applies equally to both games) */
+.unit-opening-banner {
+  position: relative;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background: #142730;
+  border: 1.5px solid var(--banner-accent, var(--border-strong));
+  box-shadow: var(--shadow-deck);
+  margin-bottom: 16px;
+  transition: border-color 220ms ease;
+}
+
+.unit-opening-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 45%;
+  opacity: 0.42;
+}
+
+.unit-opening-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    105deg,
+    rgba(16, 33, 41, 0.92) 0%,
+    rgba(16, 33, 41, 0.78) 58%,
+    rgba(16, 33, 41, 0.56) 100%
+  );
+}
+
+.unit-opening-content {
+  position: relative;
+  z-index: 2;
+  padding: 22px 24px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.unit-opening-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #C7E3E4;
+}
+
+.unit-opening-content h1 {
+  font-size: clamp(1.48rem, 3.2vw, 2.05rem);
+  color: #F6F5F1;
+  margin: 0;
+  line-height: 1.15;
+}
+
+.unit-opening-sub {
+  font-size: 0.96rem;
+  color: rgba(246, 245, 241, 0.86);
+  line-height: 1.46;
+  max-width: 58ch;
+  min-height: 2.8em;
+  margin: 0;
+}
+
+.unit-pulse-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 4px;
+}
+
+.unit-pulse-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  background: rgba(246, 245, 241, 0.13);
+  border: 1px solid rgba(246, 245, 241, 0.18);
+  color: #F6F5F1;
+  font-size: 0.77rem;
+  font-weight: 600;
+}
+
+@media (max-width: 600px) {
+  .unit-opening-content {
+    padding: 18px 16px 16px;
+  }
+  .unit-opening-sub {
+    font-size: 0.89rem;
+    min-height: 0;
+  }
 }
 
 .opening-step-pill {
@@ -2753,7 +2858,7 @@ p {
 
 .portal-visual {
   position: relative;
-  height: 132px;
+  height: 172px;
   padding: 12px 14px;
   display: flex;
   flex-direction: column;
@@ -2779,8 +2884,9 @@ p {
   inset: 0;
   background: linear-gradient(
     to bottom,
-    rgba(18, 35, 43, 0.42) 0%,
-    rgba(18, 35, 43, 0.65) 100%
+    rgba(18, 35, 43, 0.44) 0%,
+    rgba(18, 35, 43, 0.28) 40%,
+    rgba(18, 35, 43, 0.84) 100%
   );
 }
 
@@ -2799,8 +2905,16 @@ p {
   font-weight: 700;
   padding: 4px 9px;
   border-radius: var(--radius-pill);
-  background: rgba(18, 35, 43, 0.78);
+  background: rgba(18, 35, 43, 0.8);
   color: #F6F5F1;
+}
+
+.portal-story-bottom {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
 }
 
 .portal-cast-row {
@@ -2811,17 +2925,54 @@ p {
 }
 
 .portal-cast-avatar {
-  width: 38px;
-  height: 38px;
+  width: 34px;
+  height: 34px;
   border-radius: 50%;
   object-fit: cover;
-  border: 2px solid #FFFFFF;
+  border: 2px solid rgba(255, 255, 255, 0.78);
+  opacity: 0.72;
   box-shadow: 0 4px 10px rgba(18, 35, 43, 0.28);
-  margin-left: -8px;
+  margin-left: -7px;
+  transition: transform 220ms var(--ease-out), opacity 200ms ease, border-color 200ms ease;
 }
 
 .portal-cast-avatar:first-child {
   margin-left: 0;
+}
+
+.portal-cast-avatar.is-speaking {
+  opacity: 1;
+  border-color: #FFFFFF;
+  transform: translateY(-2px) scale(1.08);
+  z-index: 3;
+}
+
+.portal-live-quote {
+  font-size: 0.78rem;
+  line-height: 1.32;
+  color: #F6F5F1;
+  background: rgba(18, 35, 43, 0.72);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(246, 245, 241, 0.16);
+  border-radius: 9px;
+  padding: 6px 9px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.portal-live-quote strong {
+  color: #B6DCDE;
+}
+
+.mini-duel-stage {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 /* Visual Mini Fanned Deck for Snabbkortlek Portal */
