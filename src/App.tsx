@@ -1,21 +1,12 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { BarChart3, BookOpen, Compass, Layers, SlidersHorizontal } from 'lucide-react';
+import { BarChart3, BookOpen, Compass, Layers } from 'lucide-react';
 import { ArchiveView, type ArchiveMode } from './components/ArchiveView';
 import { InsightsView } from './components/InsightsView';
 import { PlayView } from './components/PlayView';
-import { ToolsView } from './components/ToolsView';
-import { APP_META } from './config';
+import { APP_META, DEFAULT_SYNC_CONFIG } from './config';
 import { SAMPLE_SUBMISSIONS } from './data/sampleResponses';
 import { DEFAULT_TOPICS } from './data/topics';
-import {
-  clearLocalSubmissions,
-  loadCustomTopics,
-  loadLocalSubmissions,
-  loadSyncConfig,
-  saveCustomTopics,
-  saveLocalSubmission,
-  saveSyncConfig,
-} from './lib/storage';
+import { loadLocalSubmissions, saveLocalSubmission } from './lib/storage';
 import {
   fetchRemoteSubmissions,
   mergeSubmissions,
@@ -25,8 +16,6 @@ import type {
   AppTab,
   GameSubmission,
   RoleId,
-  SyncConfig,
-  TopicCard,
   VoteChoice,
 } from './types';
 
@@ -38,12 +27,13 @@ export function App() {
     loadLocalSubmissions(),
   );
   const [remoteSubmissions, setRemoteSubmissions] = useState<GameSubmission[]>([]);
-  const [customTopics, setCustomTopics] = useState<TopicCard[]>(() => loadCustomTopics());
-  const [syncConfig, setSyncConfig] = useState<SyncConfig>(() => loadSyncConfig());
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
 
-  // Default to showing sample data alongside real responses until >= 3 real responses exist
+  // Always use the live Supabase configuration baked into config.ts
+  const syncConfig = DEFAULT_SYNC_CONFIG;
+
+  // Show sample data alongside real responses until >= 3 real responses exist
   const [includeSampleData, setIncludeSampleData] = useState<boolean>(
     () => loadLocalSubmissions().length < 3,
   );
@@ -58,10 +48,7 @@ export function App() {
     return () => window.clearTimeout(t);
   }, [toast]);
 
-  const topics = useMemo(
-    () => [...DEFAULT_TOPICS, ...customTopics],
-    [customTopics],
-  );
+  const topics = DEFAULT_TOPICS;
 
   const realSubmissions = useMemo(
     () => mergeSubmissions(localSubmissions, remoteSubmissions),
@@ -76,13 +63,13 @@ export function App() {
   }, [realSubmissions, includeSampleData]);
 
   const refreshRemote = useCallback(
-    async (cfg: SyncConfig = syncConfig, showFeedback = false) => {
-      if (cfg.provider === 'local') {
+    async (showFeedback = false) => {
+      if (syncConfig.provider === 'local') {
         if (showFeedback) notify('Lokalt läge aktivt — visar svar sparade på denna enhet.');
         return;
       }
       setIsRefreshing(true);
-      const { submissions, error } = await fetchRemoteSubmissions(cfg);
+      const { submissions, error } = await fetchRemoteSubmissions(syncConfig);
       setIsRefreshing(false);
       if (error) {
         notify(error);
@@ -101,7 +88,7 @@ export function App() {
 
   useEffect(() => {
     if (syncConfig.provider !== 'local') {
-      void refreshRemote(syncConfig, false);
+      void refreshRemote(false);
     }
   }, [syncConfig, refreshRemote]);
 
@@ -127,34 +114,10 @@ export function App() {
 
     const pushResult = await pushSubmissionRemote(submission, syncConfig);
     if (syncConfig.provider !== 'local' && pushResult.ok) {
-      void refreshRemote(syncConfig, false);
+      void refreshRemote(false);
     }
 
     return { submission, syncNote: pushResult.message };
-  };
-
-  const handleAddCustomTopic = (topic: TopicCard) => {
-    const next = [...customTopics, topic];
-    setCustomTopics(next);
-    saveCustomTopics(next);
-  };
-
-  const handleRemoveCustomTopic = (id: string) => {
-    const next = customTopics.filter((t) => t.id !== id);
-    setCustomTopics(next);
-    saveCustomTopics(next);
-    notify('Eget kort borttaget.');
-  };
-
-  const handleSaveSyncConfig = (next: SyncConfig) => {
-    setSyncConfig(next);
-    saveSyncConfig(next);
-  };
-
-  const handleClearLocalData = () => {
-    clearLocalSubmissions();
-    setLocalSubmissions([]);
-    notify('Lokala svar rensade.');
   };
 
   const handleOpenCandidatesForTopic = useCallback((topicId: string) => {
@@ -164,11 +127,7 @@ export function App() {
   }, []);
 
   const syncProviderLabel =
-    syncConfig.provider === 'sheets'
-      ? 'Synka Sheets'
-      : syncConfig.provider === 'supabase'
-        ? 'Synka Supabase'
-        : 'Lokalt läge';
+    syncConfig.provider === 'supabase' ? 'Synka Supabase' : 'Lokalt läge';
 
   return (
     <div className="app-shell">
@@ -210,14 +169,6 @@ export function App() {
               <BookOpen size={16} aria-hidden="true" />
               Artiklar
             </button>
-            <button
-              type="button"
-              className={`nav-btn ${tab === 'tools' ? 'is-active' : ''}`}
-              onClick={() => setTab('tools')}
-            >
-              <SlidersHorizontal size={16} aria-hidden="true" />
-              Verktyg
-            </button>
           </nav>
         </div>
       </header>
@@ -243,7 +194,7 @@ export function App() {
             displayedSubmissions={displayedSubmissions}
             includeSampleData={includeSampleData}
             onToggleSampleData={setIncludeSampleData}
-            onRefreshRemote={() => void refreshRemote(syncConfig, true)}
+            onRefreshRemote={() => void refreshRemote(true)}
             isRefreshing={isRefreshing}
             syncProviderLabel={syncProviderLabel}
             onJumpToPlay={() => setTab('play')}
@@ -256,21 +207,6 @@ export function App() {
             topics={topics}
             initialMode={archiveMode}
             initialTopicId={archiveTopicId}
-          />
-        )}
-
-        {tab === 'tools' && (
-          <ToolsView
-            topics={topics}
-            customTopics={customTopics}
-            onAddCustomTopic={handleAddCustomTopic}
-            onRemoveCustomTopic={handleRemoveCustomTopic}
-            syncConfig={syncConfig}
-            onSaveSyncConfig={handleSaveSyncConfig}
-            onTestAndSync={() => refreshRemote(syncConfig, true)}
-            localRealCount={localSubmissions.length}
-            onClearLocalData={handleClearLocalData}
-            onNotify={notify}
           />
         )}
       </main>
@@ -299,14 +235,6 @@ export function App() {
         >
           <BookOpen size={19} aria-hidden="true" />
           <span>Artiklar</span>
-        </button>
-        <button
-          type="button"
-          className={`nav-mobile-btn ${tab === 'tools' ? 'is-active' : ''}`}
-          onClick={() => setTab('tools')}
-        >
-          <SlidersHorizontal size={19} aria-hidden="true" />
-          <span>Verktyg</span>
         </button>
       </nav>
 

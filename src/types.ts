@@ -108,4 +108,4 @@ export interface SyncConfig {
   supabaseTable: string;
 }
 
-export type AppTab = 'play' | 'insights' | 'archive' | 'tools';
+export type AppTab = 'play' | 'insights' | 'archive';

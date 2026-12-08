@@ -216,8 +216,8 @@ export function InsightsView({
             Inga riktiga svar insamlade ännu
           </h2>
           <p style={{ color: 'var(--ink-secondary)', maxWidth: '48ch', margin: '0 auto 18px' }}>
-            Spela en runda själv eller låt kollegorna skanna QR-koden under Verktyg. Du kan också
-            slå på exempeldata för att förhandsgranska rapporten.
+            Spela en runda själv eller dela länken med kollegorna — alla svar synkas automatiskt
+            hit. Du kan också slå på exempeldata för att förhandsgranska rapporten.
           </p>
           <div style={{ display: 'flex', justifyContent: 'center', gap: 10, flexWrap: 'wrap' }}>
             <button type="button" className="btn btn-primary" onClick={onJumpToPlay}>
