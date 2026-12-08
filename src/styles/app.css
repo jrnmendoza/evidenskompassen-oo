@@ -2192,6 +2192,294 @@ p {
 }
 
 /* ==========================================================================
+   Interactive Illustrated Shift-Preview Stage (Landing Game Hero)
+   ========================================================================== */
+.tilt-card-wrap {
+  width: 100%;
+  height: 100%;
+}
+
+.tilt-card-wrap > .mode-card,
+.tilt-card-wrap > .role-option {
+  width: 100%;
+  height: 100%;
+}
+
+.shift-hero-shell {
+  margin-bottom: 20px;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  padding: 10px;
+  box-shadow: var(--shadow-deck);
+  transition: border-color 220ms ease;
+}
+
+.shift-hero-tilt {
+  border-radius: var(--radius-md);
+}
+
+.shift-hero-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  min-height: 260px;
+  max-height: 360px;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: #162830;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 14px;
+}
+
+.shift-hero-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.shift-hero-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    rgba(18, 35, 43, 0.56) 0%,
+    rgba(18, 35, 43, 0.14) 44%,
+    rgba(18, 35, 43, 0.78) 100%
+  );
+  pointer-events: none;
+}
+
+.shift-hero-topbar {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.shift-hero-badges {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.shift-time-pill,
+.shift-role-lens {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: var(--radius-pill);
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #F6F5F1;
+}
+
+.shift-time-pill {
+  background: rgba(18, 35, 43, 0.8);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.shift-role-lens {
+  box-shadow: 0 4px 12px rgba(18, 35, 43, 0.24);
+}
+
+.sound-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  min-height: 30px;
+  border-radius: var(--radius-pill);
+  border: 1px solid rgba(246, 245, 241, 0.25);
+  background: rgba(18, 35, 43, 0.74);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: #F6F5F1;
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 140ms var(--ease-out), background-color 160ms ease;
+}
+
+.sound-toggle-btn:active {
+  transform: scale(0.95);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .sound-toggle-btn:hover {
+    background: rgba(18, 35, 43, 0.92);
+  }
+}
+
+.shift-hero-overlay {
+  position: relative;
+  z-index: 2;
+}
+
+.shift-character-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 14px;
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  box-shadow: 0 10px 24px -10px rgba(18, 35, 43, 0.35);
+}
+
+.shift-character-avatar {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+  border: 2px solid var(--role-op);
+  background: var(--surface-subtle);
+  transition: border-color 200ms ease;
+}
+
+.shift-character-copy {
+  min-width: 0;
+}
+
+.shift-character-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px;
+  margin-bottom: 2px;
+}
+
+.shift-character-head strong {
+  font-family: var(--font-display);
+  font-size: 0.94rem;
+  color: var(--ink);
+}
+
+.shift-character-head span {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+
+.shift-character-copy p {
+  font-size: 0.88rem;
+  color: var(--ink-secondary);
+  line-height: 1.38;
+  margin: 0;
+}
+
+.shift-stops-bar {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 7px;
+  margin-top: 9px;
+}
+
+.shift-stop-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 9px;
+  min-height: 46px;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  background: var(--surface-subtle);
+  color: var(--ink-secondary);
+  text-align: left;
+  cursor: pointer;
+  transition: transform 140ms var(--ease-out), background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+}
+
+.shift-stop-btn:active {
+  transform: scale(0.97);
+}
+
+.shift-stop-btn.is-active {
+  background: var(--role-op-tint);
+  border-color: var(--role-op-border);
+  color: var(--ink);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .shift-stop-btn:not(.is-active):hover {
+    background: var(--surface-inset);
+    color: var(--ink);
+  }
+}
+
+.shift-stop-thumb {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+  border: 1px solid var(--border-strong);
+}
+
+.shift-stop-meta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.shift-stop-time {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--role-op);
+  line-height: 1.15;
+}
+
+.shift-stop-name {
+  font-size: 0.81rem;
+  font-weight: 600;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.2;
+}
+
+@media (max-width: 600px) {
+  .shift-hero-shell {
+    padding: 8px;
+  }
+  .shift-hero-stage {
+    aspect-ratio: auto;
+    min-height: 248px;
+    padding: 10px;
+  }
+  .shift-character-card {
+    padding: 9px 11px;
+    gap: 10px;
+  }
+  .shift-character-avatar {
+    width: 42px;
+    height: 42px;
+  }
+  .shift-character-copy p {
+    font-size: 0.83rem;
+  }
+  .shift-stops-bar {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 6px;
+  }
+}
+
+/* ==========================================================================
    Print Poster Mode (Fikarums-affisch)
    ========================================================================== */
 .print-poster-only {

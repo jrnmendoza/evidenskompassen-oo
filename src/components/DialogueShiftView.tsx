@@ -1,4 +1,5 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import Tilt from 'react-parallax-tilt';
 import { motion } from 'motion/react';
 import {
   ArrowRight,
@@ -15,6 +16,8 @@ import {
   RefreshCw,
   Scale,
   Shield,
+  Volume2,
+  VolumeX,
 } from 'lucide-react';
 import { CANDIDATE_ARTICLES } from '../data/candidates';
 import {
@@ -32,11 +35,22 @@ import {
   type WorkdayBalance,
 } from '../data/dialogueCampaign';
 import { ROLE_MAP } from '../data/roles';
+import {
+  fireCompletionConfetti,
+  playChoose,
+  playComplete,
+  playTap,
+  playTurn,
+  prefersReducedMotion,
+  supportsFineHover,
+} from '../lib/sound';
 import type { GameSubmission, RoleId, TopicCard, VoteChoice } from '../types';
 
 interface DialogueShiftViewProps {
   role: RoleId;
   topics: TopicCard[];
+  soundOn: boolean;
+  onToggleSound: () => void;
   onChangeRole: () => void;
   onSaveVotes: (
     role: RoleId,
@@ -72,6 +86,8 @@ function BalanceGlyph({ k }: { k: keyof WorkdayBalance }) {
 export function DialogueShiftView({
   role,
   topics,
+  soundOn,
+  onToggleSound,
   onChangeRole,
   onSaveVotes,
   onOpenInsights,
@@ -79,6 +95,11 @@ export function DialogueShiftView({
 }: DialogueShiftViewProps) {
   const roleMeta = ROLE_MAP[role];
   const topAnchorRef = useRef<HTMLDivElement | null>(null);
+  const [canTilt, setCanTilt] = useState(false);
+
+  useEffect(() => {
+    setCanTilt(supportsFineHover() && !prefersReducedMotion());
+  }, []);
 
   const [sceneIndex, setSceneIndex] = useState(0);
   const [state, setState] = useState<DialogueState>({
@@ -164,11 +185,13 @@ export function DialogueShiftView({
   };
 
   const handlePickTurn1 = (choice: DialogueTurn1Choice) => {
+    playChoose();
     setPickedTurn1(choice);
     applyDeltaAndTopics(choice.deltas, choice.topicIds, currentScene.time, choice.setFlags);
   };
 
   const handlePickTurn2 = (choice: DialogueTurn2Choice) => {
+    playChoose();
     setPickedTurn2(choice);
     applyDeltaAndTopics(
       choice.deltas,
@@ -180,6 +203,7 @@ export function DialogueShiftView({
   };
 
   const handleNextScene = () => {
+    playTurn();
     const nextIdx = sceneIndex + 1;
     setPickedTurn1(null);
     setPickedTurn2(null);
@@ -192,6 +216,7 @@ export function DialogueShiftView({
   };
 
   const handleVoteToggle = (topicId: string, choice: VoteChoice) => {
+    playTap();
     setSummaryVotes((prev) => ({ ...prev, [topicId]: choice }));
   };
 
@@ -201,6 +226,8 @@ export function DialogueShiftView({
     const res = await onSaveVotes(role, summaryVotes, state.scenarioSignal);
     setIsSaving(false);
     setSavedNote(res.syncNote);
+    playComplete();
+    fireCompletionConfetti();
   };
 
   const handleRestart = () => {
@@ -245,9 +272,21 @@ export function DialogueShiftView({
           </span>
         </div>
 
-        <button type="button" className="btn btn-ghost btn-sm" onClick={onChangeRole}>
-          Byt läge / roll
-        </button>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+          <button
+            type="button"
+            className="btn btn-ghost btn-sm"
+            onClick={onToggleSound}
+            aria-pressed={soundOn}
+            aria-label={soundOn ? 'Stäng av ljud' : 'Slå på ljud'}
+            title={soundOn ? 'Ljud på' : 'Ljud av'}
+          >
+            {soundOn ? <Volume2 size={15} aria-hidden="true" /> : <VolumeX size={15} aria-hidden="true" />}
+          </button>
+          <button type="button" className="btn btn-ghost btn-sm" onClick={onChangeRole}>
+            Byt läge / roll
+          </button>
+        </div>
       </div>
 
       <div className="rpg-meters" aria-label="Balans mellan fyra konkurrerande värden">
@@ -538,14 +577,23 @@ export function DialogueShiftView({
         animate={{ opacity: 1, transform: 'translateY(0px)' }}
         transition={{ duration: 0.24, ease: [0.23, 1, 0.32, 1] }}
       >
-        <div className="rpg-scene-plate">
-          <img src={currentScene.image} alt={currentScene.imageAlt} />
-          <div className="rpg-scene-plate-meta">
-            <span className="pill" style={{ background: 'rgba(18, 35, 43, 0.85)', color: '#F6F5F1' }}>
-              {currentScene.time} · {currentScene.location}
-            </span>
+        <Tilt
+          tiltEnable={canTilt}
+          tiltMaxAngleX={2.5}
+          tiltMaxAngleY={3}
+          glareEnable={canTilt}
+          glareMaxOpacity={0.08}
+          transitionSpeed={900}
+        >
+          <div className="rpg-scene-plate">
+            <img src={currentScene.image} alt={currentScene.imageAlt} />
+            <div className="rpg-scene-plate-meta">
+              <span className="pill" style={{ background: 'rgba(18, 35, 43, 0.85)', color: '#F6F5F1' }}>
+                {currentScene.time} · {currentScene.location}
+              </span>
+            </div>
           </div>
-        </div>
+        </Tilt>
 
         <div className="rpg-scene-body">
           <h2>{currentScene.title}</h2>

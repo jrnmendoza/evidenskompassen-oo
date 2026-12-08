@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import Tilt from 'react-parallax-tilt';
 import {
   Activity,
   ChevronRight,
@@ -11,10 +12,19 @@ import {
 } from 'lucide-react';
 import { ROLES } from '../data/roles';
 import { SCENARIOS } from '../data/scenarios';
+import {
+  fireCompletionConfetti,
+  playComplete,
+  playTap,
+  playTurn,
+  prefersReducedMotion,
+  supportsFineHover,
+} from '../lib/sound';
 import type { GameSubmission, RoleId, TopicCard, VoteChoice } from '../types';
 import { DialogueShiftView } from './DialogueShiftView';
 import { PlaySummary } from './PlaySummary';
 import { ScenarioRound } from './ScenarioRound';
+import { ShiftStageHero, useSoundToggle } from './ShiftStageHero';
 import { SwipeDeck } from './SwipeDeck';
 
 interface PlayViewProps {
@@ -54,6 +64,9 @@ export function PlayView({
   const [gameMode, setGameMode] = useState<GameMode>('dialogue');
   const [phase, setPhase] = useState<Phase>('pick_role');
   const [role, setRole] = useState<RoleId | null>(null);
+  const [previewRole, setPreviewRole] = useState<RoleId | null>(null);
+  const [canTilt, setCanTilt] = useState(false);
+  const [soundOn, toggleSound] = useSoundToggle();
   const [cardIndex, setCardIndex] = useState(0);
   const [votes, setVotes] = useState<Record<string, VoteChoice>>({});
   const [scenarioIndex, setScenarioIndex] = useState(0);
@@ -63,7 +76,12 @@ export function PlayView({
     syncNote: string;
   } | null>(null);
 
+  useEffect(() => {
+    setCanTilt(supportsFineHover() && !prefersReducedMotion());
+  }, []);
+
   const startWithRole = (picked: RoleId) => {
+    playTurn();
     setRole(picked);
     setVotes({});
     setScenarioAnswers({});
@@ -100,10 +118,13 @@ export function PlayView({
     setScenarioAnswers(nextScenarios);
 
     if (scenarioIndex + 1 < SCENARIOS.length) {
+      playTap();
       setScenarioIndex((prev) => prev + 1);
     } else if (role) {
       const result = await onCompleteSubmission(role, votes, nextScenarios);
       setCompleted(result);
+      playComplete();
+      fireCompletionConfetti();
       setPhase('summary');
     }
   };
@@ -132,6 +153,8 @@ export function PlayView({
       <DialogueShiftView
         role={role}
         topics={topics}
+        soundOn={soundOn}
+        onToggleSound={toggleSound}
         onChangeRole={handleReset}
         onSaveVotes={onCompleteSubmission}
         onOpenInsights={onOpenInsights}
@@ -187,52 +210,87 @@ export function PlayView({
       <div className="entry-header">
         <h1>Vad vill du diskutera på nästa Journal Club?</h1>
         <p className="entry-lead">
-          Ställ dig mitt i 4 vardagliga vägval på Operation Ortopedi där olika behov krockar och
-          inget svar är givet — eller svep snabbt genom ämneskorten på fikarasten.
+          Kliv in i 4 vardagliga vägval på Operation Ortopedi där olika behov krockar och inget
+          svar är givet — eller svep snabbt genom ämneskorten på fikarasten.
         </p>
       </div>
 
+      {/* Interactive Illustrated Shift-Preview Stage */}
+      <ShiftStageHero
+        previewRole={previewRole}
+        soundOn={soundOn}
+        onToggleSound={toggleSound}
+      />
+
       {/* Mode Selector: En dag på OO (Dialog) vs Snabbkortlek */}
       <div className="mode-grid" role="radiogroup" aria-label="Välj hur du vill delta">
-        <button
-          type="button"
-          role="radio"
-          aria-checked={gameMode === 'dialogue'}
-          className={`mode-card ${gameMode === 'dialogue' ? 'is-selected' : ''}`}
-          onClick={() => setGameMode('dialogue')}
+        <Tilt
+          tiltEnable={canTilt}
+          tiltMaxAngleX={4}
+          tiltMaxAngleY={4}
+          glareEnable={canTilt}
+          glareMaxOpacity={0.09}
+          glareBorderRadius="14px"
+          transitionSpeed={700}
+          className="tilt-card-wrap"
         >
-          <div className="mode-card-head">
-            <span className="mode-icon">
-              <MessageCircle size={18} aria-hidden="true" />
-            </span>
-            <span className="pill pill-past">~3 min · 4 vägval</span>
-          </div>
-          <div className="mode-card-title">En dag på OO · Dialog</div>
-          <p className="mode-card-desc">
-            Samtala med patienter, anhöriga, kollegor och ortopedjouren i situationer utan enkelt
-            facit — varje val skyddar något men sätter annat under press.
-          </p>
-        </button>
+          <button
+            type="button"
+            role="radio"
+            aria-checked={gameMode === 'dialogue'}
+            className={`mode-card ${gameMode === 'dialogue' ? 'is-selected' : ''}`}
+            onClick={() => {
+              playTap();
+              setGameMode('dialogue');
+            }}
+          >
+            <div className="mode-card-head">
+              <span className="mode-icon">
+                <MessageCircle size={18} aria-hidden="true" />
+              </span>
+              <span className="pill pill-past">~3 min · 4 vägval</span>
+            </div>
+            <div className="mode-card-title">En dag på OO · Dialog</div>
+            <p className="mode-card-desc">
+              Samtala med patienter, anhöriga, kollegor och ortopedjouren i situationer utan enkelt
+              facit — varje val skyddar något men sätter annat under press.
+            </p>
+          </button>
+        </Tilt>
 
-        <button
-          type="button"
-          role="radio"
-          aria-checked={gameMode === 'deck'}
-          className={`mode-card ${gameMode === 'deck' ? 'is-selected' : ''}`}
-          onClick={() => setGameMode('deck')}
+        <Tilt
+          tiltEnable={canTilt}
+          tiltMaxAngleX={4}
+          tiltMaxAngleY={4}
+          glareEnable={canTilt}
+          glareMaxOpacity={0.09}
+          glareBorderRadius="14px"
+          transitionSpeed={700}
+          className="tilt-card-wrap"
         >
-          <div className="mode-card-head">
-            <span className="mode-icon">
-              <Layers size={18} aria-hidden="true" />
-            </span>
-            <span className="pill pill-neutral">~60 sek · {topics.length} kort</span>
-          </div>
-          <div className="mode-card-title">Snabbkortlek</div>
-          <p className="mode-card-desc">
-            Svep snabbt igenom alla {topics.length} ämneskort och välj din vinkel på 3 kliniska
-            situationer — perfekt när du har ont om tid.
-          </p>
-        </button>
+          <button
+            type="button"
+            role="radio"
+            aria-checked={gameMode === 'deck'}
+            className={`mode-card ${gameMode === 'deck' ? 'is-selected' : ''}`}
+            onClick={() => {
+              playTap();
+              setGameMode('deck');
+            }}
+          >
+            <div className="mode-card-head">
+              <span className="mode-icon">
+                <Layers size={18} aria-hidden="true" />
+              </span>
+              <span className="pill pill-neutral">~60 sek · {topics.length} kort</span>
+            </div>
+            <div className="mode-card-title">Snabbkortlek</div>
+            <p className="mode-card-desc">
+              Svep snabbt igenom alla {topics.length} ämneskort och välj din vinkel på 3 kliniska
+              situationer — perfekt när du har ont om tid.
+            </p>
+          </button>
+        </Tilt>
       </div>
 
       <h2 style={{ fontSize: '1.12rem', marginBottom: 10 }}>
@@ -241,34 +299,49 @@ export function PlayView({
 
       <div className="role-list" role="list">
         {ROLES.map((item) => (
-          <button
+          <Tilt
             key={item.id}
-            type="button"
-            className="role-option"
-            onClick={() => startWithRole(item.id)}
+            tiltEnable={canTilt}
+            tiltMaxAngleX={3}
+            tiltMaxAngleY={3.5}
+            glareEnable={canTilt}
+            glareMaxOpacity={0.08}
+            glareBorderRadius="14px"
+            transitionSpeed={700}
+            className="tilt-card-wrap"
           >
-            <span className="role-option-main">
-              <span
-                className="role-icon-badge"
-                style={{
-                  background: item.tint,
-                  color: item.color,
-                  border: `1px solid ${item.border}`,
-                }}
-              >
-                <RoleGlyph id={item.id} />
-              </span>
-              <span>
-                <span className="role-option-title" style={{ display: 'block' }}>
-                  {item.label}
+            <button
+              type="button"
+              className="role-option"
+              onMouseEnter={() => setPreviewRole(item.id)}
+              onFocus={() => setPreviewRole(item.id)}
+              onMouseLeave={() => setPreviewRole((cur) => (cur === item.id ? null : cur))}
+              onBlur={() => setPreviewRole((cur) => (cur === item.id ? null : cur))}
+              onClick={() => startWithRole(item.id)}
+            >
+              <span className="role-option-main">
+                <span
+                  className="role-icon-badge"
+                  style={{
+                    background: item.tint,
+                    color: item.color,
+                    border: `1px solid ${item.border}`,
+                  }}
+                >
+                  <RoleGlyph id={item.id} />
                 </span>
-                <span className="role-option-desc" style={{ display: 'block' }}>
-                  {item.summary}
+                <span>
+                  <span className="role-option-title" style={{ display: 'block' }}>
+                    {item.label}
+                  </span>
+                  <span className="role-option-desc" style={{ display: 'block' }}>
+                    {item.summary}
+                  </span>
                 </span>
               </span>
-            </span>
-            <ChevronRight size={20} className="role-arrow" aria-hidden="true" />
-          </button>
+              <ChevronRight size={20} className="role-arrow" aria-hidden="true" />
+            </button>
+          </Tilt>
         ))}
       </div>
 

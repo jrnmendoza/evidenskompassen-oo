@@ -10,6 +10,7 @@ import {
   X,
 } from 'lucide-react';
 import { PILLAR_LABELS, ROLE_MAP } from '../data/roles';
+import { playChoose } from '../lib/sound';
 import type { RoleId, TopicCard, VoteChoice } from '../types';
 
 interface SwipeDeckProps {
@@ -82,6 +83,7 @@ export function SwipeDeck({
   const commitChoice = useCallback(
     (choice: VoteChoice) => {
       if (!activeTopic || isFlyingOut) return;
+      playChoose();
       setIsFlyingOut(true);
 
       const el = cardRef.current;
