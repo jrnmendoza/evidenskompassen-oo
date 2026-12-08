@@ -457,7 +457,7 @@ p {
    Play View: Role Entry
    ========================================================================== */
 .play-stage {
-  max-width: 680px;
+  max-width: 780px;
   margin: 0 auto;
 }
 
@@ -2200,7 +2200,9 @@ p {
 }
 
 .tilt-card-wrap > .mode-card,
-.tilt-card-wrap > .role-option {
+.tilt-card-wrap > .role-option,
+.tilt-card-wrap > .role-select-card,
+.tilt-card-wrap > .game-portal-card {
   width: 100%;
   height: 100%;
 }
@@ -2477,6 +2479,450 @@ p {
     grid-template-columns: repeat(2, 1fr);
     gap: 6px;
   }
+}
+
+/* ==========================================================================
+   Two-Step Interactive Game Opening (Step 1: Role -> Step 2: Game Mode)
+   ========================================================================== */
+.opening-stepper {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.opening-step-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+  padding: 5px 11px 5px 6px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-subtle);
+  border: 1px solid transparent;
+  transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease;
+}
+
+.opening-step-pill.is-current {
+  background: var(--surface);
+  color: var(--ink);
+  border-color: var(--border-strong);
+  box-shadow: 0 2px 8px rgba(18, 35, 43, 0.06);
+}
+
+.opening-step-pill.is-done {
+  background: var(--role-op-tint);
+  color: var(--role-op);
+  border-color: var(--role-op-border);
+}
+
+.opening-step-num {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 0.74rem;
+  background: var(--surface-inset);
+  color: var(--ink-secondary);
+}
+
+.opening-step-pill.is-current .opening-step-num {
+  background: var(--ink);
+  color: #F6F5F1;
+}
+
+.opening-step-pill.is-done .opening-step-num {
+  background: var(--role-op);
+  color: #F6F5F1;
+}
+
+.opening-step-line {
+  width: 22px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--border-strong);
+}
+
+.opening-prompt-head {
+  margin-bottom: 14px;
+}
+
+.opening-prompt-head h1 {
+  font-size: clamp(1.5rem, 3.2vw, 2rem);
+  margin-bottom: 6px;
+}
+
+/* Step 1: 3-Column Character/Role Select Cards */
+.role-select-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+@media (max-width: 680px) {
+  .role-select-grid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+}
+
+.role-select-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px;
+  text-align: left;
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-lg);
+  cursor: pointer;
+  transition: transform 160ms var(--ease-out), border-color 180ms ease, box-shadow 180ms ease, background-color 160ms ease;
+}
+
+.role-select-card:active {
+  transform: scale(0.98);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .role-select-card:hover {
+    border-color: var(--card-border, var(--border-strong));
+    background: #FCFBF8;
+    box-shadow: var(--shadow-float);
+  }
+  .role-select-card:hover .role-select-arrow {
+    transform: translateX(4px);
+  }
+}
+
+.role-select-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.role-select-emblem {
+  width: 46px;
+  height: 46px;
+  border-radius: 13px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.role-select-tag {
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 4px 9px;
+  border-radius: var(--radius-pill);
+}
+
+.role-select-body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.role-select-title {
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.25;
+  overflow-wrap: break-word;
+}
+
+.role-select-desc {
+  font-size: 0.85rem;
+  color: var(--ink-secondary);
+  line-height: 1.42;
+}
+
+.role-select-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.86rem;
+  font-weight: 700;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+
+.role-select-arrow {
+  transition: transform 160ms var(--ease-out);
+}
+
+/* Step 2: Locked Role Banner + Interactive Game Mode Portals */
+.picked-role-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 13px 16px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  margin-bottom: 14px;
+}
+
+.picked-role-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.picked-role-label {
+  font-family: var(--font-display);
+  font-size: 1.02rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.picked-role-sub {
+  font-size: 0.85rem;
+  color: var(--ink-secondary);
+  margin-top: 2px;
+}
+
+.portal-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+}
+
+@media (max-width: 640px) {
+  .portal-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.game-portal-card {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  padding: 0;
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  cursor: pointer;
+  transition: transform 160ms var(--ease-out), border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.game-portal-card.is-featured {
+  border-color: var(--border-strong);
+}
+
+.game-portal-card:active {
+  transform: scale(0.985);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .game-portal-card:hover {
+    border-color: var(--ink);
+    box-shadow: var(--shadow-deck);
+  }
+  .game-portal-card:hover .portal-visual-bg {
+    transform: scale(1.04);
+  }
+  .game-portal-card:hover .portal-cta-arrow {
+    transform: translateX(4px);
+  }
+  .game-portal-card:hover .mini-fan-card.is-left {
+    transform: translateX(-62px) rotate(-13deg);
+  }
+  .game-portal-card:hover .mini-fan-card.is-right {
+    transform: translateX(62px) rotate(13deg);
+  }
+  .game-portal-card:hover .mini-fan-card.is-front {
+    transform: translateY(-4px);
+  }
+}
+
+.portal-visual {
+  position: relative;
+  height: 132px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+}
+
+.portal-visual-story {
+  background: #162830;
+}
+
+.portal-visual-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 360ms var(--ease-out);
+}
+
+.portal-visual-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    rgba(18, 35, 43, 0.42) 0%,
+    rgba(18, 35, 43, 0.65) 100%
+  );
+}
+
+.portal-visual-top {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.portal-time-chip {
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 4px 9px;
+  border-radius: var(--radius-pill);
+  background: rgba(18, 35, 43, 0.78);
+  color: #F6F5F1;
+}
+
+.portal-cast-row {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+}
+
+.portal-cast-avatar {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid #FFFFFF;
+  box-shadow: 0 4px 10px rgba(18, 35, 43, 0.28);
+  margin-left: -8px;
+}
+
+.portal-cast-avatar:first-child {
+  margin-left: 0;
+}
+
+/* Visual Mini Fanned Deck for Snabbkortlek Portal */
+.portal-visual-deck {
+  background: linear-gradient(135deg, #E5F3F3 0%, #EFECE3 55%, #FBF0E4 100%);
+  border-bottom: 1px solid var(--border);
+}
+
+.mini-card-fan {
+  position: relative;
+  z-index: 2;
+  height: 70px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.mini-fan-card {
+  position: absolute;
+  bottom: 2px;
+  padding: 7px 11px;
+  border-radius: 10px;
+  background: #FFFFFF;
+  border: 1px solid var(--border-strong);
+  box-shadow: 0 6px 14px -6px rgba(18, 35, 43, 0.16);
+  font-size: 0.73rem;
+  font-weight: 600;
+  color: var(--ink-secondary);
+  transition: transform 240ms var(--ease-out);
+}
+
+.mini-fan-card.is-left {
+  transform: translateX(-50px) rotate(-9deg);
+  background: #F6F5F1;
+}
+
+.mini-fan-card.is-right {
+  transform: translateX(50px) rotate(9deg);
+  background: #F6F5F1;
+}
+
+.mini-fan-card.is-front {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 9px 15px;
+  color: var(--ink);
+  border-color: var(--role-op-border);
+}
+
+.mini-fan-card.is-front strong {
+  font-family: var(--font-display);
+  font-size: 0.82rem;
+}
+
+.mini-fan-card.is-front small {
+  font-size: 0.69rem;
+  color: var(--ink-muted);
+}
+
+.portal-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  padding: 16px;
+  gap: 10px;
+}
+
+.portal-title-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.portal-title-row h3 {
+  font-size: 1.12rem;
+  margin: 0;
+}
+
+.portal-body p {
+  font-size: 0.88rem;
+  color: var(--ink-secondary);
+  line-height: 1.46;
+  margin: 0;
+  flex: 1;
+}
+
+.portal-cta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  margin-top: 4px;
+  border-radius: var(--radius-sm);
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.portal-cta-secondary {
+  background: var(--surface-subtle);
+  color: var(--ink);
+  border: 1px solid var(--border-strong);
+}
+
+.portal-cta-arrow {
+  transition: transform 160ms var(--ease-out);
 }
 
 /* ==========================================================================
