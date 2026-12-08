@@ -7,11 +7,11 @@ import {
   ArrowRight,
   Clock,
   HeartHandshake,
-  Layers,
   MessageCircle,
   Scissors,
   ShieldCheck,
   Sparkles,
+  Swords,
   Volume2,
   VolumeX,
 } from 'lucide-react';
@@ -31,7 +31,7 @@ import { DialogueShiftView } from './DialogueShiftView';
 import { PlaySummary } from './PlaySummary';
 import { ScenarioRound } from './ScenarioRound';
 import { ShiftStageHero, useSoundToggle } from './ShiftStageHero';
-import { SwipeDeck } from './SwipeDeck';
+import { TopicDuel } from './TopicDuel';
 
 interface PlayViewProps {
   topics: TopicCard[];
@@ -48,8 +48,8 @@ interface PlayViewProps {
   onOpenCandidatesForTopic: (topicId: string) => void;
 }
 
-type GameMode = 'dialogue' | 'deck';
-type Phase = 'pick_role' | 'pick_mode' | 'dialogue' | 'deck' | 'scenarios' | 'summary';
+type GameMode = 'dialogue' | 'duel';
+type Phase = 'pick_role' | 'pick_mode' | 'dialogue' | 'duel' | 'scenarios' | 'summary';
 
 const CAST_AVATARS = [
   { src: './characters/astrid.jpg', alt: 'Astrid' },
@@ -79,7 +79,6 @@ export function PlayView({
   const [previewRole, setPreviewRole] = useState<RoleId | null>(null);
   const [canTilt, setCanTilt] = useState(false);
   const [soundOn, toggleSound] = useSoundToggle();
-  const [cardIndex, setCardIndex] = useState(0);
   const [votes, setVotes] = useState<Record<string, VoteChoice>>({});
   const [scenarioIndex, setScenarioIndex] = useState(0);
   const [scenarioAnswers, setScenarioAnswers] = useState<Record<string, string>>({});
@@ -109,32 +108,15 @@ export function PlayView({
     playTurn();
     setVotes({});
     setScenarioAnswers({});
-    setCardIndex(0);
     setScenarioIndex(0);
     setCompleted(null);
-    setPhase(mode === 'dialogue' ? 'dialogue' : 'deck');
+    setPhase(mode === 'dialogue' ? 'dialogue' : 'duel');
   };
 
-  const handleVote = (topicId: string, choice: VoteChoice) => {
-    const nextVotes = { ...votes, [topicId]: choice };
-    setVotes(nextVotes);
-
-    if (cardIndex + 1 < topics.length) {
-      setCardIndex((prev) => prev + 1);
-    } else {
-      setScenarioIndex(0);
-      setPhase('scenarios');
-    }
-  };
-
-  const handleUndoCard = () => {
-    if (cardIndex <= 0) return;
-    const prevIdx = cardIndex - 1;
-    const prevTopic = topics[prevIdx];
-    const nextVotes = { ...votes };
-    if (prevTopic) delete nextVotes[prevTopic.id];
-    setVotes(nextVotes);
-    setCardIndex(prevIdx);
+  const handleDuelComplete = (duelVotes: Record<string, VoteChoice>) => {
+    setVotes(duelVotes);
+    setScenarioIndex(0);
+    setPhase('scenarios');
   };
 
   const handleSelectScenario = async (scenarioId: string, optionId: string) => {
@@ -157,8 +139,7 @@ export function PlayView({
     if (scenarioIndex > 0) {
       setScenarioIndex((prev) => prev - 1);
     } else {
-      setCardIndex(topics.length - 1);
-      setPhase('deck');
+      setPhase('duel');
     }
   };
 
@@ -166,7 +147,6 @@ export function PlayView({
     playTap();
     setVotes({});
     setScenarioAnswers({});
-    setCardIndex(0);
     setScenarioIndex(0);
     setCompleted(null);
     setPhase(role ? 'pick_mode' : 'pick_role');
@@ -178,7 +158,6 @@ export function PlayView({
     setPreviewRole(null);
     setVotes({});
     setScenarioAnswers({});
-    setCardIndex(0);
     setScenarioIndex(0);
     setCompleted(null);
     setPhase('pick_role');
@@ -199,15 +178,14 @@ export function PlayView({
     );
   }
 
-  if (phase === 'deck' && role) {
+  if (phase === 'duel' && role) {
     return (
-      <SwipeDeck
+      <TopicDuel
         role={role}
         topics={topics}
-        currentIndex={cardIndex}
-        onVote={handleVote}
-        onUndo={handleUndoCard}
-        canUndo={cardIndex > 0}
+        soundOn={soundOn}
+        onToggleSound={toggleSound}
+        onComplete={handleDuelComplete}
         onChangeRole={handleReturnToModeOrRole}
       />
     );
@@ -479,7 +457,7 @@ export function PlayView({
                 </button>
               </Tilt>
 
-              {/* Portal 2: Snabbkortlek */}
+              {/* Portal 2: Snabbduellen (Pairwise Head-to-Head + 3 JC-polletter) */}
               <Tilt
                 tiltEnable={canTilt}
                 tiltMaxAngleX={4.5}
@@ -493,23 +471,26 @@ export function PlayView({
                 <button
                   type="button"
                   className="game-portal-card"
-                  onClick={() => handleLaunchMode('deck')}
+                  onClick={() => handleLaunchMode('duel')}
                 >
                   <div className="portal-visual portal-visual-deck">
                     <div className="portal-visual-top">
                       <span className="pill pill-neutral" style={{ background: 'rgba(255,255,255,0.92)' }}>
                         Snabbvariant
                       </span>
-                      <span className="portal-time-chip tabular">~60 sek · {topics.length} kort</span>
+                      <span className="portal-time-chip tabular">~60 sek · 8 dueller</span>
                     </div>
 
-                    {/* Interactive CSS fanned card stack */}
-                    <div className="mini-card-fan" aria-hidden="true">
-                      <span className="mini-fan-card is-left">Positionering</span>
-                      <span className="mini-fan-card is-right">1+1+1 &amp; ute-team</span>
-                      <span className="mini-fan-card is-front">
-                        <strong>Fasta &amp; törst</strong>
-                        <small>Svep vänster · upp · höger</small>
+                    {/* Interactive CSS Head-to-Head Matchup Preview */}
+                    <div className="mini-duel-preview" aria-hidden="true">
+                      <span className="mini-duel-card is-left">
+                        <strong>Positionering</strong>
+                        <small>Tryck &amp; nerver</small>
+                      </span>
+                      <span className="mini-duel-vs">eller</span>
+                      <span className="mini-duel-card is-right">
+                        <strong>11 h dygnsvila</strong>
+                        <small>Jour &amp; ork</small>
                       </span>
                     </div>
                   </div>
@@ -517,16 +498,16 @@ export function PlayView({
                   <div className="portal-body">
                     <div className="portal-title-row">
                       <span className="mode-icon">
-                        <Layers size={18} aria-hidden="true" />
+                        <Swords size={18} aria-hidden="true" />
                       </span>
-                      <h3>Snabbkortlek</h3>
+                      <h3>Snabbduellen</h3>
                     </div>
                     <p>
-                      Kort om tid på fikarasten? Svep snabbt igenom alla {topics.length} ämneskort
-                      och välj din vinkel på 3 kliniska situationer.
+                      Kort fikarast? Alla {topics.length} OO-ämnen möts i 8 rappa ett-mot-ett-val —
+                      sedan lägger du dina 3 JC-polletter på dina starkaste vinnare.
                     </p>
                     <div className="portal-cta portal-cta-secondary">
-                      <span>Starta Snabbkortleken</span>
+                      <span>Starta Snabbduellen</span>
                       <ArrowRight size={16} className="portal-cta-arrow" aria-hidden="true" />
                     </div>
                   </div>

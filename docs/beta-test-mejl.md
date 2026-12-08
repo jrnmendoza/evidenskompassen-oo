@@ -51,8 +51,8 @@ Obeskrivna luckor           ████████████  9 av 15 teman 
 ### Hur fungerar appen? (Två sätt att delta)
 För att undvika att man bara svarar "det som låter bäst i teorin" finns två olika lägen som båda matar in i samma anonyma rollöversikt:
 
-1. **En dag på OO · Dialog (~3 min):** Du hamnar i fyra korta, verklighetsnära vägval under ett pass på OO (t.ex. morgonstart med skör höftfraktur mot akutlistan, barnortopedi i 1+1+1-bemanning, lunchavlösning med en ny kollega, samt kvällsjour mot 11 timmars dygnsvila). Det finns inget "rätt eller fel" — varje val skyddar något men sätter annat under press, och kopplas sedan till aktuell forskning på PubMed.
-2. **Snabbkortlek (~60 sek):** För dig som har bråttom på fikarasten — svep snabbt igenom de 15 ämneskorten och markera vad som är *särskilt för din roll*, *gemensamt i teamet* eller *kan vänta*.
+1. **En dag på OO · Dialog (~3 min):** Du hamnar i fyra korta, verklighetsnära vägval under ett pass på OO (t.ex. morgonstart med skör höftfraktur mot akutlistan, barnortopedi i 1+1+1-bemanning, lunchavlösning med en ny kollega, samt kvällsjour mot 11 timmars dygnsvila). Det finns inget "rätt eller fel" — varje val skyddar något men sätter annat under press, och till sist lägger du dina **3 JC-polletter** på de ämnen du vill prioritera.
+2. **Snabbduellen (~60 sek):** För dig som har bråttom på fikarasten — alla 15 ämnen möts i 8 rappa ett-mot-ett-val ("Om vi bara hinner ETT — vilket väljer du?"), följt av dina **3 JC-polletter** och 3 kliniska vinklar. Det tvingande valet gör att våra verkliga topprioriteringar syns tydligt i stället för att allt hamnar på 90 %.
 
 ### Hur kan det här hjälpa vårt arbete på Operation Ortopedi i stort?
 
@@ -65,13 +65,13 @@ För att undvika att man bara svarar "det som låter bäst i teorin" finns två 
 
 ### Så här betatestar du (tar ca 3–5 minuter)
 1. Öppna appen här: **[LÄNK TILL APPEN]** *(funkar både i mobilen och på datorn)*
-2. Välj din yrkesroll och testa gärna **En dag på OO · Dialog** (eller **Snabbkortlek**).
+2. Välj din yrkesroll och testa gärna **En dag på OO · Dialog** (eller **Snabbduellen**).
 3. Kika också kort på flikarna **Insikter** och **Artiklar** efteråt.
 
 ### Vad jag gärna vill ha din ärliga feedback på
 Svara gärna kort på det här mejlet senast **[DATUM]** med dina tankar kring:
 - Kändes vägvalen och samtalen verklighetsnära för vår vardag på OO — eller skavde någon formulering?
-- Var det tydligt vad som förväntades i slutet (*Särskilt för min roll / Gemensamt i teamet / Kan vänta*)?
+- Var det tydligt hur man lade sina **3 JC-polletter** i slutet (*Särskilt för min roll* eller *Gemensamt i teamet*)?
 - Saknar du något viktigt ämne från din yrkesroll som borde finnas med?
 - Skulle du tro att dina kollegor på golvet skulle testa den om vi satte upp en QR-kod i fikarummet?
 

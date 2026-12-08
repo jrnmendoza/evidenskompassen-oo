@@ -6,7 +6,10 @@ import {
   BarChart3,
   BookOpen,
   Check,
+  ChevronDown,
+  ChevronUp,
   Clock,
+  Coins,
   ExternalLink,
   Gauge,
   HeartPulse,
@@ -116,7 +119,9 @@ export function DialogueShiftView({
   const [pickedTurn2, setPickedTurn2] = useState<DialogueTurn2Choice | null>(null);
   const [lastDeltas, setLastDeltas] = useState<Partial<WorkdayBalance> | null>(null);
 
-  const [summaryVotes, setSummaryVotes] = useState<Record<string, VoteChoice>>({});
+  const MAX_TOKENS = 3;
+  const [summaryVotes, setSummaryVotes] = useState<Record<string, 'my_role' | 'whole_team'>>({});
+  const [showOtherTopics, setShowOtherTopics] = useState(false);
   const [savedNote, setSavedNote] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
 
@@ -209,21 +214,61 @@ export function DialogueShiftView({
     setPickedTurn2(null);
     setLastDeltas(null);
     if (nextIdx >= WORKDAY_SCENES.length) {
-      setSummaryVotes({ ...state.topicSignal });
+      // Start with 0 tokens placed (no pre-checked default bias)
+      setSummaryVotes({});
+      setShowOtherTopics(false);
     }
     setSceneIndex(nextIdx);
     topAnchorRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
-  const handleVoteToggle = (topicId: string, choice: VoteChoice) => {
+  const handleTokenToggle = (topicId: string, choice: 'my_role' | 'whole_team') => {
+    setSummaryVotes((prev) => {
+      const current = prev[topicId];
+      // Clicking the active choice lifts the token
+      if (current === choice) {
+        playTap();
+        const next = { ...prev };
+        delete next[topicId];
+        return next;
+      }
+      // Switching my_role <-> whole_team on an already-tokened topic keeps the same token
+      if (current) {
+        playTap();
+        return { ...prev, [topicId]: choice };
+      }
+      // Adding a new token requires budget < MAX_TOKENS
+      if (Object.keys(prev).length >= MAX_TOKENS) {
+        return prev;
+      }
+      playChoose();
+      return { ...prev, [topicId]: choice };
+    });
+  };
+
+  const handleRemoveToken = (topicId: string) => {
+    if (savedNote) return;
     playTap();
-    setSummaryVotes((prev) => ({ ...prev, [topicId]: choice }));
+    setSummaryVotes((prev) => {
+      const next = { ...prev };
+      delete next[topicId];
+      return next;
+    });
   };
 
   const handleSubmitSummary = async () => {
     if (isSaving || savedNote) return;
+    const tokenCount = Object.keys(summaryVotes).length;
+    if (tokenCount === 0) return;
+
+    // Every topic receives an explicit calibrated signal: 1-3 tokened topics + remaining 'skip'
+    const fullVotes: Record<string, VoteChoice> = {};
+    for (const topic of topics) {
+      fullVotes[topic.id] = summaryVotes[topic.id] ?? 'skip';
+    }
+
     setIsSaving(true);
-    const res = await onSaveVotes(role, summaryVotes, state.scenarioSignal);
+    const res = await onSaveVotes(role, fullVotes, state.scenarioSignal);
     setIsSaving(false);
     setSavedNote(res.syncNote);
     playComplete();
@@ -245,6 +290,7 @@ export function DialogueShiftView({
     setPickedTurn2(null);
     setLastDeltas(null);
     setSummaryVotes({});
+    setShowOtherTopics(false);
     setSavedNote(null);
   };
 
@@ -333,13 +379,76 @@ export function DialogueShiftView({
       .map((id) => topics.find((t) => t.id === id))
       .filter((t): t is TopicCard => Boolean(t));
 
-    const selectedRoleCount = encounteredTopics.filter(
-      (t) => summaryVotes[t.id] === 'my_role',
-    ).length;
-    const selectedTeamCount = encounteredTopics.filter(
-      (t) => summaryVotes[t.id] === 'whole_team',
-    ).length;
-    const totalSelectedCount = selectedRoleCount + selectedTeamCount;
+    const encounteredIds = new Set(encounteredTopics.map((t) => t.id));
+    const otherTopics = topics.filter((t) => !encounteredIds.has(t.id));
+
+    const placedIds = Object.keys(summaryVotes);
+    const tokensUsed = placedIds.length;
+    const tokensLeft = MAX_TOKENS - tokensUsed;
+    const selectedRoleCount = placedIds.filter((id) => summaryVotes[id] === 'my_role').length;
+    const selectedTeamCount = placedIds.filter((id) => summaryVotes[id] === 'whole_team').length;
+
+    const renderTopicTokenRow = (topic: TopicCard, fromShift: boolean) => {
+      const picked = summaryVotes[topic.id];
+      const isCapped = !picked && tokensUsed >= MAX_TOKENS;
+      const trace = state.topicTraces[topic.id];
+      const score = trace?.score ?? 0;
+      const sceneList = trace?.scenes.join(' · ') ?? '';
+      const signalLabel = !fromShift
+        ? 'Övrigt aktuellt OO-ämne (från APT / Omvårdnadsrådet)'
+        : score >= 3
+          ? `Stark träff i dina vägval (${sceneList})`
+          : score >= 2
+            ? `Fångat i dina vägval (${sceneList})`
+            : `Berördes kort (${sceneList})`;
+
+      return (
+        <div
+          key={topic.id}
+          className={`epilogue-vote-row ${picked ? 'is-tokened' : ''} ${isCapped ? 'is-capped' : ''}`}
+        >
+          <div className="epilogue-vote-info">
+            <div style={{ fontWeight: 700, fontSize: '0.93rem' }}>{topic.title}</div>
+            <div className="epilogue-trace-meta">
+              <span
+                className={`epilogue-trace-dot ${
+                  !fromShift
+                    ? 'is-light'
+                    : score >= 3
+                      ? 'is-strong'
+                      : score >= 2
+                        ? 'is-medium'
+                        : 'is-light'
+                }`}
+                aria-hidden="true"
+              />
+              {signalLabel}
+            </div>
+          </div>
+          <div className="epilogue-vote-pills" role="group" aria-label={topic.title}>
+            {(
+              [
+                ['my_role', `Särskilt för ${roleMeta.shortLabel}`],
+                ['whole_team', 'Gemensamt i teamet'],
+              ] as Array<['my_role' | 'whole_team', string]>
+            ).map(([choiceKey, label]) => (
+              <button
+                key={choiceKey}
+                type="button"
+                disabled={Boolean(savedNote) || isCapped}
+                className={`filter-pill ${picked === choiceKey ? 'is-active' : ''}`}
+                onClick={() => handleTokenToggle(topic.id, choiceKey)}
+              >
+                {picked === choiceKey && (
+                  <Check size={12} style={{ marginRight: 4, verticalAlign: '-1px' }} />
+                )}
+                {label}
+              </button>
+            ))}
+          </div>
+        </div>
+      );
+    };
 
     return (
       <section className="rpg-stage" aria-label="Summering av dagens avvägningar">
@@ -400,89 +509,116 @@ export function DialogueShiftView({
           </div>
 
           <div className="panel">
-            <h3 style={{ marginBottom: 6 }}>
-              Ämnen som dina vägval pekade ut för Journal Club
-            </h3>
-            <p style={{ fontSize: '0.9rem', color: 'var(--ink-secondary)', marginBottom: 12 }}>
-              Spelet har sorterat fram de {encounteredTopics.length} ämnen som dina svar styrde mot
-              och förvalt dem som väger tyngst. Justera nedan hur varje ämne ska vägas in i{' '}
-              <strong>Insikter</strong> för din yrkesgrupp ({roleMeta.label}):
-            </p>
+            <div className="token-header-row">
+              <div>
+                <h3 style={{ marginBottom: 4 }}>Lägg dina 3 JC-polletter för kommande termin</h3>
+                <p style={{ fontSize: '0.9rem', color: 'var(--ink-secondary)' }}>
+                  Eftersom vi bara hinner <strong>2 Journal Club-träffar per termin</strong> får du
+                  placera max <strong>3 polletter</strong> på de ämnen du helst vill prioritera —
+                  antingen särskilt för din roll ({roleMeta.shortLabel}) eller gemensamt i hela
+                  teamet.
+                </p>
+              </div>
+              <span
+                className={`pill tabular ${tokensUsed === MAX_TOKENS ? 'pill-past' : 'pill-pulse'}`}
+                style={{ flexShrink: 0 }}
+              >
+                <Coins size={13} aria-hidden="true" />
+                {tokensUsed} / {MAX_TOKENS} lagda
+              </span>
+            </div>
 
-            <div className="vote-legend" aria-label="Förklaring av valen">
+            {/* Visual 3-Token Budget Slots */}
+            <div className="token-slots-bar" aria-label="Dina 3 polletter">
+              {[0, 1, 2].map((slotIdx) => {
+                const tid = placedIds[slotIdx];
+                const t = tid ? topics.find((item) => item.id === tid) : undefined;
+                const mode = tid ? summaryVotes[tid] : undefined;
+                return (
+                  <div
+                    key={slotIdx}
+                    className={`token-slot ${t ? 'is-filled' : ''}`}
+                  >
+                    <span className="token-slot-num tabular">{slotIdx + 1}</span>
+                    {t ? (
+                      <button
+                        type="button"
+                        className="token-slot-remove"
+                        disabled={Boolean(savedNote)}
+                        onClick={() => handleRemoveToken(t.id)}
+                        title="Klicka för att lyfta bort polletten"
+                      >
+                        <span className="token-slot-title">{t.title}</span>
+                        <span className="token-slot-tag">
+                          {mode === 'my_role' ? roleMeta.shortLabel : 'Hela teamet'}
+                          {!savedNote ? ' · Ta bort' : ''}
+                        </span>
+                      </button>
+                    ) : (
+                      <span className="token-slot-empty">Ledig pollett — välj ett ämne nedan</span>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+
+            <div className="vote-legend vote-legend-2" aria-label="Förklaring av valen">
               <div className="vote-legend-item">
                 <strong>Särskilt för {roleMeta.shortLabel}</strong>
                 <span>Viktigt ur just din yrkesrolls perspektiv</span>
               </div>
               <div className="vote-legend-item">
                 <strong>Gemensamt i teamet</strong>
-                <span>Ta upp ihop mellan Op-ssk, An-ssk &amp; USK på JC</span>
-              </div>
-              <div className="vote-legend-item">
-                <strong>Kan vänta</strong>
-                <span>Inte prioriterat för dig just nu</span>
+                <span>Bör diskuteras ihop mellan Op-ssk, An-ssk &amp; USK på JC</span>
               </div>
             </div>
 
             <div style={{ display: 'grid', gap: 10 }}>
-              {encounteredTopics.map((topic) => {
-                const picked = summaryVotes[topic.id] ?? 'skip';
-                const trace = state.topicTraces[topic.id];
-                const score = trace?.score ?? 1;
-                const sceneList = trace?.scenes.join(' · ') ?? '';
-                const signalLabel =
-                  score >= 3
-                    ? `Stark träff i dina val (${sceneList})`
-                    : score >= 2
-                      ? `Fångat i dina val (${sceneList})`
-                      : `Berördes kort (${sceneList})`;
-
-                return (
-                  <div key={topic.id} className="epilogue-vote-row">
-                    <div className="epilogue-vote-info">
-                      <div style={{ fontWeight: 700, fontSize: '0.93rem' }}>{topic.title}</div>
-                      <div className="epilogue-trace-meta">
-                        <span
-                          className={`epilogue-trace-dot ${
-                            score >= 3 ? 'is-strong' : score >= 2 ? 'is-medium' : 'is-light'
-                          }`}
-                          aria-hidden="true"
-                        />
-                        {signalLabel}
-                      </div>
-                    </div>
-                    <div className="epilogue-vote-pills" role="group" aria-label={topic.title}>
-                      {(
-                        [
-                          ['my_role', `Särskilt för ${roleMeta.shortLabel}`],
-                          ['whole_team', 'Gemensamt i teamet'],
-                          ['skip', 'Kan vänta'],
-                        ] as Array<[VoteChoice, string]>
-                      ).map(([choiceKey, label]) => (
-                        <button
-                          key={choiceKey}
-                          type="button"
-                          disabled={Boolean(savedNote)}
-                          className={`filter-pill ${picked === choiceKey ? 'is-active' : ''}`}
-                          onClick={() => handleVoteToggle(topic.id, choiceKey)}
-                        >
-                          {picked === choiceKey && (
-                            <Check size={12} style={{ marginRight: 4, verticalAlign: '-1px' }} />
-                          )}
-                          {label}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                );
-              })}
+              {encounteredTopics.map((topic) => renderTopicTokenRow(topic, true))}
             </div>
 
+            {otherTopics.length > 0 && (
+              <div style={{ marginTop: 14 }}>
+                <button
+                  type="button"
+                  className="btn btn-ghost btn-sm"
+                  onClick={() => {
+                    playTap();
+                    setShowOtherTopics((prev) => !prev);
+                  }}
+                >
+                  {showOtherTopics ? (
+                    <ChevronUp size={15} aria-hidden="true" />
+                  ) : (
+                    <ChevronDown size={15} aria-hidden="true" />
+                  )}
+                  {showOtherTopics
+                    ? 'Dölj övriga ämnen'
+                    : `Visa även ${otherTopics.length} övriga OO-ämnen som inte dök upp i passet`}
+                </button>
+
+                {showOtherTopics && (
+                  <div style={{ display: 'grid', gap: 10, marginTop: 10 }}>
+                    {otherTopics.map((topic) => renderTopicTokenRow(topic, false))}
+                  </div>
+                )}
+              </div>
+            )}
+
             <p style={{ fontSize: '0.84rem', color: 'var(--ink-secondary)', marginTop: 14 }}>
-              Valt för Journal Club:{' '}
-              <strong style={{ color: 'var(--ink)' }}>{totalSelectedCount} ämnen</strong> (
-              {selectedRoleCount} särskilt för {roleMeta.shortLabel} · {selectedTeamCount}{' '}
-              gemensamt i teamet). Helt anonymt.
+              {tokensUsed === 0 ? (
+                <span>Välj 1–3 ämnen ovan för att aktivera Spara.</span>
+              ) : (
+                <>
+                  Lagt:{' '}
+                  <strong style={{ color: 'var(--ink)' }}>
+                    {tokensUsed} av {MAX_TOKENS} polletter
+                  </strong>{' '}
+                  ({selectedRoleCount} särskilt för {roleMeta.shortLabel} · {selectedTeamCount}{' '}
+                  gemensamt i teamet)
+                  {tokensLeft > 0 ? ` — du har ${tokensLeft} pollett${tokensLeft > 1 ? 'er' : ''} kvar om du vill.` : ' — redo att spara!'}
+                </>
+              )}
             </p>
 
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, marginTop: 14, alignItems: 'center' }}>
@@ -491,10 +627,14 @@ export function DialogueShiftView({
                   type="button"
                   className="btn btn-primary"
                   onClick={handleSubmitSummary}
-                  disabled={isSaving}
+                  disabled={isSaving || tokensUsed === 0}
                 >
                   <BarChart3 size={17} aria-hidden="true" />
-                  {isSaving ? 'Sparar...' : 'Spara till Insikter & rollmatrisen'}
+                  {isSaving
+                    ? 'Sparar...'
+                    : tokensUsed > 0
+                      ? `Spara ${tokensUsed} ${tokensUsed === 1 ? 'pollett' : 'polletter'} till Insikter`
+                      : 'Välj minst 1 pollett ovan'}
                 </button>
               ) : (
                 <>
