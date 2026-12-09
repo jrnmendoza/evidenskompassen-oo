@@ -144,18 +144,18 @@ export function clampBalance(v: number): number {
 
 export const WORKDAY_SCENES: WorkdayScene[] = [
   // =========================================================================
-  // 1. 07:40 · SAL 3 — ASTRID (83 ÅR) VS. EFTERMIDDAGENS AKUTLISTA
+  // 1. 07:40 · SAL 22 — ASTRID (83 ÅR) VS. EFTERMIDDAGENS AKUTLISTA
   // =========================================================================
   {
     id: 'scene-morning',
     stepNumber: 1,
     time: '07:40',
-    location: 'Sal 3 · Morgonstart',
+    location: 'Sal 22 · Morgonstart',
     title: 'Astrid på sträckbordet — lugn här och nu eller marginal för resten av listan?',
     image: './scenes/act1-morning-or.jpg',
     imageAlt: 'Morgonljus i modern ortopedisk operationssal med sträckbord',
     getContext: () =>
-      'Astrid (83 år, höftfraktur och lätt demens) rullas in på Sal 3. Hon har fastat sedan kl. 21 igår och är torr i munnen och spänd. Samtidigt ligger ytterligare två sköra höftfrakturer på dagens program — tappar ni minst 30 minuter redan på morgonen riskerar eftermiddagens sista patient att bli struken till imorgon.',
+      'Astrid (83 år, höftfraktur och lätt demens) rullas in på Sal 22 från vårdavdelningen. Hon har hållits helt fastande sedan kl. 21 igår utan klara drycker, och flera preoperativa förberedelser är ofullständiga vid ankomst — bland annat saknas färdig checklista och förberedelser från avdelningen som ni nu måste komplettera på plats. Hon är torr i munnen och spänd, samtidigt som ytterligare två sköra höftfrakturer ligger på dagens program — tappar ni minst 30 minuter redan på morgonen riskerar eftermiddagens sista patient att bli struken till imorgon.',
     getOpeningLines: () => [
       {
         speaker: 'astrid',
@@ -163,7 +163,7 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
       },
       {
         speaker: 'colleague_team',
-        text: 'Hörni, vi ligger redan en halvtimme efter och akutlistan är knökfull idag. Om vi drar ut på starten riskerar 88-åringen kl. 14 att få fasta ett helt dygn till. Hur väger vi det här?',
+        text: 'Hörni, vi ligger redan en halvtimme efter eftersom vi fick komplettera förberedelserna från avdelningen, och akutlistan är knökfull idag. Om vi drar ut på starten nu riskerar 88-åringen kl. 14 att få fasta ett helt dygn till. Hur väger vi det här?',
       },
     ],
     getTurn1Choices: () => [
@@ -366,13 +366,13 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
   },
 
   // =========================================================================
-  // 2. 10:15 · SAL 2 — LEO (7 ÅR) & PAPPA VS. AVDELNINGENS BEMANNING (1+1+1)
+  // 2. 10:15 · SAL 19 — LEO (7 ÅR) & PAPPA VS. AVDELNINGENS BEMANNING (1+1+1)
   // =========================================================================
   {
     id: 'scene-pediatric',
     stepNumber: 2,
     time: '10:15',
-    location: 'Sal 2 · Barnortopedi',
+    location: 'Sal 19 · Barnortopedi',
     title: 'Leo 7 år med 1+1+1 på sal — kalla in från ute-teamet eller lösa starten inne på sal?',
     image: './scenes/act2-pediatric-or.jpg',
     imageAlt: 'Varm och lugn pediatrisk förberedelse i nordisk operationssal',
@@ -412,7 +412,7 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
           },
           {
             speaker: 'colleague_team',
-            text: 'Ute-teamet ställer upp, men nu blir Sal 1 stående i sitt byte i tio minuter. Nu märker jag också att salen är sval och att vi saknar rätt storlek på värmemössa — kör vi igång nu eller väntar på förvärmning?',
+            text: 'Ute-teamet ställer upp, men nu blir Sal 18 stående i sitt byte i tio minuter. Nu märker jag också att salen är sval och att vi saknar rätt storlek på värmemössa — kör vi igång nu eller väntar på förvärmning?',
           },
         ],
         followUpChoices: () => [
@@ -447,7 +447,7 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
             scenarioVote: { scenarioId: 'scen-pediatric-team', optionId: 'ped-workflow-team' },
             closingReply: {
               speaker: 'colleague_team',
-              text: 'Smidigt avvägt — Leo somnade lugnt och ute-teamet hann tillbaka precis när Sal 1 gulade.',
+              text: 'Smidigt avvägt — Leo somnade lugnt och ute-teamet hann tillbaka precis när Sal 18 gulade.',
             },
             takeawayHeading: 'Riktat stöd i den kritiska fasen utan att låsa hela golvet',
             protectedNote:
@@ -596,13 +596,13 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
   },
 
   // =========================================================================
-  // 3. 12:15 · SAL 4 — SAM (NY KOLLEGA), LUNCHKEDJAN, DUBBELDÄCKARE & DÖRREN
+  // 3. 12:15 · SAL 23 — SAM (NY KOLLEGA), LUNCHKEDJAN, DUBBELDÄCKARE & DÖRREN
   // =========================================================================
   {
     id: 'scene-midday',
     stepNumber: 3,
     time: '12:15',
-    location: 'Sal 4 · Höftprotes & lunchavlösning',
+    location: 'Sal 23 · Höftprotes & lunchavlösning',
     title: 'Lunchkedjan spricker — stötta en ny kollega eller rädda de andras rast?',
     image: './scenes/act3-midshift-or.jpg',
     imageAlt: 'Ortopedisk operationssal med dubbeldäckare och sterila instrumentgaller',
@@ -619,7 +619,7 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
       },
       {
         speaker: 'colleague_team',
-        text: 'Jag står redo att lösa dig på lunch nu, men jag måste lösa Sal 1 och Sal 2 direkt efter. Om vi inte växlar snabbt nu hinner kollegorna där inne inte äta förrän halv två.',
+        text: 'Jag står redo att lösa dig på lunch nu, men jag måste lösa Sal 18 och Sal 19 direkt efter. Om vi inte växlar snabbt nu hinner kollegorna där inne inte äta förrän halv två.',
       },
     ],
     getTurn1Choices: () => [
@@ -699,7 +699,7 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
         characterReactions: [
           {
             speaker: 'colleague_team',
-            text: 'Tack! Nu hinner jag lösa både Sal 1 och Sal 2 innan kl. 13 så att ingen kollapsar av blodsockerfall.',
+            text: 'Tack! Nu hinner jag lösa både Sal 18 och Sal 19 innan kl. 13 så att ingen kollapsar av blodsockerfall.',
           },
           {
             speaker: 'colleague_new',
@@ -1095,19 +1095,19 @@ export function buildWorkdayConsequences(state: DialogueState): Array<{
 
   if (state.flags.strict_positioning) {
     items.push({
-      title: '07:40 · Sal 3 (Astrid & akutlistan)',
+      title: '07:40 · Sal 22 (Astrid & akutlistan)',
       text: 'Astrid fick en lugn och noggrann uppläggning utan tryck- eller KAD-problem, samtidigt som eftermiddagens program fick mindre marginal.',
       candidateId: 'cand-39164036',
     });
   } else if (state.flags.sbar_fasting) {
     items.push({
-      title: '07:40 · Fasta mellan avdelning & OP',
-      text: 'Glappet i fastarutiner lyftes ur morgonstressen och blev en konkret fråga för samarbetet mellan vårdavdelning och OP.',
+      title: '07:40 · Fasta & förberedelser (avdelning & OP)',
+      text: 'Glappet i fastarutiner och preoperativa förberedelser lyftes ur morgonstressen och blev en konkret fråga för samarbetet mellan vårdavdelning och OP.',
       candidateId: 'cand-38187936',
     });
   } else {
     items.push({
-      title: '07:40 · Sal 3 & eftermiddagens flöde',
+      title: '07:40 · Sal 22 & eftermiddagens flöde',
       text: 'Genom att hålla tempot räddades dagens akutlista från strykningar — till priset av tajtare marginaler kring en skör patient.',
       candidateId: 'cand-37437464',
     });
