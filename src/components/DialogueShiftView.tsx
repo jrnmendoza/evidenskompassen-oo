@@ -9,12 +9,12 @@ import {
   ChevronDown,
   ChevronUp,
   Clock,
-  Coins,
   ExternalLink,
   Gauge,
   HeartPulse,
   Info,
   Leaf,
+  ListChecks,
   MessageCircle,
   RefreshCw,
   Scale,
@@ -521,10 +521,10 @@ export function DialogueShiftView({
           <div className="panel">
             <div className="token-header-row">
               <div>
-                <h3 style={{ marginBottom: 4 }}>Lägg dina 3 JC-polletter för kommande termin</h3>
+                <h3 style={{ marginBottom: 4 }}>Välj dina 3 viktigaste ämnen inför kommande termin</h3>
                 <p style={{ fontSize: '0.9rem', color: 'var(--ink-secondary)' }}>
-                  Eftersom vi bara hinner <strong>2 Journal Club-träffar per termin</strong> får du
-                  placera max <strong>3 polletter</strong> på de ämnen du helst vill prioritera —
+                  Eftersom vi bara hinner <strong>2 Journal Club-träffar per termin</strong> har du
+                  max <strong>3 röster</strong> att lägga på de ämnen du helst vill prioritera —
                   antingen särskilt för din roll ({roleMeta.shortLabel}) eller gemensamt i hela
                   teamet.
                 </p>
@@ -533,13 +533,13 @@ export function DialogueShiftView({
                 className={`pill tabular ${tokensUsed === MAX_TOKENS ? 'pill-past' : 'pill-pulse'}`}
                 style={{ flexShrink: 0 }}
               >
-                <Coins size={13} aria-hidden="true" />
-                {tokensUsed} / {MAX_TOKENS} lagda
+                <ListChecks size={13} aria-hidden="true" />
+                {tokensUsed} / {MAX_TOKENS} valda
               </span>
             </div>
 
-            {/* Visual 3-Token Budget Slots */}
-            <div className="token-slots-bar" aria-label="Dina 3 polletter">
+            {/* Visual 3-Vote Budget Slots */}
+            <div className="token-slots-bar" aria-label="Dina 3 val">
               {[0, 1, 2].map((slotIdx) => {
                 const tid = placedIds[slotIdx];
                 const t = tid ? topics.find((item) => item.id === tid) : undefined;
@@ -556,7 +556,7 @@ export function DialogueShiftView({
                         className="token-slot-remove"
                         disabled={Boolean(savedNote)}
                         onClick={() => handleRemoveToken(t.id)}
-                        title="Klicka för att lyfta bort polletten"
+                        title="Klicka för att ta bort valet"
                       >
                         <span className="token-slot-title">{t.title}</span>
                         <span className="token-slot-tag">
@@ -565,7 +565,7 @@ export function DialogueShiftView({
                         </span>
                       </button>
                     ) : (
-                      <span className="token-slot-empty">Ledig pollett — välj ett ämne nedan</span>
+                      <span className="token-slot-empty">Val {slotIdx + 1} — välj ett ämne nedan</span>
                     )}
                   </div>
                 );
@@ -620,13 +620,13 @@ export function DialogueShiftView({
                 <span>Välj 1–3 ämnen ovan för att aktivera Spara.</span>
               ) : (
                 <>
-                  Lagt:{' '}
+                  Valt:{' '}
                   <strong style={{ color: 'var(--ink)' }}>
-                    {tokensUsed} av {MAX_TOKENS} polletter
+                    {tokensUsed} av {MAX_TOKENS} röster
                   </strong>{' '}
                   ({selectedRoleCount} särskilt för {roleMeta.shortLabel} · {selectedTeamCount}{' '}
                   gemensamt i teamet)
-                  {tokensLeft > 0 ? ` — du har ${tokensLeft} pollett${tokensLeft > 1 ? 'er' : ''} kvar om du vill.` : ' — redo att spara!'}
+                  {tokensLeft > 0 ? ` — du har ${tokensLeft} ${tokensLeft === 1 ? 'röst' : 'röster'} kvar om du vill.` : ' — redo att spara!'}
                 </>
               )}
             </p>
@@ -643,8 +643,8 @@ export function DialogueShiftView({
                   {isSaving
                     ? 'Sparar...'
                     : tokensUsed > 0
-                      ? `Spara ${tokensUsed} ${tokensUsed === 1 ? 'pollett' : 'polletter'} till Insikter`
-                      : 'Välj minst 1 pollett ovan'}
+                      ? `Spara ${tokensUsed} ${tokensUsed === 1 ? 'röst' : 'röster'} till Insikter`
+                      : 'Välj minst 1 ämne ovan'}
                 </button>
               ) : (
                 <>

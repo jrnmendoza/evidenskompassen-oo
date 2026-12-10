@@ -3,14 +3,14 @@
 > **Innan du skickar:** Byt bara ut `[DATUM]` och `[DITT NAMN]` nedan — länken till appen är redan ifylld (`https://jrnmendoza.github.io/evidenskompassen-oo/`).
 
 ## Förslag på ämnesrad
-- **Alternativ A:** `Vill du betatesta ett nytt litet verktyg för vår Journal Club på OO? (3 min)`
-- **Alternativ B:** `Betatest: Evidenskompassen – hjälp oss forma nästa Journal Club på Operation Ortopedi`
+- **Alternativ A:** `Vill du provtesta ett nytt litet verktyg för vår Journal Club på OO? (3 min)`
+- **Alternativ B:** `Förhandstest: Evidenskompassen – hjälp oss forma nästa Journal Club på Operation Ortopedi`
 
 ---
 
 Hej kollegor i Journal Club-gruppen,
 
-Jag håller på att testa en idé till vår Journal Club på **Operation Ortopedi** och skulle gärna vilja ha er hjälp som första betatestare!
+Jag håller på att testa en idé till vår Journal Club på **Operation Ortopedi** och skulle gärna vilja ha er hjälp som vår **första testgrupp** *(s.k. betatestare — alltså ni som får provköra verktyget först och tycka till om vad som fungerar och vad som behöver finslipas innan vi visar det för resten av enheten)*!
 
 ### Varför skapades Evidenskompassen?
 På vår enhet arbetar **operationssjuksköterskor, anestesisjuksköterskor och undersköterskor** tätt ihop varje dag, men vi ser ofta olika delar av samma situation. När vi ska välja artikel till nästa Journal Club är det lätt att ämnet råkar träffa en yrkesgrupp bättre än de andra — eller att vi missar frågor som faktiskt skaver i vår vardag just nu.
@@ -51,8 +51,8 @@ Obeskrivna luckor           ████████████  9 av 15 teman 
 ### Hur fungerar appen? (Två sätt att delta)
 För att undvika att man bara svarar "det som låter bäst i teorin" finns två olika lägen som båda matar in i samma anonyma rollöversikt:
 
-1. **En dag på OO · Dialog (~3 min):** Du hamnar i fyra korta, verklighetsnära vägval under ett pass på OO (t.ex. morgonstart med skör höftfraktur mot akutlistan, barnortopedi i 1+1+1-bemanning, lunchavlösning med en ny kollega, samt kvällsjour mot 11 timmars dygnsvila). Det finns inget "rätt eller fel" — varje val skyddar något men sätter annat under press, och till sist lägger du dina **3 JC-polletter** på de ämnen du vill prioritera.
-2. **Snabbduellen (~60 sek):** För dig som har bråttom på fikarasten — alla 15 ämnen möts i 8 rappa ett-mot-ett-val ("Om vi bara hinner ETT — vilket väljer du?"), följt av dina **3 JC-polletter** och 3 kliniska vinklar. Det tvingande valet gör att våra verkliga topprioriteringar syns tydligt i stället för att allt hamnar på 90 %.
+1. **En dag på OO · Dialog (~3 min):** Du hamnar i fyra korta, verklighetsnära vägval under ett pass på OO (t.ex. morgonstart med skör höftfraktur mot akutlistan, barnortopedi i 1+1+1-bemanning, lunchavlösning med en ny kollega, samt kvällsjour mot 11 timmars dygnsvila). Det finns inget "rätt eller fel" — varje val skyddar något men sätter annat under press, och till sist lägger du dina **3 röster** på de ämnen du vill prioritera.
+2. **Snabbduellen (~60 sek):** För dig som har bråttom på fikarasten — alla 15 ämnen möts i 8 rappa ett-mot-ett-val ("Om vi bara hinner ETT — vilket väljer du?"), följt av dina **3 toppval** och 3 kliniska vinklar. Det tvingande valet gör att våra verkliga topprioriteringar syns tydligt i stället för att allt hamnar på 90 %.
 
 ### Hur kan det här hjälpa vårt arbete på Operation Ortopedi i stort?
 
@@ -61,17 +61,17 @@ För att undvika att man bara svarar "det som låter bäst i teorin" finns två 
 | **Nästa Journal Club** | Vi ser direkt vilka ämnen som är **bryggämnen** (högt intresse hos alla tre yrkesroller) och vilka som är **obeskrivna luckor** vi ännu inte läst om. |
 | **Samarbetet Op-ssk · An-ssk · USK** | Synliggör var våra perspektiv sammanfaller — och var en yrkesgrupp upplever en utmaning som de andra kanske inte ser lika tydligt i vardagen. |
 | **Koppling till Omvårdnadsrådet & APT** | Hjälper oss att föra in aktuell evidens i de praktiska frågor vi redan diskuterar på golvet (som fasta/muntorrhet, tryckskadeprevention, 1+1+1 och gabapentin-SBAR). |
-| **Snabbare artikelval** | De 34 förvalda PubMed-kandidaterna med färdiga diskussionsfrågor sparar tid när vi ska förbereda kommande träffar. |
+| **Snabbare artikelval** | De 36 förvalda PubMed-kandidaterna med färdiga diskussionsfrågor sparar tid när vi ska förbereda kommande träffar. |
 
-### Så här betatestar du (tar ca 3–5 minuter)
+### Så här provtestar du (tar ca 3–5 minuter)
 1. Öppna appen här: **https://jrnmendoza.github.io/evidenskompassen-oo/** *(funkar direkt i mobilen eller datorn, ingen inloggning)*
 2. Välj först din yrkesroll (Op-ssk, An-ssk eller USK) och välj sedan **En dag på OO · Dialog** (eller **Snabbduellen**).
-3. Lägg dina **3 JC-polletter** på slutet så sparas ditt anonyma svar automatiskt i den gemensamma översikten, och kika gärna på flikarna **Insikter** och **Artiklar** efteråt.
+3. Välj dina **3 viktigaste ämnen** på slutet så sparas ditt anonyma svar automatiskt i den gemensamma översikten, och kika gärna på flikarna **Insikter** och **Artiklar** efteråt.
 
 ### Vad jag gärna vill ha din ärliga feedback på
 Svara gärna kort på det här mejlet senast **[DATUM]** med dina tankar kring:
 - Kändes vägvalen och samtalen verklighetsnära för vår vardag på OO — eller skavde någon formulering?
-- Var det tydligt hur man lade sina **3 JC-polletter** i slutet (*Särskilt för min roll* eller *Gemensamt i teamet*)?
+- Var det tydligt hur man valde sina **3 viktigaste ämnen** i slutet (*Särskilt för min roll* eller *Gemensamt i teamet*)?
 - Saknar du något viktigt ämne från din yrkesroll som borde finnas med?
 - Skulle du tro att dina kollegor på golvet skulle testa den om vi satte upp en QR-kod i fikarummet?
 

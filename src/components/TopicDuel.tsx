@@ -5,8 +5,8 @@ import {
   ArrowRight,
   BookOpen,
   Check,
-  Coins,
   Info,
+  ListChecks,
   RotateCcw,
   Swords,
   Volume2,
@@ -202,7 +202,7 @@ export function TopicDuel({
     const tokensLeft = MAX_TOKENS - tokensUsed;
 
     return (
-      <section className="play-stage" aria-label="Lägg dina 3 polletter på dina duellvinnare">
+      <section className="play-stage" aria-label="Välj dina 3 viktigaste ämnen bland dina duellvinnare">
         <div className="session-bar">
           <span
             className="role-chip"
@@ -248,7 +248,7 @@ export function TopicDuel({
           <div className="token-header-row">
             <div>
               <h2 style={{ fontSize: '1.35rem', marginBottom: 4 }}>
-                Dina {finalistTopics.length} duellvinnare — lägg 3 JC-polletter
+                Dina {finalistTopics.length} duellvinnare — välj dina 3 toppval
               </h2>
               <p style={{ fontSize: '0.9rem', color: 'var(--ink-secondary)' }}>
                 Du har vaskat fram dina starkaste ämnen bland alla {topics.length}. Välj upp till{' '}
@@ -260,12 +260,12 @@ export function TopicDuel({
               className={`pill tabular ${tokensUsed === MAX_TOKENS ? 'pill-past' : 'pill-pulse'}`}
               style={{ flexShrink: 0 }}
             >
-              <Coins size={13} aria-hidden="true" />
-              {tokensUsed} / {MAX_TOKENS} lagda
+              <ListChecks size={13} aria-hidden="true" />
+              {tokensUsed} / {MAX_TOKENS} valda
             </span>
           </div>
 
-          <div className="token-slots-bar" aria-label="Dina 3 polletter">
+          <div className="token-slots-bar" aria-label="Dina 3 val">
             {[0, 1, 2].map((slotIdx) => {
               const tid = placedIds[slotIdx];
               const t = tid ? topics.find((item) => item.id === tid) : undefined;
@@ -278,7 +278,7 @@ export function TopicDuel({
                       type="button"
                       className="token-slot-remove"
                       onClick={() => handleRemoveToken(t.id)}
-                      title="Klicka för att lyfta bort polletten"
+                      title="Klicka för att ta bort valet"
                     >
                       <span className="token-slot-title">{t.title}</span>
                       <span className="token-slot-tag">
@@ -286,7 +286,7 @@ export function TopicDuel({
                       </span>
                     </button>
                   ) : (
-                    <span className="token-slot-empty">Ledig pollett — välj nedan</span>
+                    <span className="token-slot-empty">Val {slotIdx + 1} — välj nedan</span>
                   )}
                 </div>
               );
@@ -372,7 +372,7 @@ export function TopicDuel({
               onClick={handleFinishDuel}
             >
               {tokensUsed === 0
-                ? 'Lägg minst 1 pollett ovan'
+                ? 'Välj minst 1 ämne ovan'
                 : tokensLeft > 0
                   ? `Gå vidare med ${tokensUsed} val`
                   : 'Gå vidare till 3 kliniska vinklar'}
@@ -533,8 +533,8 @@ export function TopicDuel({
       <div className="duel-prompt-box">
         <h2>Om vi bara hinner ETT på nästa Journal Club — vilket väljer du?</h2>
         <p>
-          Alla {topics.length} ämnen möts i {totalRounds} snabba dueller. Efteråt lägger du dina 3
-          JC-polletter på vinnarna.
+          Alla {topics.length} ämnen möts i {totalRounds} snabba dueller. Efteråt väljer du dina 3
+          viktigaste vinnare till nästa Journal Club.
         </p>
       </div>
 

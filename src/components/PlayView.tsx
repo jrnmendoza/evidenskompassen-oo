@@ -442,8 +442,8 @@ export function PlayView({
             <div className="opening-prompt-head">
               <h1>Hur vill du spela idag?</h1>
               <p className="entry-lead">
-                Båda lägena avslutas med <strong>3 JC-polletter</strong> och skickar samma
-                anonyma, rollindelade signal direkt till <strong>Insikter</strong>.
+                Båda lägena avslutas med att du väljer dina <strong>3 viktigaste ämnen</strong> och
+                skickar samma anonyma, rollindelade röst direkt till <strong>Insikter</strong>.
               </p>
             </div>
 
@@ -517,7 +517,7 @@ export function PlayView({
                     </div>
                     <p>
                       Kort fikarast? Alla {topics.length} OO-ämnen möts i 8 rappa ett-mot-ett-val —
-                      sedan lägger du dina 3 JC-polletter på dina starkaste vinnare.
+                      sedan väljer du dina 3 starkaste vinnare.
                     </p>
                     <div className="portal-cta portal-cta-secondary">
                       <span>Starta Snabbduellen</span>
