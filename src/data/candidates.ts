@@ -1,7 +1,7 @@
 import type { CandidateArticle } from '../types';
 
 /**
- * 34 verifierade, peer-reviewed kandidatartiklar hämtade via PubMed (NCBI E-utilities)
+ * 36 verifierade, peer-reviewed kandidatartiklar hämtade via PubMed (NCBI E-utilities)
  * för Operation Ortopedis 15 identifierade ämnen.
  * Alla PMID, DOI, titlar, författare och sammanfattningar är verifierade mot PubMed-abstracts.
  */
@@ -452,6 +452,23 @@ export const CANDIDATE_ARTICLES: CandidateArticle[] = [
     discussionPrompt:
       'Hur påverkar teamstabilitet och gemensam incheckning vår psykologiska trygghet under hela passet?',
   },
+  {
+    id: 'cand-37452720',
+    pmid: '37452720',
+    title: 'Debriefing to improve interprofessional teamwork in the operating room: A systematic review',
+    authors: 'Skegg E, McElroy C, Mudgway M et al.',
+    journal: 'Journal of Nursing Scholarship',
+    year: 2023,
+    doi: '10.1111/jnu.12924',
+    pubmedUrl: 'https://pubmed.ncbi.nlm.nih.gov/37452720/',
+    studyType: 'Systematisk översikt',
+    topicId: 'psych-safety',
+    primaryRoles: ['op_ssk', 'an_ssk', 'usk'],
+    swedishSummary:
+      'Systematisk översikt av 19 studier om rutinmässig debriefing på operationssal: stärker teamarbete, lärande och psykologisk trygghet, men hindras ofta av tidspress om inte ledning och uppföljning stöttar i vardagen.',
+    discussionPrompt:
+      'Hur får vi plats med korta, realistiska eftersamtal på sal utan att de stryks vid snabba byten?',
+  },
 
   // 11. Grön operation
   {
@@ -606,6 +623,25 @@ export const CANDIDATE_ARTICLES: CandidateArticle[] = [
   },
 
   // 15. Äldre, sköra traumapatienter & våldsutsatthet
+  {
+    id: 'cand-25867040',
+    pmid: '25867040',
+    title:
+      'Experience of anaesthesia nurses of perioperative communication in hip fracture patients with dementia',
+    authors: 'Krupic F, Eisler T, Sköldenberg O et al.',
+    journal: 'Scandinavian Journal of Caring Sciences',
+    year: 2016,
+    doi: '10.1111/scs.12226',
+    pubmedUrl: 'https://pubmed.ncbi.nlm.nih.gov/25867040/',
+    studyType: 'Svensk kvalitativ studie',
+    isSwedish: true,
+    topicId: 'geriatric-delirium',
+    primaryRoles: ['an_ssk', 'op_ssk', 'usk'],
+    swedishSummary:
+      'Intervjustudie med 10 anestesisjuksköterskor vid universitetssjukhus i Göteborg: tydlig, tålmodig kommunikation, avsatt tid och att bekräfta patientens upplevelse minskade oro kraftigt hos höftfrakturpatienter med demens på sal.',
+    discussionPrompt:
+      'Hur skapar hela salsteamet lugn och tydlig kommunikation för sköra höftfrakturpatienter med demens när schemat är pressat?',
+  },
   {
     id: 'cand-37079704',
     pmid: '37079704',

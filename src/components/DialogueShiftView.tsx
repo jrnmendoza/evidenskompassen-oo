@@ -113,6 +113,7 @@ export function DialogueShiftView({
     topicTraces: {},
     topicSignal: {},
     scenarioSignal: {},
+    sceneCandidates: {},
   });
 
   const [pickedTurn1, setPickedTurn1] = useState<DialogueTurn1Choice | null>(null);
@@ -140,6 +141,7 @@ export function DialogueShiftView({
     sceneTime: string,
     setFlags?: string[],
     scenarioVote?: { scenarioId: string; optionId: string },
+    sceneCandidate?: { sceneId: string; candidateId?: string },
   ) => {
     setLastDeltas(deltas);
     setState((prev) => {
@@ -177,6 +179,11 @@ export function DialogueShiftView({
         nextScenarios[scenarioVote.scenarioId] = scenarioVote.optionId;
       }
 
+      const nextSceneCandidates = { ...prev.sceneCandidates };
+      if (sceneCandidate) {
+        nextSceneCandidates[sceneCandidate.sceneId] = sceneCandidate.candidateId;
+      }
+
       return {
         ...prev,
         balance: nextBalance,
@@ -185,6 +192,7 @@ export function DialogueShiftView({
         topicTraces: nextTraces,
         topicSignal: nextSignal,
         scenarioSignal: nextScenarios,
+        sceneCandidates: nextSceneCandidates,
       };
     });
   };
@@ -204,6 +212,7 @@ export function DialogueShiftView({
       currentScene.time,
       choice.setFlags,
       choice.scenarioVote,
+      { sceneId: currentScene.id, candidateId: choice.candidateId },
     );
   };
 
@@ -285,6 +294,7 @@ export function DialogueShiftView({
       topicTraces: {},
       topicSignal: {},
       scenarioSignal: {},
+      sceneCandidates: {},
     });
     setPickedTurn1(null);
     setPickedTurn2(null);
@@ -889,19 +899,29 @@ export function DialogueShiftView({
               {pickedTurn2.evidenceNote && (
                 <div className="rpg-evidence-strip">
                   <div style={{ display: 'flex', alignItems: 'flex-start', gap: 9 }}>
-                    <BookOpen
-                      size={16}
-                      style={{ flexShrink: 0, marginTop: 2, color: 'var(--role-op)' }}
-                      aria-hidden="true"
-                    />
+                    {matchedCandidate ? (
+                      <BookOpen
+                        size={16}
+                        style={{ flexShrink: 0, marginTop: 2, color: 'var(--role-op)' }}
+                        aria-hidden="true"
+                      />
+                    ) : (
+                      <Scale
+                        size={16}
+                        style={{ flexShrink: 0, marginTop: 2, color: 'var(--ink-secondary)' }}
+                        aria-hidden="true"
+                      />
+                    )}
                     <div>
                       <div style={{ fontWeight: 700, fontSize: '0.86rem', color: 'var(--ink)' }}>
-                        Vad visar forskningen om frågan?
+                        {matchedCandidate
+                          ? 'Relaterad forskning att diskutera'
+                          : 'Klinisk reflektion · inget enkelt forskningsfacit'}
                       </div>
                       <p style={{ fontSize: '0.86rem', color: 'var(--ink-secondary)', marginTop: 2 }}>
                         {pickedTurn2.evidenceNote}
                       </p>
-                      {matchedCandidate && (
+                      {matchedCandidate ? (
                         <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap', marginTop: 6 }}>
                           <a
                             href={matchedCandidate.pubmedUrl}
@@ -910,7 +930,8 @@ export function DialogueShiftView({
                             className="article-link"
                             style={{ fontSize: '0.82rem' }}
                           >
-                            Läs på PubMed <ExternalLink size={12} aria-hidden="true" />
+                            {matchedCandidate.authors.split(',')[0]} ({matchedCandidate.year}) · PubMed{' '}
+                            <ExternalLink size={12} aria-hidden="true" />
                           </a>
                           <button
                             type="button"
@@ -920,7 +941,17 @@ export function DialogueShiftView({
                             Fler kandidater i ämnet
                           </button>
                         </div>
-                      )}
+                      ) : pickedTurn2.evidenceTopicId ? (
+                        <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap', marginTop: 6 }}>
+                          <button
+                            type="button"
+                            className="inline-link-btn"
+                            onClick={() => onOpenCandidatesForTopic(pickedTurn2.evidenceTopicId!)}
+                          >
+                            Se artiklar i närliggande ämne
+                          </button>
+                        </div>
+                      ) : null}
                     </div>
                   </div>
                 </div>

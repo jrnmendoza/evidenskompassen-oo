@@ -88,6 +88,7 @@ export interface DialogueTurn2Choice {
   deltas: Partial<WorkdayBalance>;
   setFlags?: string[];
   candidateId?: string;
+  evidenceTopicId?: string;
   evidenceNote?: string;
 }
 
@@ -129,6 +130,7 @@ export interface DialogueState {
   topicTraces: Record<string, TopicExtractionTrace>;
   topicSignal: Record<string, VoteChoice>;
   scenarioSignal: Record<string, string>;
+  sceneCandidates: Record<string, string | undefined>;
 }
 
 export const INITIAL_WORKDAY_BALANCE: WorkdayBalance = {
@@ -206,7 +208,7 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
             setFlags: ['strict_positioning', 'tight_schedule'],
             candidateId: 'cand-39164036',
             evidenceNote:
-              'Tobiano et al. (2025) visar att utrustningsrelaterade tryckskador på sal (0,56–24,5 %) ofta uppstår när avlastning och kontroll kompromissas — samtidigt är försenad höftfrakturkirurgi en välkänd risk för nästkommande patienter.',
+              'Tobiano et al. (2025) visar att utrustningsrelaterade tryckskador på sal (0,56–24,5 %) ofta uppstår kring slangar, klämmor och kontaktytor — ett tydligt skäl till noggrann kontroll, även när tidsmarginalen krymper.',
           },
           {
             id: 's1-t2-keep-moving',
@@ -226,9 +228,9 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
               'Snabbare kontroll ger mindre utrymme att åtgärda skavande engångsmaterial och kräver hög vaksamhet under hela ingreppet.',
             deltas: { flow: 6, patientCare: 2, teamWellbeing: -2 },
             setFlags: ['balanced_morning'],
-            candidateId: 'cand-38393704',
+            candidateId: 'cand-39884798',
             evidenceNote:
-              'Xu et al. (2024) och Peterson (2025) beskriver hur positionering, tid och materialval samverkar — en ständig avvägning mellan noggrannhet och salstid.',
+              'Peterson (2025) beskriver hur hög ålder, skörhet, operationstid och val av positioneringshjälpmedel samverkar för intraoperativ tryckskaderisk — medan avvägningen mot dagens övriga akuta höftfrakturer saknar enkelt facit.',
           },
         ],
       },
@@ -269,9 +271,9 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
               'Förskjuter narkosläkarens nästa start och krymper tidsmarginalen på grannsalen.',
             deltas: { patientCare: 8, flow: -4, teamWellbeing: 2 },
             setFlags: ['strict_positioning'],
-            candidateId: 'cand-37437464',
+            candidateId: 'cand-25867040',
             evidenceNote:
-              'Svenska Winberg et al. (2023, 17 ortopedavdelningar) och Krupic et al. (2016) visar hur både strukturerad blåsvård och lugnt bemötande påverkar sköra höftfrakturpatienter.',
+              'Svensk intervjustudie med anestesisjuksköterskor i Göteborg (Krupic et al. 2016) visar att avsatt tid för lugn, tydlig kommunikation och att bekräfta patientens upplevelse tydligt minskar oro hos höftfrakturpatienter med demens på sal.',
           },
           {
             id: 's1-t2-delegate-finish',
@@ -293,7 +295,7 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
             setFlags: ['fast_paced_morning'],
             candidateId: 'cand-36620282',
             evidenceNote:
-              'Arad et al. (2022, 2 184 observationer) visar att tidsbrist och delad uppmärksamhet i startfasen ökar risken för missar i samordningen längre in i operationen.',
+              'Arad et al. (2022, 2 184 operationsobservationer) visar att bristande gemensam samordning under incheckning och startfas fördubblar risken för avvikelser längre in i operationen.',
           },
         ],
       },
@@ -336,7 +338,7 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
             setFlags: ['sbar_fasting'],
             candidateId: 'cand-38187936',
             evidenceNote:
-              'Wiles & Macdonald (2024) och Rüggeberg et al. (2024) visar att långa vätskefastor nästan alltid beror på organisatoriska rutiner mellan avdelning och OP — inte på kliniska skäl.',
+              'Wiles & Macdonald (2024) visar att gemensamma vätskepolicys (”Sip til Send”) mellan vårdavdelning och OP signifikant ökar patientnöjdheten (p < 0,001) — nyckeln är tydlig samsyn mellan enheterna.',
           },
           {
             id: 's1-t2-call-now',
@@ -356,9 +358,9 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
               'Kostar tid mitt i morgonstarten och riskerar spänd ton mellan enheter när bägge sidor har hög arbetsbelastning.',
             deltas: { patientCare: 6, sustainability: 4, flow: -6, teamWellbeing: -3 },
             setFlags: ['sbar_fasting', 'tight_schedule'],
-            candidateId: 'cand-37556617',
+            candidateId: 'cand-38741693',
             evidenceNote:
-              'Nascimento et al. (2023) visar att 62,6 % av operationspatienter upplever preoperativ törst — ett högst verkligt obehag som sällan löses utan aktiv samordning.',
+              'Rüggeberg et al. (2024) visar att patienter ofta fastar upp till 12 timmar trots 2-timmarsriktlinjer p.g.a. organisatoriska hinder, utan evidens att klara drycker ökar aspirationsrisken — medan tajmingen för ett samtal mitt i morgonstarten är en lokal samarbetsavvägning.',
           },
         ],
       },
@@ -434,9 +436,9 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
               'Grannsalarnas byten försenas och belastar uteteamet strax före lunchrusningen.',
             deltas: { patientCare: 8, flow: -6, teamWellbeing: -2 },
             setFlags: ['prewarmed_child', 'pediatric_safe'],
-            candidateId: 'cand-38340096',
+            candidateId: 'cand-34299991',
             evidenceNote:
-              'Uçak et al. (2024, 27 RCT:er) och Nemeth et al. (2021) visar stark effekt av förvärmning mot hypotermi — ett verkligt vägval när korta barnfall trängs i vuxenscheman.',
+              'Nemeth et al. (2021) beskriver hur en obruten värmekedja med aktiv förvärmning före induktion skyddar barn mot perioperativ hypotermi — vilket även stöds av Uçak et al. (2024, 27 RCT:er).',
           },
           {
             id: 's2-t2-start-release-float',
@@ -521,9 +523,9 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
               'Gör bemanningen mindre förutsägbar för driften och kräver tydliga kriterier för när extra kompetens ska kallas in.',
             deltas: { teamWellbeing: 8, patientCare: 6, flow: -4 },
             setFlags: ['pediatric_safe'],
-            candidateId: 'cand-40410101',
+            candidateId: 'cand-39189845',
             evidenceNote:
-              'Att skilja på lokal vana och klinisk risk kräver både faktaunderlag (t.ex. EUROFAST, Frykholm et al. 2025) och trygg dialog om kompetens på sal.',
+              'Wright et al. (2024) lyfter att en fungerande säkerhetskultur på sal bygger på att kollegors oro tas på allvar när någon säger ifrån — samtidigt ger forskningen ingen enkel formel för exakt när extra bemanning ska kallas in.',
           },
         ],
       },
@@ -660,9 +662,9 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
               'Din egen lunchrast krympte och en rak tillsägelse mitt i ett känsligt moment kan ibland skapa kort friktion i rummet.',
             deltas: { patientCare: 6, sustainability: 6, teamWellbeing: -6 },
             setFlags: ['spoke_up', 'ergo_champion'],
-            candidateId: 'cand-35777184',
+            candidateId: 'cand-38187220',
             evidenceNote:
-              'Thakur et al. (2022) visade 14 % lägre axelbelastning med ergonomiska hjälpmedel som dubbeldäckare, medan Nijkamp et al. (2024) beskriver hur bristen på tid för handledning ofta faller på enskilda kollegors raster.',
+              'Nijkamp et al. (2024, scoping review av 25 studier) visar hur strukturerat introduktionsstöd minskar stress och ”transition shock” hos nya kollegor på operationsavdelning — utan avsatt tid i schemat hamnar ansvaret lätt på enskilda kollegor i skarpt läge.',
           },
           {
             id: 's3-t2-debrief-after',
@@ -682,9 +684,9 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
               'Risken finns att dörren öppnas fler gånger under just denna protes och att debriefingen hinns bort vid snabbt byte.',
             deltas: { teamWellbeing: 4, sustainability: 6, patientCare: -2 },
             setFlags: ['mentored_novice'],
-            candidateId: 'cand-40013687',
+            candidateId: 'cand-37452720',
             evidenceNote:
-              'Skegg et al. (2024) och Kwon et al. (2025) visar spänningen mellan att säga ifrån omedelbart vs. att debriefa efteråt när tidspressen gör att eftersamtal lätt stryks.',
+              'Skegg et al. (2023, systematisk översikt av 19 studier) visar att rutinmässig debriefing på sal stärker teamarbete, lärande och psykologisk trygghet — men också att den ofta stryks i vardagen utan tydligt stöd från driften.',
           },
         ],
       },
@@ -725,9 +727,9 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
               'Sam fick bära en tuff stund i skarpt läge utan direkt ergonomisk avlastning i rummet.',
             deltas: { teamWellbeing: 6, flow: 4, sustainability: 4 },
             setFlags: ['structured_handoff'],
-            candidateId: 'cand-34032660',
+            evidenceTopicId: 'supervision-rotation',
             evidenceNote:
-              'Abraham et al. (2021, 680 855 operationer) visar värdet av korta, strukturerade överlämningar — samtidigt som Chellam Singh & Arulappan (2023) belyser klämman mellan rasttider och bemanning.',
+              'Här finns inget enkelt forskningsfacit för hur en tajt lunchkedja ska vägas mot handledning i stunden — däremot visar litteraturen att nya kollegor mår klart bättre när reflektion och stöd planeras strukturellt i schemat snarare än att konkurrera med raster.',
           },
           {
             id: 's3-t2-check-lines',
@@ -747,9 +749,9 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
               'Både Sams ergonomiska belastning och frågan om dörrtrafiken lämnades olösta i detta fall.',
             deltas: { patientCare: 8, flow: 4, sustainability: -3 },
             setFlags: ['structured_handoff'],
-            candidateId: 'cand-38214596',
+            candidateId: 'cand-34032660',
             evidenceNote:
-              'Ebertz et al. (2024) visade att strukturerade överlämningar ökade kompletta rapporter från 40 % till 74 % (p < 0,001).',
+              'Abraham et al. (2021, systematisk översikt av 680 855 operationer) visar att intraoperativa personalbyten och avlösningar innebär ökad risk i 7 av 8 registerstudier, och att korta strukturerade avlösningsverktyg tydligt förbättrar informationsöverföringen.',
           },
         ],
       },
@@ -1035,9 +1037,9 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
               'Kräver administrativ tid att följa upp biverkningar och riskerar att införa en åtgärd innan full evidens finns.',
             deltas: { patientCare: 4, sustainability: 6, teamWellbeing: -4 },
             setFlags: ['evidence_gabapentin'],
-            candidateId: 'cand-41041431',
+            evidenceTopicId: 'amputation-gabapentin',
             evidenceNote:
-              'Johan et al. (2025) belyser multimodala strategier mot fantomsmärta — där lokal uppföljning är avgörande för att se verklig patientnytta.',
+              'Här handlar vägvalet mer om hur enheten inför och följer upp nya rutiner lokalt än om en enskild studie: eftersom forskningen om preventiv gabapentin vid amputation spretar (Abrishami et al. 2025; Johan et al. 2025) kräver ett pilotupplägg tydliga mått på både smärta och biverkningar som yrsel och sedation.',
           },
         ],
       },
@@ -1097,19 +1099,19 @@ export function buildWorkdayConsequences(state: DialogueState): Array<{
     items.push({
       title: '07:40 · Sal 22 (Astrid & akutlistan)',
       text: 'Astrid fick en lugn och noggrann uppläggning utan tryck- eller KAD-problem, samtidigt som eftermiddagens program fick mindre marginal.',
-      candidateId: 'cand-39164036',
+      candidateId: state.sceneCandidates['scene-morning'],
     });
   } else if (state.flags.sbar_fasting) {
     items.push({
       title: '07:40 · Fasta & förberedelser (avdelning & OP)',
       text: 'Glappet i fastarutiner och preoperativa förberedelser lyftes ur morgonstressen och blev en konkret fråga för samarbetet mellan vårdavdelning och OP.',
-      candidateId: 'cand-38187936',
+      candidateId: state.sceneCandidates['scene-morning'],
     });
   } else {
     items.push({
       title: '07:40 · Sal 22 & eftermiddagens flöde',
       text: 'Genom att hålla tempot räddades dagens akutlista från strykningar — till priset av tajtare marginaler kring en skör patient.',
-      candidateId: 'cand-37437464',
+      candidateId: state.sceneCandidates['scene-morning'],
     });
   }
 
@@ -1117,19 +1119,19 @@ export function buildWorkdayConsequences(state: DialogueState): Array<{
     items.push({
       title: '10:15 · Barnortopedi vs. grannsalar',
       text: 'Leo och hans pappa fick trygg förstärkning vid induktion, medan grannsalarnas byten fick vänta på ute-teamet.',
-      candidateId: 'cand-38340096',
+      candidateId: state.sceneCandidates['scene-pediatric'],
     });
   } else if (state.flags.green_action) {
     items.push({
       title: '10:15 · Barnmiljö & minskat svinn',
       text: 'Ni undvek onödigt öppnat engångsmaterial och värmde Leo aktivt — en tydlig balansgång mellan grön OP och beredskap.',
-      candidateId: 'cand-35487421',
+      candidateId: state.sceneCandidates['scene-pediatric'],
     });
   } else {
     items.push({
       title: '10:15 · 1+1+1 på sal vid barnoperation',
       text: 'Att lösa starten med 1 Op-ssk, 1 An-ssk och 1 USK på sal skyddade ute-teamet för resten av golvet men gjorde kompetensstöd vid barnstart till en nyckelfråga.',
-      candidateId: 'cand-39556153',
+      candidateId: state.sceneCandidates['scene-pediatric'],
     });
   }
 
@@ -1137,19 +1139,19 @@ export function buildWorkdayConsequences(state: DialogueState): Array<{
     items.push({
       title: '12:15 · Handledning, ergonomi & egen rast',
       text: 'Sam fick konkret ergonomiskt stöd och en lugn genomgång — men till priset av din egen lunchtid.',
-      candidateId: 'cand-35777184',
+      candidateId: state.sceneCandidates['scene-midday'],
     });
   } else if (state.flags.structured_handoff) {
     items.push({
       title: '12:15 · Lunchkedjan vs. handledning',
       text: 'Strukturerad 60-sekundersrapport räddade 30-minutersrasterna för alla salar, medan introduktionen fick vänta till efteråt.',
-      candidateId: 'cand-34032660',
+      candidateId: state.sceneCandidates['scene-midday'],
     });
   } else {
     items.push({
       title: '12:15 · Säga ifrån mitt i ingreppet',
       text: 'Att sätta gräns kring dörröppningar visade civilkurage för en ny kollega, men krävde extra energi för att hålla god stämning.',
-      candidateId: 'cand-40503604',
+      candidateId: state.sceneCandidates['scene-midday'],
     });
   }
 
@@ -1157,19 +1159,19 @@ export function buildWorkdayConsequences(state: DialogueState): Array<{
     items.push({
       title: '15:35 · Kvällens patient vs. morgondagens team',
       text: 'Höftfrakturen slapp en natt till i väntan, men kvällspasset slet på dygnsvilan och påverkade morgondagens bemanning.',
-      candidateId: 'cand-33648740',
+      candidateId: state.sceneCandidates['scene-dusk'],
     });
   } else if (state.flags.protected_rest) {
     items.push({
       title: '15:35 · 11-timmars dygnsvila vs. väntetid',
       text: 'Teamets vila och morgondagens bemanning värnades i dialog med jouren — med krav på god omvårdnad av patienten över natten.',
-      candidateId: 'cand-35896350',
+      candidateId: state.sceneCandidates['scene-dusk'],
     });
   } else {
     items.push({
       title: '15:35 · Gabapentin-PM & kliniskt underlag',
       text: 'Avvägningen mellan nytt smärt-PM och försiktighet med biverkningar togs vidare strukturerat via Omvårdnadsrådet och ansvariga läkare.',
-      candidateId: 'cand-41089633',
+      candidateId: state.sceneCandidates['scene-dusk'],
     });
   }
 
