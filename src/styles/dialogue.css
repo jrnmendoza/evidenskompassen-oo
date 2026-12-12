@@ -1,0 +1,103 @@
+.balance {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 24px;
+  padding: 18px 22px;
+  border-radius: 15px;
+}
+.meter-name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.9rem;
+  font-weight: 650;
+}
+.meter-name span {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+.tradeoff {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-block: 12px;
+}
+.tradeoff > div,
+.evidence {
+  padding: 16px;
+  border-radius: 14px;
+  background: #e6f2ec;
+  font-size: 0.945rem;
+}
+.tradeoff > div + div {
+  background: #f9eddf;
+}
+.outcome h3 {
+  font-size: 1rem;
+  display: flex;
+  gap: 8px;
+  margin-bottom: 6px;
+  color: var(--teal);
+}
+.tradeoff > div + div h3 {
+  color: #854411;
+}
+.evidence {
+  border: 1px solid var(--line);
+  background: white;
+}
+.evidence .row {
+  margin-top: 6px;
+  margin-bottom: -6px;
+  gap: 0 12px;
+}
+.chronicle.panel {
+  padding-block: 10px;
+}
+.chronicle .balance {
+  box-shadow: none;
+  padding: 10px 0 18px;
+  border: 0;
+  gap: 10px;
+}
+.chronicle > div:not(.balance) {
+  padding: 16px 0;
+  border-top: 1px solid var(--line);
+}
+.chronicle h2 {
+  font-size: 1rem;
+  margin-bottom: 6px;
+}
+.chronicle p {
+  font-size: 0.95rem;
+}
+.chronicle strong {
+  display: block;
+  margin-top: 10px;
+  color: var(--teal);
+  font-size: 0.9rem;
+}
+
+@media (max-width: 850px) {
+  .balance {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px 16px;
+    padding: 11px 14px;
+  }
+  .meter-name {
+    font-size: 0.8125rem;
+    gap: 4px;
+  }
+  .tradeoff {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+}
+@media (max-width: 380px) {
+  .balance .meter-name {
+    font-size: 0.78rem;
+  }
+  .balance .meter-name svg {
+    display: none;
+  }
+}

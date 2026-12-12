@@ -1,249 +1,105 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { BarChart3, BookOpen, Compass, Layers } from 'lucide-react';
-import { ArchiveView, type ArchiveMode } from './components/ArchiveView';
-import { InsightsView } from './components/InsightsView';
+import { lazy, Suspense, useLayoutEffect, useRef, useState } from 'react';
+import { BookOpen, ChartNoAxesColumn, Layers, Volume2, VolumeX } from 'lucide-react';
 import { PlayView } from './components/PlayView';
-import { APP_META, DEFAULT_SYNC_CONFIG } from './config';
-import { SAMPLE_SUBMISSIONS } from './data/sampleResponses';
-import { DEFAULT_TOPICS } from './data/topics';
-import { loadLocalSubmissions, saveLocalSubmission } from './lib/storage';
-import {
-  fetchRemoteSubmissions,
-  mergeSubmissions,
-  pushSubmissionRemote,
-} from './lib/sync';
-import type {
-  AppTab,
-  GameSubmission,
-  RoleId,
-  VoteChoice,
-} from './types';
+import { APP_META } from './config';
+import { isSoundEnabled, playTap, setSoundEnabled } from './lib/sound';
+import { useResponses } from './lib/useResponses';
+import type { AppTab } from './types';
 
-export function App() {
+const InsightsView = lazy(() => import('./components/InsightsView'));
+const ArchiveView = lazy(() => import('./components/ArchiveView'));
+const pages = [
+  { id: 'play', label: 'Spela', Icon: Layers },
+  { id: 'insights', label: 'Insikter', Icon: ChartNoAxesColumn },
+  { id: 'archive', label: 'Artiklar', Icon: BookOpen },
+] as const;
+
+export default function App() {
   const [tab, setTab] = useState<AppTab>('play');
-  const [archiveMode, setArchiveMode] = useState<ArchiveMode>('candidates');
-  const [archiveTopicId, setArchiveTopicId] = useState<string>('all');
-  const [localSubmissions, setLocalSubmissions] = useState<GameSubmission[]>(() =>
-    loadLocalSubmissions(),
-  );
-  const [remoteSubmissions, setRemoteSubmissions] = useState<GameSubmission[]>([]);
-  const [isRefreshing, setIsRefreshing] = useState(false);
-  const [toast, setToast] = useState<string | null>(null);
+  const [topic, setTopic] = useState('all');
+  const [sound, setSound] = useState(isSoundEnabled);
+  const main = useRef<HTMLElement>(null);
+  const playPosition = useRef(0);
+  const { submit, ...insights } = useResponses();
 
-  // Always use the live Supabase configuration baked into config.ts
-  const syncConfig = DEFAULT_SYNC_CONFIG;
+  function go(next: AppTab, topicId = 'all') {
+    if (tab === 'play') playPosition.current = window.scrollY;
+    if (next === 'archive') setTopic(topicId);
+    if (next !== tab) setTab(next);
+    else main.current?.focus();
+  }
 
-  // Show sample data alongside real responses until >= 3 real responses exist
-  const [includeSampleData, setIncludeSampleData] = useState<boolean>(
-    () => loadLocalSubmissions().length < 3,
-  );
-
-  const notify = useCallback((message: string) => {
-    setToast(message);
-  }, []);
-
-  useEffect(() => {
-    if (!toast) return;
-    const t = window.setTimeout(() => setToast(null), 2800);
-    return () => window.clearTimeout(t);
-  }, [toast]);
-
-  const topics = DEFAULT_TOPICS;
-
-  const realSubmissions = useMemo(
-    () => mergeSubmissions(localSubmissions, remoteSubmissions),
-    [localSubmissions, remoteSubmissions],
-  );
-
-  const displayedSubmissions = useMemo(() => {
-    if (includeSampleData) {
-      return [...realSubmissions, ...SAMPLE_SUBMISSIONS];
+  useLayoutEffect(() => {
+    if (tab !== 'play' || document.activeElement !== document.body) {
+      main.current?.focus({ preventScroll: true });
     }
-    return realSubmissions;
-  }, [realSubmissions, includeSampleData]);
+    window.scrollTo(0, tab === 'play' ? playPosition.current : 0);
+  }, [tab]);
 
-  const refreshRemote = useCallback(
-    async (showFeedback = false) => {
-      if (syncConfig.provider === 'local') {
-        if (showFeedback) notify('Lokalt läge aktivt — visar svar sparade på denna enhet.');
-        return;
-      }
-      setIsRefreshing(true);
-      const { submissions, error } = await fetchRemoteSubmissions(syncConfig);
-      setIsRefreshing(false);
-      if (error) {
-        notify(error);
-      } else {
-        setRemoteSubmissions(submissions);
-        if (submissions.length >= 3) {
-          setIncludeSampleData(false);
-        }
-        if (showFeedback) {
-          notify(`Hämtade ${submissions.length} synkade svar.`);
-        }
-      }
-    },
-    [syncConfig, notify],
-  );
+  function toggleSound() {
+    setSoundEnabled(!sound);
+    setSound(!sound);
+    if (!sound) playTap();
+  }
 
-  useEffect(() => {
-    if (syncConfig.provider !== 'local') {
-      void refreshRemote(false);
-    }
-  }, [syncConfig, refreshRemote]);
-
-  const handleCompleteSubmission = async (
-    role: RoleId,
-    votes: Record<string, VoteChoice>,
-    scenarios: Record<string, string>,
-  ): Promise<{ submission: GameSubmission; syncNote: string }> => {
-    const submission: GameSubmission = {
-      id:
-        typeof crypto !== 'undefined' && 'randomUUID' in crypto
-          ? crypto.randomUUID()
-          : `sub-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
-      role,
-      votes,
-      scenarios,
-      createdAt: new Date().toISOString(),
-      source: 'local',
-    };
-
-    const nextLocal = saveLocalSubmission(submission);
-    setLocalSubmissions(nextLocal);
-
-    const pushResult = await pushSubmissionRemote(submission, syncConfig);
-    if (syncConfig.provider !== 'local' && pushResult.ok) {
-      void refreshRemote(false);
-    }
-
-    return { submission, syncNote: pushResult.message };
-  };
-
-  const handleOpenCandidatesForTopic = useCallback((topicId: string) => {
-    setArchiveMode('candidates');
-    setArchiveTopicId(topicId);
-    setTab('archive');
-  }, []);
-
-  const syncProviderLabel =
-    syncConfig.provider === 'supabase' ? 'Synka Supabase' : 'Lokalt läge';
-
+  const openArticles = (id: string) => go('archive', id);
   return (
-    <div className="app-shell">
-      <header className="topbar">
-        <div className="topbar-inner">
-          <div className="brand-mark">
-            <div className="brand-emblem" aria-hidden="true">
-              <Compass size={19} />
-            </div>
-            <div style={{ minWidth: 0 }}>
-              <div className="brand-title">{APP_META.name}</div>
-              <div className="brand-unit">{APP_META.unit}</div>
+    <>
+      <a className="skip" href="#content">
+        Hoppa till innehållet
+      </a>
+      <header className="top">
+        <div className="wrap">
+          <div className="brand">
+            <img src="./compass.svg" width="46" height="46" alt="" />
+            <div>
+              {APP_META.name}
+              <small>{APP_META.unit}</small>
             </div>
           </div>
-
-          <nav className="nav-desktop" aria-label="Huvudmeny">
-            <button
-              type="button"
-              className={`nav-btn ${tab === 'play' ? 'is-active' : ''}`}
-              onClick={() => setTab('play')}
-            >
-              <Layers size={16} aria-hidden="true" />
-              Spela
-            </button>
-            <button
-              type="button"
-              className={`nav-btn ${tab === 'insights' ? 'is-active' : ''}`}
-              onClick={() => setTab('insights')}
-            >
-              <BarChart3 size={16} aria-hidden="true" />
-              Insikter
-              <span className="nav-count tabular">{realSubmissions.length}</span>
-            </button>
-            <button
-              type="button"
-              className={`nav-btn ${tab === 'archive' ? 'is-active' : ''}`}
-              onClick={() => setTab('archive')}
-            >
-              <BookOpen size={16} aria-hidden="true" />
-              Artiklar
-            </button>
+          <nav aria-label="Huvudmeny">
+            {pages.map(({ id, label, Icon }) => (
+              <button key={id} aria-current={tab === id ? 'page' : undefined} onClick={() => go(id)}>
+                <Icon size={19} aria-hidden />
+                {label}
+              </button>
+            ))}
           </nav>
+          <button
+            className="sound"
+            onClick={toggleSound}
+            aria-label="Ljud"
+            aria-pressed={sound}
+            title={sound ? 'Stäng av ljud' : 'Slå på ljud'}
+          >
+            {sound ? <Volume2 size={20} aria-hidden /> : <VolumeX size={20} aria-hidden />}
+          </button>
         </div>
       </header>
-
-      <main className="main-container">
-        {tab === 'play' && (
-          <PlayView
-            topics={topics}
-            allSubmissions={displayedSubmissions}
-            realCount={realSubmissions.length}
-            showingSampleData={includeSampleData}
-            onCompleteSubmission={handleCompleteSubmission}
-            onOpenInsights={() => setTab('insights')}
-            onOpenCandidates={() => handleOpenCandidatesForTopic('all')}
-            onOpenCandidatesForTopic={handleOpenCandidatesForTopic}
-          />
-        )}
-
-        {tab === 'insights' && (
-          <InsightsView
-            topics={topics}
-            realSubmissions={realSubmissions}
-            displayedSubmissions={displayedSubmissions}
-            includeSampleData={includeSampleData}
-            onToggleSampleData={setIncludeSampleData}
-            onRefreshRemote={() => void refreshRemote(true)}
-            isRefreshing={isRefreshing}
-            syncProviderLabel={syncProviderLabel}
-            onJumpToPlay={() => setTab('play')}
-            onOpenCandidatesForTopic={handleOpenCandidatesForTopic}
-          />
-        )}
-
-        {tab === 'archive' && (
-          <ArchiveView
-            topics={topics}
-            initialMode={archiveMode}
-            initialTopicId={archiveTopicId}
-          />
-        )}
-      </main>
-
-      <nav className="nav-mobile" aria-label="Mobilmeny">
-        <button
-          type="button"
-          className={`nav-mobile-btn ${tab === 'play' ? 'is-active' : ''}`}
-          onClick={() => setTab('play')}
-        >
-          <Layers size={19} aria-hidden="true" />
-          <span>Spela</span>
-        </button>
-        <button
-          type="button"
-          className={`nav-mobile-btn ${tab === 'insights' ? 'is-active' : ''}`}
-          onClick={() => setTab('insights')}
-        >
-          <BarChart3 size={19} aria-hidden="true" />
-          <span>Insikter</span>
-        </button>
-        <button
-          type="button"
-          className={`nav-mobile-btn ${tab === 'archive' ? 'is-active' : ''}`}
-          onClick={() => setTab('archive')}
-        >
-          <BookOpen size={19} aria-hidden="true" />
-          <span>Artiklar</span>
-        </button>
-      </nav>
-
-      {toast && (
-        <div className="toast" role="status" aria-live="polite">
-          {toast}
+      <main
+        className="wrap"
+        id="content"
+        tabIndex={-1}
+        ref={main}
+        aria-label={pages.find((p) => p.id === tab)?.label}
+      >
+        <div hidden={tab !== 'play'}>
+          <Suspense fallback={<p role="status">Hämtar nästa steg…</p>}>
+            <PlayView
+              submit={submit}
+              responses={insights.responses}
+              onInsights={() => go('insights')}
+              onArticles={openArticles}
+            />
+          </Suspense>
         </div>
-      )}
-    </div>
+        <Suspense fallback={<p role="status">Hämtar innehållet…</p>}>
+          {tab === 'insights' && (
+            <InsightsView {...insights} onArticles={openArticles} onPlay={() => go('play')} />
+          )}
+          {tab === 'archive' && <ArchiveView initialTopicId={topic} />}
+        </Suspense>
+      </main>
+    </>
   );
 }
-export default App;

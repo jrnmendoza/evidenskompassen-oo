@@ -1,10 +1,4 @@
-import type {
-  GameSubmission,
-  RoleId,
-  ScenarioDilemma,
-  TopicCard,
-  VoteChoice,
-} from '../types';
+import type { GameSubmission, RoleId, ScenarioDilemma, TopicCard } from '../types';
 
 export interface RoleTopicStats {
   total: number;
@@ -17,23 +11,21 @@ export interface RoleTopicStats {
   directRolePct: number | null;
 }
 
-export type TopicCategory = 'bridge' | 'role_focus' | 'gap_priority' | 'balanced';
+// Descriptive planning heuristics, not tests of statistical significance.
+export const MIN_GROUP_SIZE = 3;
+export const ROLE_LEAD = 25;
 
 export interface TopicAggregate {
   topic: TopicCard;
   byRole: Record<RoleId, RoleTopicStats>;
+  totalResponses: number;
   totalVotes: number;
-  /** Equal-weighted average relevance across roles that have >=1 vote */
-  balancedRelevancePct: number;
-  /** Lowest relevance among roles that have >=1 vote — measures true cross-role consensus */
-  minRoleRelevancePct: number;
-  /** Highest relevance among roles */
-  maxRoleRelevancePct: number;
-  /** Role with strongest signal on this topic */
-  topRole: RoleId | null;
-  /** Difference between highest and lowest role */
-  spreadPct: number;
-  category: TopicCategory;
+  balancedRelevancePct: number | null;
+  minRoleRelevancePct: number | null;
+  spreadPct: number | null;
+  bridge: boolean;
+  focusRole: RoleId | null;
+  leadPct: number | null;
   hasPastArticle: boolean;
 }
 
@@ -74,10 +66,7 @@ export function countByRole(submissions: GameSubmission[]): Record<RoleId, numbe
   return counts;
 }
 
-export function computeTopicAggregates(
-  topics: TopicCard[],
-  submissions: GameSubmission[],
-): TopicAggregate[] {
+export function computeTopicAggregates(topics: TopicCard[], submissions: GameSubmission[]): TopicAggregate[] {
   return topics.map((topic) => {
     const byRole: Record<RoleId, RoleTopicStats> = {
       op_ssk: emptyRoleStats(),
@@ -85,85 +74,50 @@ export function computeTopicAggregates(
       usk: emptyRoleStats(),
     };
 
+    let totalResponses = 0;
     let totalVotes = 0;
-
     for (const sub of submissions) {
-      const choice: VoteChoice | undefined = sub.votes[topic.id];
-      if (!choice) continue;
+      const choice = sub.votes[topic.id];
       const bucket = byRole[sub.role];
-      if (!bucket) continue;
-      bucket.total += 1;
-      totalVotes += 1;
-      if (choice === 'my_role') bucket.myRole += 1;
-      else if (choice === 'whole_team') bucket.wholeTeam += 1;
-      else bucket.skip += 1;
-    }
-
-    const activeScores: Array<{ role: RoleId; score: number }> = [];
-
-    for (const roleId of ROLE_IDS) {
-      const b = byRole[roleId];
-      if (b.total > 0) {
-        b.relevancePct = Math.round(((b.myRole + b.wholeTeam) / b.total) * 100);
-        b.directRolePct = Math.round((b.myRole / b.total) * 100);
-        activeScores.push({ role: roleId, score: b.relevancePct });
+      if (!bucket || !['my_role', 'whole_team', 'skip'].includes(choice)) continue;
+      bucket.total++;
+      totalResponses++;
+      if (choice === 'skip') bucket.skip++;
+      else {
+        totalVotes++;
+        if (choice === 'my_role') bucket.myRole++;
+        else bucket.wholeTeam++;
       }
     }
 
-    const balancedRelevancePct =
-      activeScores.length > 0
-        ? Math.round(
-            activeScores.reduce((sum, item) => sum + item.score, 0) /
-              activeScores.length,
-          )
-        : 0;
-
-    const minRoleRelevancePct =
-      activeScores.length > 0
-        ? Math.min(...activeScores.map((a) => a.score))
-        : 0;
-
-    const maxRoleRelevancePct =
-      activeScores.length > 0
-        ? Math.max(...activeScores.map((a) => a.score))
-        : 0;
-
-    const spreadPct = maxRoleRelevancePct - minRoleRelevancePct;
-
-    let topRole: RoleId | null = null;
-    if (activeScores.length > 0) {
-      activeScores.sort((a, b) => {
-        if (b.score !== a.score) return b.score - a.score;
-        return (
-          (byRole[b.role].directRolePct ?? 0) -
-          (byRole[a.role].directRolePct ?? 0)
-        );
-      });
-      topRole = activeScores[0].role;
-    }
-
-    const hasPastArticle = topic.relatedArticleIds.length > 0;
-
-    let category: TopicCategory = 'balanced';
-    if (activeScores.length >= 2 && minRoleRelevancePct >= 70 && balancedRelevancePct >= 80) {
-      category = hasPastArticle ? 'bridge' : 'gap_priority';
-    } else if (!hasPastArticle && balancedRelevancePct >= 65) {
-      category = 'gap_priority';
-    } else if (spreadPct >= 30 && maxRoleRelevancePct >= 67) {
-      category = 'role_focus';
-    }
-
+    // Only explicit answers enter a denominator. Round after ranking and comparison.
+    const scores = ROLE_IDS.flatMap((id) => {
+      const b = byRole[id];
+      if (b.total === 0) return [];
+      const score = ((b.myRole + b.wholeTeam) * 100) / b.total;
+      b.relevancePct = Math.round(score);
+      b.directRolePct = Math.round((b.myRole * 100) / b.total);
+      return [{ id, score }];
+    }).sort((a, b) => b.score - a.score);
+    const complete = ROLE_IDS.every((id) => byRole[id].total >= MIN_GROUP_SIZE);
+    const min = scores.length === ROLE_IDS.length ? scores[2].score : null;
+    const lead = complete ? scores[0].score - scores[1].score : null;
     return {
       topic,
       byRole,
       totalVotes,
-      balancedRelevancePct,
-      minRoleRelevancePct,
-      maxRoleRelevancePct,
-      topRole,
-      spreadPct,
-      category,
-      hasPastArticle,
+      totalResponses,
+      balancedRelevancePct: scores.length
+        ? Math.round(scores.reduce((sum, s) => sum + s.score, 0) / scores.length)
+        : null,
+      minRoleRelevancePct: min === null ? null : Math.round(min),
+      spreadPct: min === null ? null : Math.round(scores[0].score - min),
+      bridge:
+        complete &&
+        ROLE_IDS.every((id) => (byRole[id].myRole + byRole[id].wholeTeam) * 3 >= byRole[id].total),
+      focusRole: lead !== null && lead >= ROLE_LEAD ? scores[0].id : null,
+      leadPct: lead === null ? null : Math.round(lead),
+      hasPastArticle: topic.relatedArticleIds.length > 0,
     };
   });
 }
@@ -183,7 +137,7 @@ export function computeScenarioAggregates(
     let totalResponses = 0;
     for (const sub of submissions) {
       const picked = sub.scenarios[scenario.id];
-      if (picked && countsByOption[picked]) {
+      if (picked && Object.hasOwn(countsByOption, picked)) {
         countsByOption[picked][sub.role] += 1;
         roleTotals[sub.role] += 1;
         totalResponses += 1;
@@ -197,18 +151,9 @@ export function computeScenarioAggregates(
         const byRole = countsByOption[opt.id];
         const totalCount = byRole.op_ssk + byRole.an_ssk + byRole.usk;
         const pctByRole: Record<RoleId, number | null> = {
-          op_ssk:
-            roleTotals.op_ssk > 0
-              ? Math.round((byRole.op_ssk / roleTotals.op_ssk) * 100)
-              : null,
-          an_ssk:
-            roleTotals.an_ssk > 0
-              ? Math.round((byRole.an_ssk / roleTotals.an_ssk) * 100)
-              : null,
-          usk:
-            roleTotals.usk > 0
-              ? Math.round((byRole.usk / roleTotals.usk) * 100)
-              : null,
+          op_ssk: roleTotals.op_ssk > 0 ? Math.round((byRole.op_ssk / roleTotals.op_ssk) * 100) : null,
+          an_ssk: roleTotals.an_ssk > 0 ? Math.round((byRole.an_ssk / roleTotals.an_ssk) * 100) : null,
+          usk: roleTotals.usk > 0 ? Math.round((byRole.usk / roleTotals.usk) * 100) : null,
         };
         return {
           ...opt,
@@ -221,19 +166,13 @@ export function computeScenarioAggregates(
   });
 }
 
-export function recommendNextTopics(aggregates: TopicAggregate[]): TopicAggregate[] {
-  return [...aggregates]
-    .sort((a, b) => {
-      // Prioritize high cross-role consensus + bonus for uncovered topics
-      const scoreA =
-        a.balancedRelevancePct * 0.65 +
-        a.minRoleRelevancePct * 0.35 +
-        (a.hasPastArticle ? 0 : 12);
-      const scoreB =
-        b.balancedRelevancePct * 0.65 +
-        b.minRoleRelevancePct * 0.35 +
-        (b.hasPastArticle ? 0 : 12);
-      return scoreB - scoreA;
-    })
+export function byVotes(a: TopicAggregate, b: TopicAggregate) {
+  return b.totalVotes - a.totalVotes || (b.balancedRelevancePct ?? -1) - (a.balancedRelevancePct ?? -1);
+}
+
+export function recommendNextTopics(aggregates: TopicAggregate[]) {
+  return aggregates
+    .filter((a) => a.totalVotes > 0)
+    .sort(byVotes)
     .slice(0, 3);
 }

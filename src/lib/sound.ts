@@ -1,5 +1,3 @@
-import confetti from 'canvas-confetti';
-
 const SOUND_KEY = 'oo_jc_sound_enabled_v1';
 
 let sharedCtx: AudioContext | null = null;
@@ -11,7 +9,11 @@ function getAudioContext(): AudioContext | null {
     (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
   if (!Ctx) return null;
   if (!sharedCtx) {
-    sharedCtx = new Ctx();
+    try {
+      sharedCtx = new Ctx();
+    } catch {
+      return null;
+    }
   }
   if (sharedCtx.state === 'suspended') {
     sharedCtx.resume().catch(() => {});
@@ -21,11 +23,9 @@ function getAudioContext(): AudioContext | null {
 
 export function isSoundEnabled(): boolean {
   try {
-    const raw = localStorage.getItem(SOUND_KEY);
-    if (raw === null) return true;
-    return raw === '1';
+    return localStorage.getItem(SOUND_KEY) === '1';
   } catch {
-    return true;
+    return false;
   }
 }
 
@@ -40,11 +40,6 @@ export function setSoundEnabled(enabled: boolean): void {
 export function prefersReducedMotion(): boolean {
   if (typeof window === 'undefined' || !window.matchMedia) return false;
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-}
-
-export function supportsFineHover(): boolean {
-  if (typeof window === 'undefined' || !window.matchMedia) return false;
-  return window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 }
 
 function playTone(
@@ -101,10 +96,13 @@ export function playComplete(): void {
 }
 
 /** Restrained Nordic-palette confetti burst on submission (respects reduced motion) */
-export function fireCompletionConfetti(): void {
+export async function fireCompletionConfetti(canvas: HTMLCanvasElement) {
   if (prefersReducedMotion()) return;
   try {
-    confetti({
+    const { default: confetti } = await import('canvas-confetti');
+    if (!canvas.isConnected || !canvas.getClientRects().length) return;
+    const burst = confetti.create(canvas, { resize: true });
+    await burst({
       particleCount: 40,
       spread: 62,
       startVelocity: 26,

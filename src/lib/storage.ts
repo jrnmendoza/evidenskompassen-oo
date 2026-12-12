@@ -1,3 +1,4 @@
+import { normalizeRows } from './sync';
 import { DEFAULT_SYNC_CONFIG } from '../config';
 import type { GameSubmission, SyncConfig, TopicCard } from '../types';
 
@@ -10,7 +11,7 @@ export function loadLocalSubmissions(): GameSubmission[] {
     const raw = localStorage.getItem(SUBMISSIONS_KEY);
     if (!raw) return [];
     const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : [];
+    return Array.isArray(parsed) ? normalizeRows(parsed, 'local') : [];
   } catch {
     return [];
   }
@@ -21,10 +22,10 @@ export function saveLocalSubmission(submission: GameSubmission): GameSubmission[
   const next = [submission, ...existing.filter((item) => item.id !== submission.id)];
   try {
     localStorage.setItem(SUBMISSIONS_KEY, JSON.stringify(next));
+    return next;
   } catch {
-    // Ignore storage quota errors cleanly
+    return existing;
   }
-  return next;
 }
 
 export function clearLocalSubmissions(): void {

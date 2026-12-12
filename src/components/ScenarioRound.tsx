@@ -1,95 +1,96 @@
 import { ArrowLeft, Check } from 'lucide-react';
-import { ROLE_MAP } from '../data/roles';
-import type { RoleId, ScenarioDilemma } from '../types';
+import { TopicArt } from './TopicGraphic';
+import { SCENARIOS } from '../data/scenarios';
+import { DEFAULT_TOPICS } from '../data/topics';
+import { useStep } from '../lib/useStep';
+import type { Selection } from '../lib/voting';
 
-interface ScenarioRoundProps {
-  role: RoleId;
-  scenarios: ScenarioDilemma[];
+interface ScenarioProps {
   index: number;
-  selectedOptionId?: string;
-  onSelectOption: (scenarioId: string, optionId: string) => void;
+  answers: Record<string, string>;
+  picks: Selection;
+  busy: boolean;
+  onSelect: (id: string) => void;
   onBack: () => void;
+  onSubmit: () => void;
 }
 
-export function ScenarioRound({
-  role,
-  scenarios,
-  index,
-  selectedOptionId,
-  onSelectOption,
-  onBack,
-}: ScenarioRoundProps) {
-  const roleMeta = ROLE_MAP[role];
-  const scenario = scenarios[index];
-  if (!scenario) return null;
-
-  const progress = (index + 1) / scenarios.length;
-
+export function ScenarioRound({ index, answers, picks, busy, onSelect, onBack, onSubmit }: ScenarioProps) {
+  const title = useStep(index);
+  const scenario = SCENARIOS[index];
   return (
-    <section className="play-stage" aria-label="Kliniska vinklar">
-      <div className="session-bar">
-        <span
-          className="role-chip"
-          style={{
-            background: roleMeta.tint,
-            color: roleMeta.color,
-            border: `1px solid ${roleMeta.border}`,
-          }}
-        >
-          <span className="role-dot" style={{ background: roleMeta.color }} />
-          {roleMeta.shortLabel} · Del 2 av 2
-        </span>
-
-        <span className="tabular" style={{ fontSize: '0.88rem', fontWeight: 700, color: 'var(--ink-secondary)' }}>
-          Vinkel {index + 1} av {scenarios.length}
-        </span>
-      </div>
-
-      <div className="progress-track">
-        <div
-          className="progress-fill"
-          style={{
-            transform: `scaleX(${progress})`,
-            background: roleMeta.color,
-          }}
-        />
-      </div>
-
-      <article key={scenario.id} className="scenario-card">
-        <h2>{scenario.title}</h2>
-        <p className="scenario-situation">{scenario.situation}</p>
-        <p className="scenario-question">{scenario.question}</p>
-
-        <div className="scenario-options">
-          {scenario.options.map((opt) => {
-            const isSelected = selectedOptionId === opt.id;
+    <div key={index} className="panel stack enter scenario">
+      {scenario ? (
+        <>
+          <div className="angle-heading">
+            <TopicArt id={scenario.topicId} />
+            <div>
+              <div className="eyebrow">
+                Klinisk vinkel · {index + 1} av {SCENARIOS.length}
+              </div>
+              <h1 ref={title} tabIndex={-1}>
+                <span className="sr">Fråga {index + 1}. </span>
+                {scenario.title.split(' · ')[1]}
+              </h1>
+            </div>
+          </div>
+          <p>{scenario.situation}</p>
+          <h2>{scenario.question}</h2>
+          {scenario.options.map((opt, i) => {
+            const selected = answers[scenario.id] === opt.id;
             return (
               <button
                 key={opt.id}
-                type="button"
-                className={`scenario-opt-btn ${isSelected ? 'is-selected' : ''}`}
-                onClick={() => onSelectOption(scenario.id, opt.id)}
+                className="scenario-choice"
+                aria-pressed={selected}
+                onClick={() => onSelect(opt.id)}
               >
-                <span className="scenario-opt-head">
-                  <span className="scenario-opt-label">{opt.label}</span>
-                  <span className="pill pill-neutral">
-                    {isSelected && <Check size={13} aria-hidden="true" />}
-                    {opt.focusTag}
-                  </span>
+                <span className="letter" aria-hidden>
+                  {selected ? <Check size={16} /> : 'ABC'[i]}
                 </span>
-                <span className="scenario-opt-detail">{opt.detail}</span>
+                <span>
+                  <strong>{opt.label}</strong>
+                  <span>{opt.detail}</span>
+                </span>
               </button>
             );
           })}
-        </div>
-
-        <div style={{ marginTop: 18 }}>
-          <button type="button" className="btn btn-ghost btn-sm" onClick={onBack}>
-            <ArrowLeft size={15} aria-hidden="true" />
-            Tillbaka
+        </>
+      ) : (
+        <>
+          <h1 ref={title} tabIndex={-1}>
+            Dina val
+          </h1>
+          <h2>Dina toppval</h2>
+          {DEFAULT_TOPICS.filter((t) => picks[t.id]).map((t) => (
+            <div className="vote-topic" key={t.id}>
+              <TopicArt id={t.id} />
+              <div>
+                <strong>{t.title}</strong>
+                <p>{picks[t.id] === 'my_role' ? 'Min roll' : 'Hela teamet'}</p>
+              </div>
+            </div>
+          ))}
+          <h2>Kliniska vinklar</h2>
+          <ol>
+            {SCENARIOS.map((s) => (
+              <li key={s.id}>{s.options.find((o) => o.id === answers[s.id])?.label}</li>
+            ))}
+          </ol>
+          <p>Yrkesroll och val sparas anonymt.</p>
+        </>
+      )}
+      <div className="row">
+        <button className="text-button" disabled={busy} onClick={onBack}>
+          <ArrowLeft size={17} aria-hidden />
+          Tillbaka
+        </button>
+        {!scenario && (
+          <button className="btn primary" disabled={busy} onClick={onSubmit}>
+            {busy ? 'Sparar…' : 'Spara mitt svar'}
           </button>
-        </div>
-      </article>
-    </section>
+        )}
+      </div>
+    </div>
   );
 }

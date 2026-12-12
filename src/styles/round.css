@@ -1,0 +1,243 @@
+.choice,
+.scenario-choice {
+  display: flex;
+  gap: 14px;
+  padding: 18px;
+  background: white;
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+  border-radius: 16px;
+}
+.letter {
+  flex: 0 0 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--tint);
+  color: var(--teal);
+  font-weight: 750;
+}
+.choice strong,
+.scenario-choice strong {
+  display: block;
+  margin-bottom: 3px;
+}
+.choice span span,
+.scenario-choice span span {
+  display: block;
+  font-size: 0.95rem;
+  line-height: 1.42;
+  color: var(--muted);
+}
+@media (max-width: 850px) {
+  .choice,
+  .scenario-choice {
+    gap: 10px;
+    padding: 14px;
+  }
+  .letter {
+    flex-basis: 26px;
+    height: 26px;
+    font-size: 0.88rem;
+  }
+}
+.narrow {
+  max-width: 810px;
+  margin-inline: auto;
+}
+.narrow h1 {
+  font-size: clamp(2rem, 3.9vw, 2.85rem);
+}
+.round-bar {
+  margin-bottom: 14px;
+}
+.stack .round-bar {
+  margin: 0;
+}
+:is(.round-bar, .ballot) dialog {
+  max-width: min(390px, 90%);
+  padding: 26px;
+  border: 0;
+  border-radius: var(--radius);
+  color: var(--ink);
+}
+:is(.round-bar, .ballot) dialog::backdrop {
+  background: #102b2cb0;
+}
+:is(.round-bar, .ballot) dialog p {
+  margin: 12px 0 20px;
+}
+.ballot {
+  padding-block-end: 0;
+}
+.ballot > p {
+  margin: 8px 0 20px;
+}
+.vote-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+  padding: 18px 0;
+  border-top: 1px solid var(--line);
+}
+.vote-row strong {
+  line-height: 1.35;
+  display: block;
+}
+.vote-row small,
+.vote-actions small {
+  display: block;
+  margin-top: 3px;
+}
+.vote-options {
+  display: grid;
+  grid-template-columns: 1fr 1.1fr;
+  gap: 6px;
+}
+.vote-options button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  font-size: 0.91rem;
+  font-weight: 630;
+  color: var(--teal);
+  min-height: 46px;
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+}
+.vote-options button:first-child {
+  min-width: 125px;
+}
+.vote-options button[aria-pressed='true'] {
+  border-color: var(--teal);
+  background: var(--teal);
+  color: white;
+}
+.vote-options button:disabled:not([aria-pressed='true']) {
+  color: #647173;
+  background: var(--bg);
+  border-color: var(--line);
+}
+.vote-actions {
+  position: sticky;
+  bottom: var(--nav);
+  background: white;
+  border-top: 1px solid var(--line);
+  padding-block: 14px;
+  box-shadow: 0 -12px 12px -12px #0e4b4121;
+}
+.vote-actions strong {
+  color: var(--teal);
+  font-size: 1.05rem;
+}
+html:has(.ballot:not([hidden] *)) {
+  scroll-padding-bottom: calc(var(--nav) + 115px);
+}
+.thanks {
+  background: var(--tint);
+  display: grid;
+  gap: 14px;
+  justify-items: start;
+  padding: var(--space);
+  border-radius: var(--radius);
+}
+.thanks > svg {
+  color: var(--teal);
+}
+.thanks p {
+  color: var(--ink);
+}
+.summary-topic {
+  padding: 20px 0 0;
+  margin-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.summary-topic h3 {
+  margin: 4px 0 10px;
+}
+@media (hover: hover) {
+  .vote-options button:not(:disabled, [aria-pressed='true']):hover,
+  .choice:hover,
+  .scenario-choice:hover {
+    background: #f0faf6;
+    border-color: var(--teal);
+  }
+}
+@media (max-width: 720px) {
+  .vote-row {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 14px 0;
+  }
+  .vote-actions {
+    gap: 6px;
+  }
+  .vote-actions small {
+    font-size: 0.78rem;
+    max-width: 17ch;
+  }
+  .vote-actions .btn {
+    padding-inline: 12px;
+  }
+  .round-bar {
+    margin-bottom: 10px;
+  }
+  .round-bar .text-button,
+  .round-bar .role-label {
+    font-size: 0.84rem;
+  }
+}
+@media (max-width: 380px) {
+  .vote-actions .btn {
+    padding-inline: 8px;
+    font-size: 0.85rem;
+  }
+  .vote-actions .btn svg {
+    display: none;
+  }
+  .vote-actions small {
+    max-width: 14ch;
+  }
+  .vote-options button:first-child {
+    min-width: 0;
+  }
+}
+
+.celebration {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 4;
+  pointer-events: none;
+}
+.selection {
+  display: block;
+  min-height: 48px;
+}
+.selection:enabled small {
+  color: var(--teal);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.review > button:not(.btn) {
+  width: 100%;
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  font-weight: 630;
+}
+.review small {
+  display: block;
+  color: var(--teal);
+  margin-top: 4px;
+}
+.review .btn {
+  width: 100%;
+  margin-top: 10px;
+}

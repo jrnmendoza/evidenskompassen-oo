@@ -1,0 +1,106 @@
+/* A compact version of the same three tabs stays within reach in the story and duels. */
+:root:has(:is(.novel, .duel-stage):not([hidden] *)) {
+  --night: #0c262e;
+  --gold: #ffda92;
+  --mast: calc(62px + env(safe-area-inset-top));
+  --nav: 0px;
+  background: var(--night);
+}
+body:has(:is(.novel, .duel-stage):not([hidden] *)) {
+  .top {
+    background: var(--night);
+    color: #fffaf0;
+    border-bottom: 1px solid #fff2;
+    padding-top: env(safe-area-inset-top);
+  }
+  .top .wrap {
+    height: 61px;
+    width: min(94%, 1330px);
+    gap: 14px;
+  }
+  .brand {
+    font-size: 1.08rem;
+    gap: 10px;
+  }
+  .brand img {
+    width: 36px;
+    height: 36px;
+  }
+  .brand small {
+    display: none;
+  }
+  .top nav {
+    position: static;
+    background: transparent;
+    padding: 0;
+    border: 0;
+    box-shadow: none;
+  }
+  .top button {
+    flex-direction: row;
+    font-size: 0.88rem;
+    color: #d3e2e2;
+    padding: 0 15px;
+    min-height: 44px;
+    border: 0;
+  }
+  .top .sound {
+    padding: 0;
+  }
+  .top button:hover,
+  .top [aria-current],
+  .top .sound[aria-pressed='true'] {
+    color: var(--gold);
+    background: #ffffff10;
+  }
+  main.wrap {
+    width: 100%;
+    padding: 0;
+  }
+  .top button:focus-visible {
+    outline-color: var(--gold);
+  }
+}
+@media (max-width: 800px) {
+  :root:has(:is(.novel, .duel-stage):not([hidden] *)) {
+    --mast: calc(52px + env(safe-area-inset-top));
+  }
+  body:has(:is(.novel, .duel-stage):not([hidden] *)) {
+    .top .wrap {
+      height: 51px;
+      gap: 4px;
+    }
+    .brand {
+      font-size: 0;
+      gap: 0;
+    }
+    .brand img {
+      width: 30px;
+      height: 30px;
+    }
+    .top nav {
+      margin: auto;
+      gap: 1px;
+    }
+    .top nav button {
+      flex: auto;
+      padding-inline: 12px;
+      border-radius: 20px;
+      gap: 4px;
+    }
+    .top button svg {
+      width: 18px;
+    }
+  }
+}
+@media (max-width: 560px) {
+  body:has(:is(.novel, .duel-stage):not([hidden] *)) .top nav svg {
+    display: none;
+  }
+}
+@media (max-width: 380px) {
+  body:has(:is(.novel, .duel-stage):not([hidden] *)) .top nav button {
+    padding-inline: 8px;
+    font-size: 0.815rem;
+  }
+}

@@ -19,6 +19,6 @@ export const DEFAULT_SYNC_CONFIG: SyncConfig = {
 
 export const APP_META = {
   name: 'Evidenskompassen',
-  unit: 'Operation Ortopedi · Malmö',
+  unit: 'Operation Ortopedi · SUS Malmö',
   jcFormat: 'Journal Club · 2 träffar/termin · 90 min',
 };

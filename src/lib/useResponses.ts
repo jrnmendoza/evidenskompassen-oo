@@ -1,0 +1,64 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { DEFAULT_SYNC_CONFIG as config } from '../config';
+import type { GameSubmission } from '../types';
+import { loadLocalSubmissions, saveLocalSubmission } from './storage';
+import { fetchRemoteSubmissions, mergeSubmissions, pushSubmissionRemote } from './sync';
+
+export type Ballot = Pick<GameSubmission, 'role' | 'votes' | 'scenarios'>;
+export type Receipt = { submission: GameSubmission; synced: boolean; stored: boolean };
+
+function newId() {
+  if (crypto.randomUUID) return crypto.randomUUID();
+  // Also support phones previewing the app over a non-secure LAN connection.
+  const bytes = crypto.getRandomValues(new Uint8Array(16));
+  bytes[6] = (bytes[6] & 15) | 64;
+  bytes[8] = (bytes[8] & 63) | 128;
+  return Array.from(
+    bytes,
+    (b, i) => ([4, 6, 8, 10].includes(i) ? '-' : '') + b.toString(16).padStart(2, '0'),
+  ).join('');
+}
+
+export function useResponses() {
+  const [local, setLocal] = useState(loadLocalSubmissions);
+  const [remote, setRemote] = useState<GameSubmission[]>([]);
+  const [refreshing, setRefreshing] = useState(true);
+  const [error, setError] = useState(false);
+  const lastRequest = useRef(0);
+  const refresh = useCallback(async () => {
+    const request = ++lastRequest.current;
+    setRefreshing(true);
+    const result = await fetchRemoteSubmissions(config);
+    if (request !== lastRequest.current) return;
+    if (!result.error) setRemote(result.submissions);
+    setError(Boolean(result.error));
+    setRefreshing(false);
+  }, []);
+
+  useEffect(() => {
+    if (!lastRequest.current) void refresh();
+  }, [refresh]);
+
+  const responses = useMemo(() => mergeSubmissions(local, remote), [local, remote]);
+  const submit = async ({ role, votes, scenarios }: Ballot): Promise<Receipt> => {
+    const submission: GameSubmission = {
+      id: newId(),
+      role,
+      votes,
+      scenarios,
+      createdAt: new Date().toISOString(),
+      source: 'local',
+    };
+    const saved = saveLocalSubmission(submission);
+    const stored = saved.some((row) => row.id === submission.id);
+    if (stored) setLocal(saved);
+    const result = await pushSubmissionRemote(submission, config);
+    const synced = config.provider !== 'local' && result.ok;
+    if (synced) {
+      setRemote((previous) => [submission, ...previous]);
+      void refresh();
+    }
+    return { submission, synced, stored };
+  };
+  return { responses, refreshing, error, refresh, submit };
+}

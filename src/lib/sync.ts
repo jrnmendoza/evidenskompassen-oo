@@ -43,6 +43,7 @@ export async function pushSubmissionRemote(
       }
       const endpoint = `${config.supabaseUrl.replace(/\/$/, '')}/rest/v1/${config.supabaseTable || 'jc_responses'}`;
       const res = await fetch(endpoint, {
+        signal: AbortSignal.timeout?.(10000),
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -60,7 +61,7 @@ export async function pushSubmissionRemote(
   } catch {
     return {
       ok: false,
-      message: 'Kunde inte nå fjärrservern — svaret sparades lokalt i enheten.',
+      message: 'Kunde inte bekräfta att svaret nådde servern.',
     };
   }
 
@@ -89,7 +90,7 @@ export async function fetchRemoteSubmissions(
       const data = await res.json();
       const rows = Array.isArray(data) ? data : Array.isArray(data?.rows) ? data.rows : [];
       return {
-        submissions: normalizeRemoteRows(rows),
+        submissions: normalizeRows(rows),
         error: null,
       };
     }
@@ -100,6 +101,7 @@ export async function fetchRemoteSubmissions(
       }
       const endpoint = `${config.supabaseUrl.replace(/\/$/, '')}/rest/v1/${config.supabaseTable || 'jc_responses'}?select=id,role,votes,scenarios,created_at&order=created_at.desc&limit=500`;
       const res = await fetch(endpoint, {
+        signal: AbortSignal.timeout?.(10000),
         headers: {
           apikey: config.supabaseAnonKey,
           Authorization: `Bearer ${config.supabaseAnonKey}`,
@@ -113,7 +115,7 @@ export async function fetchRemoteSubmissions(
       }
       const rows = await res.json();
       return {
-        submissions: normalizeRemoteRows(Array.isArray(rows) ? rows : []),
+        submissions: normalizeRows(Array.isArray(rows) ? rows : []),
         error: null,
       };
     }
@@ -127,7 +129,7 @@ export async function fetchRemoteSubmissions(
   return { submissions: [], error: null };
 }
 
-function normalizeRemoteRows(rows: unknown[]): GameSubmission[] {
+export function normalizeRows(rows: unknown[], source: 'remote' | 'local' = 'remote'): GameSubmission[] {
   const validRoles = new Set(['op_ssk', 'an_ssk', 'usk']);
   const results: GameSubmission[] = [];
 
@@ -135,7 +137,7 @@ function normalizeRemoteRows(rows: unknown[]): GameSubmission[] {
     if (!raw || typeof raw !== 'object') continue;
     const item = raw as Record<string, unknown>;
     const role = String(item.role ?? '');
-    if (!validRoles.has(role)) continue;
+    if (!validRoles.has(role) || !item.id || item.source === 'sample') continue;
 
     let votes = item.votes;
     if (typeof votes === 'string') {
@@ -156,28 +158,23 @@ function normalizeRemoteRows(rows: unknown[]): GameSubmission[] {
     }
 
     results.push({
-      id: String(item.id ?? crypto.randomUUID()),
+      id: String(item.id),
       role: role as GameSubmission['role'],
       votes:
-        votes && typeof votes === 'object'
-          ? (votes as GameSubmission['votes'])
-          : {},
+        votes && typeof votes === 'object' && !Array.isArray(votes) ? (votes as GameSubmission['votes']) : {},
       scenarios:
-        scenarios && typeof scenarios === 'object'
+        scenarios && typeof scenarios === 'object' && !Array.isArray(scenarios)
           ? (scenarios as GameSubmission['scenarios'])
           : {},
       createdAt: String(item.created_at ?? item.createdAt ?? new Date().toISOString()),
-      source: 'remote',
+      source,
     });
   }
 
   return results;
 }
 
-export function mergeSubmissions(
-  local: GameSubmission[],
-  remote: GameSubmission[],
-): GameSubmission[] {
+export function mergeSubmissions(local: GameSubmission[], remote: GameSubmission[]): GameSubmission[] {
   const map = new Map<string, GameSubmission>();
   for (const r of remote) map.set(r.id, r);
   for (const l of local) {

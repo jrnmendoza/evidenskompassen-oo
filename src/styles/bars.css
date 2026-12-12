@@ -1,0 +1,45 @@
+.track {
+  background: #e6eeea;
+  height: 7px;
+  border-radius: 6px;
+  margin-top: 6px;
+  overflow: hidden;
+}
+.track > span {
+  display: block;
+  width: 100%;
+  background: currentColor;
+  height: 100%;
+  border-radius: inherit;
+  transform-origin: left;
+  transition: transform 0.42s ease;
+}
+.role-bars {
+  display: grid;
+  gap: 7px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.865rem;
+}
+.role-bars > div {
+  display: grid;
+  grid-template-columns: 3.5rem minmax(18px, 1fr) 3.2rem minmax(4.2rem, auto);
+  align-items: center;
+  gap: 8px;
+}
+.role-bars .track {
+  margin: 0;
+  color: var(--color);
+}
+.role-bars strong,
+.role-bars small {
+  text-align: right;
+}
+.role-bars strong {
+  color: var(--color);
+}
+.role-bars .split {
+  grid-column: 2/-1;
+  margin-top: -6px;
+  font-size: 0.8rem;
+}

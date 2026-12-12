@@ -1,0 +1,22 @@
+.topic-art {
+  display: block;
+  position: relative;
+  overflow: hidden;
+  container-type: size;
+  background: #d2ded7;
+  border-radius: 10px;
+  flex-shrink: 0;
+  width: 58px;
+  height: 58px;
+}
+.topic-art > span {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 102%;
+  width: 102cqmax;
+  aspect-ratio: 1;
+  background: url('/duels.webp') no-repeat;
+  background-size: 400% 400%;
+}

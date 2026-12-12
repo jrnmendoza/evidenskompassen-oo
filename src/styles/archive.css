@@ -1,0 +1,130 @@
+.switch {
+  display: flex;
+  padding: 4px;
+  background: #e6ede8;
+  border-radius: 14px;
+}
+.switch button {
+  border-radius: 10px;
+  white-space: nowrap;
+  padding: 0 16px;
+  font-size: 0.93rem;
+  color: var(--muted);
+  font-weight: 640;
+  min-height: 44px;
+}
+.switch [aria-pressed='true'] {
+  background: white;
+  color: var(--teal);
+  box-shadow: var(--shadow);
+}
+.filters {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr) minmax(130px, 0.6fr) auto;
+  gap: 16px;
+  padding: 20px;
+}
+.filters label {
+  display: block;
+  min-width: 0;
+}
+.filters .check {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  align-self: end;
+  min-height: 46px;
+  cursor: pointer;
+}
+.check input {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--teal);
+}
+.library-count {
+  color: var(--muted);
+  font-size: 0.94rem;
+  margin-block: -6px;
+}
+.library-count > span,
+.discussion strong {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.paper {
+  padding: var(--space);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--space);
+}
+.article-topic {
+  color: var(--teal);
+  font-weight: 670;
+  font-size: 0.92rem;
+}
+.paper h2 {
+  font-size: clamp(1.15rem, 2vw, 1.38rem);
+  line-height: 1.25;
+  margin: 10px 0;
+  letter-spacing: -0.025em;
+}
+.study {
+  font-size: 0.88rem;
+  font-weight: 600;
+  margin-block: 8px;
+}
+.paper-info .actions {
+  gap: 20px;
+}
+.paper-overview {
+  display: grid;
+  align-content: start;
+  gap: 16px;
+}
+.paper-overview .actions {
+  gap: 6px;
+}
+.discussion {
+  border-radius: 12px;
+  padding: 16px;
+  font-size: 0.95rem;
+  background: #eef6f1;
+}
+.discussion strong {
+  color: var(--teal);
+  margin-bottom: 5px;
+}
+@media (max-width: 850px) {
+  .filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    padding: 16px;
+  }
+  .paper {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+}
+@media (max-width: 560px) {
+  .switch {
+    width: 100%;
+  }
+  .switch button {
+    padding: 0 5px;
+    flex: 1;
+    text-align: center;
+    font-size: 0.84rem;
+  }
+  .filters label:nth-child(-n + 2) {
+    grid-column: 1/-1;
+  }
+  .filters .check {
+    font-size: 0.85rem;
+  }
+  .library-count,
+  .library-count .text-button {
+    font-size: 0.85rem;
+  }
+}
