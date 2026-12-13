@@ -8,6 +8,7 @@ import { SAMPLE_REPORT } from '../src/data/sampleResponses';
 const endpoint = config.supabaseUrl + '/rest/v1/jc_responses';
 const summary = config.supabaseUrl + '/rest/v1/rpc/jc_summary';
 const key = 'oo_jc_submissions_v1';
+const adminEndpoint = config.supabaseUrl + '/rest/v1/rpc/jc_admin_summary';
 
 // Fail closed. Only the local preview is allowed onto the network.
 const test = base.extend<{
@@ -23,7 +24,8 @@ const test = base.extend<{
       const errors: string[] = [];
       page.on('pageerror', (e) => errors.push(e.message));
       page.on('console', (m) => {
-        if (m.type() === 'error') errors.push(m.text());
+        if (m.type() === 'error' && !(m.location().url === adminEndpoint && m.text().includes('403')))
+          errors.push(m.text());
       });
       await context.route('**/*', async (route) => {
         const req = route.request();
@@ -513,4 +515,130 @@ test('a failed attempt can be retried with the original id, without resending ol
   await page.getByText('Se Insikter').click();
   await expect(page.locator('.source')).toContainText('1 mottaget svar');
   await expect(page.locator('.caution')).toHaveCount(0);
+});
+
+const testKey = 'oo_' + 'x'.repeat(43);
+const cell = (total: number, votes = 0, mine = 0) => ({ total, votes, mine });
+function exampleAdminReport(previous = false) {
+  return {
+    total: previous ? 0 : 2,
+    direct: previous ? 0 : 1,
+    start: previous ? '2026-06-01' : '2026-12-01',
+    end: previous ? '2026-11-30' : '2027-05-31',
+    counts: previous ? { op_ssk: 0, an_ssk: 0, usk: 0 } : { op_ssk: 1, an_ssk: 0, usk: 1 },
+    topics: Object.fromEntries(
+      DEFAULT_TOPICS.map((t, i) => {
+        const op_ssk = previous ? cell(0) : cell(1, +(i === 2 || i === 0), +(i === 0));
+        const usk = previous ? cell(0) : cell(1, +(i === 2 || i === 1), +(i === 2));
+        return [
+          t.id,
+          {
+            total: previous ? 0 : 2,
+            votes: op_ssk.votes + usk.votes,
+            roles: { op_ssk, an_ssk: cell(0), usk },
+          },
+        ];
+      }),
+    ),
+    angles: previous
+      ? {}
+      : {
+          'scen-positioning': { 'pos-roles': 1 },
+          'scen-fasting-prep': { 'prep-fasting-thirst': 1 },
+          'scen-pediatric-team': { 'ped-airway-safety': 1 },
+        },
+  };
+}
+
+test('admin requires a key, shows small groups and zero counts, and keeps public data separate', async ({
+  page,
+  context,
+  backend,
+}) => {
+  let calls = 0;
+  await context.route(adminEndpoint, async (route) => {
+    calls++;
+    const req = route.request();
+    expect(req.method()).toBe('POST');
+    expect(req.url()).toBe(adminEndpoint);
+    const payload = req.postDataJSON();
+    expect(Object.keys(payload).sort()).toEqual(['access_key', 'previous_term']);
+    if (payload.access_key !== testKey)
+      return route.fulfill({ status: 403, json: { message: 'Access denied' } });
+    return route.fulfill({ json: exampleAdminReport(payload.previous_term) });
+  });
+  backend.rows = [{}, {}];
+  await page.goto('/');
+  await page.getByText('Insikter', { exact: true }).click();
+  await expect(page.locator('.empty')).toBeVisible();
+  await page.getByRole('link', { name: 'Admin', exact: true }).click();
+  await expect(page).toHaveURL(/#admin$/);
+  const field = page.getByLabel('Administratörsnyckel');
+  await expect(field).toHaveAttribute('type', 'password');
+  await checkPage(page);
+  expect(calls).toBe(0);
+  await field.fill('oo_' + 'z'.repeat(43));
+  await field.press('Enter');
+  await expect(page.getByRole('alert')).toContainText('godkändes inte');
+  await expect(page.locator('.admin-table')).toHaveCount(0);
+  await field.fill(testKey);
+  await field.press('Enter');
+  await expect(page.locator('.admin-count strong')).toHaveText(['1', '0', '1']);
+  await expect(page.locator('.admin-overall')).toContainText('4 ämnesröster');
+  const rows = page.locator('.admin-table tbody tr');
+  await expect(rows).toHaveCount(15);
+  await expect(rows.first()).toContainText(DEFAULT_TOPICS[2].title);
+  await expect(rows.first().locator('td b')).toHaveText(['1', '0', '1']);
+  await expect(rows.last().locator('td strong')).toHaveText('0');
+  await page.getByRole('button', { name: 'Min roll', exact: true }).click();
+  await expect(rows.first().locator('td b')).toHaveText(['1', '0', '0']);
+  await page.getByRole('button', { name: 'Hela teamet', exact: true }).click();
+  await expect(rows.first().locator('td b')).toHaveText(['0', '0', '1']);
+  await page.locator('.admin-angles summary').first().click();
+  await expect(page.locator('.admin-angles details').first().locator('strong')).toHaveText([
+    '1 av 1',
+    '0 av 1',
+    '0 av 1',
+  ]);
+  await checkPage(page);
+  await page.getByLabel('Insamlingsperiod').selectOption('previous');
+  await expect(page.locator('.admin-overall')).toContainText('0 svar');
+  await page.getByLabel('Insamlingsperiod').selectOption('current');
+  await expect(page.locator('.admin-overall')).toContainText('2 svar');
+  await page.getByText('Uppdatera', { exact: true }).click();
+  await expect(page.getByText('Uppdatera', { exact: true })).toBeEnabled();
+  expect(calls).toBe(5);
+  expect(
+    await page.evaluate(() => JSON.stringify([localStorage, sessionStorage, location.href])),
+  ).not.toContain(testKey);
+  await page.getByText('Lås vyn').click();
+  await expect(field).toHaveValue('');
+  await expect(rows).toHaveCount(0);
+  await field.fill(testKey);
+  await field.press('Enter');
+  await expect(rows).toHaveCount(15);
+  await page.getByText('Till Insikter').click();
+  await expect(rows).toHaveCount(0);
+  await expect(page.locator('.empty')).toBeVisible();
+  await expect(page.locator('.tally strong')).toHaveCount(0);
+  await page.getByRole('link', { name: 'Admin', exact: true }).click();
+  await expect(field).toHaveValue('');
+  expect(backend.posts).toBe(0);
+});
+
+test('direct admin link locks on inactivity, page exit and refresh', async ({ page, context }) => {
+  await context.route(adminEndpoint, (route) => route.fulfill({ json: exampleAdminReport() }));
+  await page.clock.install();
+  await page.goto('/#admin');
+  for (const trigger of ['timer', 'pagehide', 'reload']) {
+    const field = page.getByLabel('Administratörsnyckel');
+    await field.fill(testKey);
+    await field.press('Enter');
+    await expect(page.locator('.admin-table')).toHaveCount(1);
+    if (trigger === 'timer') await page.clock.fastForward(601000);
+    if (trigger === 'pagehide') await page.evaluate(() => window.dispatchEvent(new Event('pagehide')));
+    if (trigger === 'reload') await page.reload();
+    await expect(field).toHaveValue('');
+    await expect(page.locator('.admin-table')).toHaveCount(0);
+  }
 });

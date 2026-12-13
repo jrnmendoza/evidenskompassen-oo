@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowRight, Download, Printer, RefreshCw, Users } from 'lucide-react';
+import { ArrowRight, Download, LockKeyhole, Printer, RefreshCw, Users } from 'lucide-react';
 import { ROLES } from '../data/roles';
 import { SCENARIOS } from '../data/scenarios';
 import { DEFAULT_TOPICS } from '../data/topics';
@@ -117,6 +117,10 @@ export default function InsightsView({
           <h1>Vad vill teamet läsa om?</h1>
         </div>
         <div className="actions">
+          <a className="text-button" href="#admin">
+            <LockKeyhole size={16} aria-hidden />
+            Admin
+          </a>
           <button className="btn" onClick={refresh} disabled={refreshing || preview}>
             <RefreshCw size={17} aria-hidden />
             {refreshing ? 'Hämtar…' : 'Uppdatera'}
@@ -164,8 +168,8 @@ export default function InsightsView({
           <Users size={36} aria-hidden />
           <h2>{data.total ? 'Vi inväntar fler svar' : 'Inga svar att visa ännu'}</h2>
           <p>
-            Minst tre svar behövs från var och en av de tre yrkesgrupperna innan resultat visas. Be alla
-            grupper delta innan ni väljer ämnen.
+            Minst tre svar behövs från var och en av de tre yrkesgrupperna innan resultat visas här.
+            Administratören kan se antal även för små grupper. Be alla grupper delta innan ni väljer ämnen.
           </p>
           <button className="btn primary" onClick={onPlay}>
             Till Spela <ArrowRight size={18} aria-hidden />

@@ -41,7 +41,7 @@ export function PlaySummary({
         </h1>
         <p role="status">
           {synced
-            ? 'Svaret är mottaget. Det hjälper oss att planera två träffar på 90 minuter. Små grupper döljs i Insikter.'
+            ? 'Svaret är mottaget. Det hjälper oss att planera två träffar på 90 minuter. Små grupper döljs i den offentliga vyn.'
             : 'Överföringen kunde inte bekräftas. Räknaren i Insikter bygger enbart på mottagna svar.'}
         </p>
         {!synced && (

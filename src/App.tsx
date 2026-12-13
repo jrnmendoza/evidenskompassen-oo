@@ -1,4 +1,4 @@
-import { lazy, Suspense, useLayoutEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { BookOpen, ChartNoAxesColumn, Layers, Volume2, VolumeX } from 'lucide-react';
 import { PlayView } from './components/PlayView';
 import { APP_META } from './config';
@@ -6,6 +6,7 @@ import { isSoundEnabled, playTap, setSoundEnabled } from './lib/sound';
 import { useResponses } from './lib/useResponses';
 import type { AppTab } from './types';
 
+const AdminView = lazy(() => import('./components/AdminView'));
 const InsightsView = lazy(() => import('./components/InsightsView'));
 const ArchiveView = lazy(() => import('./components/ArchiveView'));
 const pages = [
@@ -15,7 +16,7 @@ const pages = [
 ] as const;
 
 export default function App() {
-  const [tab, setTab] = useState<AppTab>('play');
+  const [tab, setTab] = useState<AppTab>(() => (location.hash === '#admin' ? 'admin' : 'play'));
   const [topic, setTopic] = useState('all');
   const [sound, setSound] = useState(isSoundEnabled);
   const main = useRef<HTMLElement>(null);
@@ -23,11 +24,23 @@ export default function App() {
   const { submit, ...insights } = useResponses();
 
   function go(next: AppTab, topicId = 'all') {
+    if (tab === 'admin' && next !== 'admin' && location.hash === '#admin')
+      history.replaceState(null, '', location.pathname + location.search);
     if (tab === 'play') playPosition.current = window.scrollY;
     if (next === 'archive') setTopic(topicId);
     if (next !== tab) setTab(next);
     else main.current?.focus();
   }
+
+  useEffect(() => {
+    function navigate() {
+      if (location.hash === '#admin') setTab('admin');
+      else if (location.hash !== '#content')
+        setTab((current) => (current === 'admin' ? 'insights' : current));
+    }
+    window.addEventListener('hashchange', navigate);
+    return () => window.removeEventListener('hashchange', navigate);
+  }, []);
 
   useLayoutEffect(() => {
     if (tab !== 'play' || document.activeElement !== document.body) {
@@ -81,7 +94,7 @@ export default function App() {
         id="content"
         tabIndex={-1}
         ref={main}
-        aria-label={pages.find((p) => p.id === tab)?.label}
+        aria-label={tab === 'admin' ? 'Administratör' : pages.find((p) => p.id === tab)?.label}
       >
         <div hidden={tab !== 'play'}>
           <Suspense fallback={<p role="status">Hämtar nästa steg…</p>}>
@@ -92,6 +105,7 @@ export default function App() {
           {tab === 'insights' && (
             <InsightsView {...insights} onArticles={openArticles} onPlay={() => go('play')} />
           )}
+          {tab === 'admin' && <AdminView onExit={() => go('insights')} />}
           {tab === 'archive' && <ArchiveView initialTopicId={topic} />}
         </Suspense>
       </main>

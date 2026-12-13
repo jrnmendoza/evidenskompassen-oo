@@ -37,6 +37,38 @@ try {
   await exec(file('docs/01-summary.sql'));
   await exec(file('docs/02-private.sql'));
   assert.deepEqual(before, await q('select * from public.jc_responses order by id'));
+  await exec(file('docs/03-admin.sql'));
+  const adminKey = 'oo_' + 'a'.repeat(43);
+  const adminReport = async (key = adminKey, previous = false) =>
+    (await q('select public.jc_admin_summary($1,$2) as result', [key, previous]))[0].result;
+  await exec("set request.method='POST'; set role anon");
+  await assert.rejects(adminReport(), { code: 'PT403' });
+  await exec('reset role');
+  await q("insert into jc_internal.admin_access(key_digest) values(sha256(convert_to($1,'UTF8')))", [
+    adminKey,
+  ]);
+  await exec(file('docs/03-admin.sql'));
+  await exec('set role anon');
+  await assert.rejects(q('select * from jc_internal.admin_access'), { code: '42501' });
+  for (const key of [null, '', 'oo_' + 'b'.repeat(43)])
+    await assert.rejects(adminReport(key), { code: 'PT403' });
+  await exec("set request.method='GET'");
+  await assert.rejects(adminReport(), { code: 'PT403' });
+  await exec("set request.method='POST'");
+  const small = await adminReport();
+  assert.equal(small.total, 2);
+  assert.deepEqual(small.counts, { op_ssk: 2, an_ssk: 0, usk: 0 });
+  assert.equal(small.direct, 0);
+  assert.deepEqual(small.angles, {});
+  assert.equal(Object.keys(small.topics).length, 15);
+  assert.equal(small.topics[topics[0]].votes, 2);
+  assert.equal(small.topics[topics[2]].votes, 1);
+  assert.equal(small.topics[topics[3]].votes, 0);
+  assert.deepEqual(small.topics[topics[0]].roles.usk, { total: 0, votes: 0, mine: 0 });
+  for (const row of before) assert(!JSON.stringify(small).includes(row.id));
+  const previous = await adminReport(adminKey, true);
+  assert.equal(previous.total, 0);
+  assert.equal(new Date(previous.end).valueOf() + 86400000, new Date(small.start).valueOf());
   const report = async () => (await q('select public.jc_summary() as result'))[0].result;
   await exec('set role anon');
   await assert.rejects(q('select * from public.jc_responses'), { code: '42501' });
@@ -60,6 +92,10 @@ try {
         },
         role,
       );
+  const unsuppressed = await adminReport();
+  assert.equal(unsuppressed.direct, 9);
+  assert.equal(unsuppressed.angles['scen-fasting-prep']['prep-ward-handover'], 9);
+  assert.deepEqual(unsuppressed.topics[topics[1]].roles.op_ssk, { total: 5, votes: 2, mine: 0 });
   let x = await report();
   assert.equal(x.total, 11);
   assert.deepEqual(x.topics, {});
@@ -78,7 +114,9 @@ try {
   assert.equal(x.topics[topics[2]], undefined);
   assert.equal(x.topics[topics[0]].roles.op_ssk.mine, null);
   assert.deepEqual(x.counts, { op_ssk: 8, an_ssk: 6, usk: 6 });
+  assert.deepEqual((await adminReport()).topics[topics[1]].roles.usk, { total: 6, votes: 3, mine: 3 });
   await exec('reset role;set role authenticated');
+  await assert.rejects(adminReport(), { code: '42501' });
   await assert.rejects(q('select * from public.jc_responses'), { code: '42501' });
   assert.deepEqual(x, await report());
   console.log('PASS', x.start, x.end, x.total);

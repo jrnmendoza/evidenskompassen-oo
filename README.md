@@ -24,10 +24,23 @@ Varje inskickat svar ger 1–3 röster. `my_role` och `whole_team` väger lika. 
 
 Rapporten gäller den aktuella insamlingsperioden i svensk tid. December–maj respektive juni–november är valda planeringsfönster. De styr vad som visas och raderar inget. Nya svar periodiseras efter mottagningstid på servern, äldre efter `created_at`. De ursprungliga 15 ämnes-id:na är oförändrade. Äldre röster uttrycker intresse för bredare teman. Bekräfta den mer specifika forskningsfrågan med deltagarna. Äldre svar på de tre följdfrågorna går inte att säkert skilja från spelhärledda svar och visas därför inte.
 
-- Före tre svar per yrkesgrupp visas enbart det sammanlagda antalet svar. Varje ämne kräver minst tre val och tre avståenden. Rollfördelning kräver detsamma per roll. Mellan egen roll och team visas fördelningen först vid minst tre av varje. För följdfrågorna krävs minst tre per alternativ.
+- I den offentliga vyn visas före tre svar per yrkesgrupp enbart det sammanlagda antalet svar. Varje ämne kräver minst tre val och tre avståenden. Rollfördelning kräver detsamma per roll. Mellan egen roll och team visas fördelningen först vid minst tre av varje. För följdfrågorna krävs minst tre per alternativ.
 - Dolda ämnen kan vara populära. Tolka förslagen som preliminära och be teamet bekräfta dem. Vid lika antal röster avgör det oavrundade snittet av de tre rollernas andelar endast om alla jämförda ämnen har synliga rollandelar. Alla delade placeringar vid gränsen för de två träffarna lyfts till en separat omröstning.
 - Gemensamt intresse kräver minst en tredjedel i varje grupp. Särskilt intresse kräver minst 25 procentenheters försprång framför nästa grupp. Det är gränser för planering, utan statistisk signifikansprövning.
 - CSV innehåller bara redovisade ämnen. Utskriftsvyn ger ett mötesunderlag. [Urvalet av huvudartiklar](docs/artikelurval.md) är avsett för kritisk granskning. Förslag till ändrade rutiner går till ansvariga enligt lokala arbetssätt.
+
+## Admin
+
+Öppna [Insikter → Admin](https://jrnmendoza.github.io/evidenskompassen-oo/#admin) och ange den privata administratörsnyckeln. Välj mellan aktuell och föregående insamlingsperiod. Tabellen visar de faktiska röstetalen per ämne och yrkesgrupp, inklusive nollor. Växla mellan alla röster, **Min roll** och **Hela teamet**. Äldre ämnesröster räknas med. Kliniska vinklar visar enbart direkta svar.
+
+Små grupper kan göra enskilda svar igenkännbara. Dela varken nyckeln eller bilder av resultatvyn. Klicka på **Lås vyn** när du är klar. Vyn låses också när sidan döljs, vid omladdning, när du lämnar Admin och efter tio minuters inaktivitet. Appen lagrar varken nyckeln eller den privata rapporten i webbläsarens beständiga lagring.
+
+### Behörighet och nyckelbyte
+
+- Kör [03-admin.sql](docs/03-admin.sql) efter de två första migrationerna. Den separata funktionen `jc_admin_summary` kräver en 256-bitars slumpnyckel via POST. Den returnerar summerade värden utan svars-id:n eller tidsstämplar. Utan en registrerad nyckel är vyn låst. Behåll `jc_internal` utanför Data API. Ändra inte den publika rapportens gränser.
+- Skapa första nyckeln lokalt med `node scripts/create-admin-key.mjs`. Filen skapas med behörighet 0600 under `~/.config/evidenskompassen-oo/`. Kör enbart den genererade SQL-satsen med kontrollsumman i projektets SQL Editor. Lägg aldrig nyckelfilen i projektet eller en länk.
+- Vid byte, kör `node scripts/create-admin-key.mjs --rotate`. Spara den nya filen privat och kör den nya SQL-satsen. Föregående nyckel slutar då fungera för nya anrop. Om tillgång behöver stängas av direkt kan projektägaren köra `delete from jc_internal.admin_access where singleton`. Redan öppnade vyer kan fortsätta visa tidigare hämtade uppgifter tills de låses.
+- Åtkomsten bygger på innehav av en privat nyckel. Den ger enbart läsning av den här sammanställningen. Inga extra rättigheter till enskilda rader tilldelas.
 
 ## Utveckling och test
 

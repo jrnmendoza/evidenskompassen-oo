@@ -13,7 +13,7 @@ Jag vill gärna ha er hjälp att testa hur vi kan välja frågor till våra två
 - **En dag på OO · Dialog** tar uppskattningsvis 8–12 minuter. Du gör två val i varje scen under ett fiktivt arbetspass.
 - **Snabbduellen** tar uppskattningsvis 3–5 minuter. Du jämför ämnen två och två under åtta dueller.
 
-I båda lägena väljer du sedan 1–3 av 15 ämnen och svarar på tre korta frågor. **Avsluta före Spara mitt svar vid provspel.** Den publika sidan tar emot riktiga röster. När du röstar sparas yrkesroll, ämnesval, tre svar, slumpat id och tidpunkt. Små grupper döljs i rapporten.
+I båda lägena väljer du sedan 1–3 av 15 ämnen och svarar på tre korta frågor. **Avsluta före Spara mitt svar vid provspel.** Den publika sidan tar emot riktiga röster. När du röstar sparas yrkesroll, ämnesval, tre svar, slumpat id och tidpunkt. Små grupper döljs i den offentliga rapporten. Administratören kan se röstetal per yrkesroll även för små grupper.
 
 Prova gärna **Insikter → Visa exempeldata** och leta upp en artikel i **Artiklar**. Det finns 63 kandidater med diskussionsfrågor och åtta tidigare diskussioner.
 

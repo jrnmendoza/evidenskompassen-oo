@@ -79,8 +79,8 @@ export function ScenarioRound({ index, answers, picks, busy, onSelect, onBack, o
           </ol>
           <p>
             När du sparar skickas din roll, dina ämnesval och tre svar med ett slumpat id och en tidpunkt till
-            Supabase. Spelvägen skickas inte. Om överföringen inte bekräftas sparas svaret om möjligt på
-            enheten.
+            Supabase. Spelvägen skickas inte. Administratören kan se röstetal även för små yrkesgrupper. Om
+            överföringen inte bekräftas sparas svaret om möjligt på enheten.
           </p>
         </>
       )}
