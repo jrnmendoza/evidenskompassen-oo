@@ -77,7 +77,11 @@ export function ScenarioRound({ index, answers, picks, busy, onSelect, onBack, o
               <li key={s.id}>{s.options.find((o) => o.id === answers[s.id])?.label}</li>
             ))}
           </ol>
-          <p>Yrkesroll och val sparas anonymt.</p>
+          <p>
+            När du sparar skickas din roll, dina ämnesval och tre svar med ett slumpat id och en tidpunkt till
+            Supabase. Spelvägen skickas inte. Om överföringen inte bekräftas sparas svaret om möjligt på
+            enheten.
+          </p>
         </>
       )}
       <div className="row">

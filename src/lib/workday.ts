@@ -14,8 +14,6 @@ export function startDay(role: RoleId): DialogueState {
     role,
     balance: INITIAL_WORKDAY_BALANCE,
     flags: {},
-    topicTraces: {},
-    scenarioSignal: {},
     sceneCandidates: {},
     sceneOutcomes: {},
   };
@@ -33,20 +31,10 @@ export function applyChoice(
   }
   const flags = { ...previous.flags };
   for (const flag of choice.setFlags ?? []) flags[flag] = true;
-  const topicTraces = { ...previous.topicTraces };
-  choice.topicIds.forEach((id, i) => {
-    const trace = topicTraces[id];
-    topicTraces[id] = {
-      score: (trace?.score ?? 0) + (i === 0 ? 2 : 1),
-      scenes: [...new Set([...(trace?.scenes ?? []), scene.time])],
-    };
-  });
-  const next = { ...previous, balance, flags, topicTraces };
+  const next = { ...previous, balance, flags };
   if ('closingReply' in choice) {
     next.sceneCandidates = { ...previous.sceneCandidates, [scene.id]: choice.candidateId };
     next.sceneOutcomes = { ...previous.sceneOutcomes, [scene.id]: choice };
-    const vote = choice.scenarioVote;
-    if (vote) next.scenarioSignal = { ...previous.scenarioSignal, [vote.scenarioId]: vote.optionId };
   }
   return next;
 }

@@ -168,7 +168,7 @@ export function DuelTable({ deck, winners, chosen, onUndo, onChoose, onChange, c
         </div>
         <p className="duel-hint">
           {round === 0
-            ? 'Efter åtta dueller får du rösta på upp till tre ämnen.'
+            ? 'Duellerna är en uppvärmning. Alla 15 ämnen finns kvar när du röstar.'
             : 'Tryck på en liten bild för att ändra ett tidigare val.'}
           <span>
             Du kan också välja med <kbd>←</kbd> och <kbd>→</kbd>.

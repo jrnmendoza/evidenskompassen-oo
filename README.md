@@ -4,9 +4,9 @@ En mobilanpassad app för att välja ämnen till två Journal Club-träffar per 
 
 ## Användning
 
-- **Spela**. Välj yrkesroll och följ fyra vägval i En dag på OO · Dialog, eller jämför alla 15 ämnen i åtta dueller. Båda sätten börjar med noll valda ämnen och ger upp till tre röster. I Snabbduellen besvarar du också tre frågor om kliniska vinklar innan du sparar.
+- **Spela**. Välj yrkesroll och följ fyra vägval i En dag på OO · Dialog, eller jämför alla 15 ämnen i åtta dueller. Båda sätten börjar med noll valda ämnen och ger upp till tre röster. Båda visar samma lista med 15 ämnen och tre frågor om kliniska vinklar. Endast dina uttryckliga val i slutet räknas. Granska svaren innan du sparar.
 - **Insikter**. Se antal röster och andelar per yrkesgrupp, hitta diskussionsfrågor och öppna artiklar i PubMed. Exempeldata visas separat och ingår aldrig i exporterna.
-- **Artiklar**. Sök lokalt bland 36 kandidatartiklar och åtta tidigare diskuterade artiklar. Du kan öppna fliken under en runda och sedan återgå via Spela. En omladdning avslutar den pågående rundan.
+- **Artiklar**. Sök lokalt bland 63 kandidatartiklar och åtta tidigare diskuterade artiklar. Du kan öppna fliken under en runda och sedan återgå via Spela. En omladdning avslutar den pågående rundan.
 
 ## En dag på OO · Dialog
 
@@ -20,28 +20,38 @@ Välj ett av två illustrerade ämnen genom att trycka på kortet eller använda
 
 ## Tolkning av svaren
 
-För varje ämne räknas `my_role` och `whole_team` som varsin röst. `skip` ingår i antalet svar. Om ett äldre svar saknar ämnet ingår det inte i nämnaren. Rollsnittet är medelvärdet av andelarna för yrkesgrupper med svar. Vid lika antal röster i topplistan avgör rollsnittet ordningen.
+Varje inskickat svar ger 1–3 röster. `my_role` och `whole_team` väger lika. `skip` ingår i nämnaren. Saknade ämnen i äldre svar räknas inte. En person kan svara mer än en gång. Använd resultaten för planering och kontrollera att alla yrkesgrupper fått möjlighet att delta.
 
-För att markera ett mönster krävs minst tre svar om ämnet i **varje** grupp. Ett gemensamt intresse kräver att minst en tredjedel i var och en av de tre grupperna valt ämnet. Ett särskilt intresse i en grupp kräver minst 25 procentenheters försprång framför den näst högsta andelen. Gränserna är praktiska stöd för planering och säger inget om statistisk säkerhet.
+Rapporten gäller den aktuella insamlingsperioden i svensk tid. December–maj respektive juni–november är valda planeringsfönster. De styr vad som visas och raderar inget. Nya svar periodiseras efter mottagningstid på servern, äldre efter `created_at`. De ursprungliga 15 ämnes-id:na är oförändrade. Äldre röster uttrycker intresse för bredare teman. Bekräfta den mer specifika forskningsfrågan med deltagarna. Äldre svar på de tre följdfrågorna går inte att säkert skilja från spelhärledda svar och visas därför inte.
 
-Kliniska vinklar omfattar även svar som härletts från vägval i dialogen. Bara det senaste valet per fråga sparas. Artikelhänvisningar i dialogens summering följer den valda grenen. Lokala avvägningar kan sakna en enskild relevant studie.
+- Före tre svar per yrkesgrupp visas enbart det sammanlagda antalet svar. Varje ämne kräver minst tre val och tre avståenden. Rollfördelning kräver detsamma per roll. Mellan egen roll och team visas fördelningen först vid minst tre av varje. För följdfrågorna krävs minst tre per alternativ.
+- Dolda ämnen kan vara populära. Tolka förslagen som preliminära och be teamet bekräfta dem. Vid lika antal röster avgör det oavrundade snittet av de tre rollernas andelar endast om alla jämförda ämnen har synliga rollandelar. Alla delade placeringar vid gränsen för de två träffarna lyfts till en separat omröstning.
+- Gemensamt intresse kräver minst en tredjedel i varje grupp. Särskilt intresse kräver minst 25 procentenheters försprång framför nästa grupp. Det är gränser för planering, utan statistisk signifikansprövning.
+- CSV innehåller bara redovisade ämnen. Utskriftsvyn ger ett mötesunderlag. [Urvalet av huvudartiklar](docs/artikelurval.md) är avsett för kritisk granskning. Förslag till ändrade rutiner går till ansvariga enligt lokala arbetssätt.
 
 ## Utveckling och test
 
-Använd Node 22.12 eller senare. Kör `npm ci` och sedan `npm run dev`. För en produktionsbyggnad, kör `npm run build`.
+Använd Node 22.12 eller senare. Kör `npm ci`, sedan `npm run dev`. För en produktionsbyggnad, kör `npm run build`.
 
-**Även en vanlig lokal förhandsvisning använder produktionsdatabasen.** Testa inskick med Playwright. Testerna stoppar extern trafik och simulerar både läsning och skrivning.
+**Även en vanlig förhandsvisning använder produktionsdatabasen.** Testa inskick med Playwright som blockerar extern trafik. Databastestet kör båda migrationerna mot en isolerad PostgreSQL-instans i minnet och kontrollerar bland annat befintliga röster, åtkomst, validering och små grupper.
 
 ```sh
 npx playwright install --only-shell chromium webkit
+npm run test:db
 npm test
 ```
 
-Tester finns för mobil och dator, tangentbord, axe, alla 24 förgreningar, rösttak, rolljämförelser, lokal lagring och synkformat. Kör `PW_CHANNEL=chrome npm test` för att använda installerade Chrome i stället för Chromium. WebKit ingår i båda fallen.
+[Förslag till användartest](docs/pilot.md) finns för uppföljning med personal.
 
 ## Data och publicering
 
-- `src/config.ts` anger den aktiva Supabase-konfigurationen. Klienten hämtar upp till 500 senaste svar och skickar endast `{ id, role, votes, scenarios, created_at }` till `public.jc_responses`. Befintliga åtkomstregler tillåter läsning och tillägg. Lagra inga personuppgifter eller fritextsvar.
-- Enhetens svar lagras i `oo_jc_submissions_v1` med `createdAt` och `source`. Svar med samma id räknas en gång. Om överföringen inte kan bekräftas ser användaren om svaret finns kvar lokalt. Uppdatera i Insikter hämtar svar och skickar inte om lokala svar.
-- `oo_jc_custom_topics_v1`, `oo_jc_sync_config_v1` och stödet för Google Sheets finns kvar. Den publika appen använder alltid `DEFAULT_SYNC_CONFIG`.
-- En push till `main` publicerar via [GitHub Actions](.github/workflows/deploy.yml) på [GitHub Pages](https://jrnmendoza.github.io/evidenskompassen-oo/).
+Klienten skickar de fem ursprungliga fälten `id, role, votes, scenarios, created_at` till `public.jc_responses` med `Prefer: return=minimal`. Versionsmarkören `x-client-info: evidenskompassen/2` skiljer direkta följdsvar från äldre svar. Den verifierar ingen identitet. Spelval, lokala mätare och fritext skickas inte. Rapporten läses via `GET /rest/v1/rpc/jc_summary`. Den har ingen radgräns för underlaget och tar inga filter. Begränsningarna minskar insyn i enskilda svar men ger ingen garanti mot återidentifiering eller upprepade inlämningar. En databasadministratör kan läsa originalrader.
+
+Vid utebliven bekräftelse sparas om möjligt en kopia i `oo_jc_submissions_v1`. I kvittot kan man försöka igen med samma id så att samma svar högst kan registreras en gång. Lokala kopior kan ligga kvar på en delad enhet. `oo_jc_pending_v2` markerar obekräftade försök. Inga gamla svar skickas om automatiskt eller läggs till i rapporten. Den publicerade appen använder alltid Supabase enligt `src/config.ts`.
+
+### Installation och uppgradering
+
+1. **Endast ny installation** – kör [grundschemat](docs/supabase-schema.sql). Befintlig installation behåller tabell, id:n och alla svar.
+2. Kör [01-summary.sql](docs/01-summary.sql) i rätt Supabase-projekt. Kontrollera antal och sammanställning. Håll `jc_internal` utanför de scheman som exponeras av Data API.
+3. En push till `main` publicerar via [GitHub Actions](.github/workflows/deploy.yml) på [GitHub Pages](https://jrnmendoza.github.io/evidenskompassen-oo/). Verifiera att den nya klienten hämtar `jc_summary` och att rätt antal visas.
+4. Kör [02-private.sql](docs/02-private.sql). Verifiera nekad radläsning, fungerande sammanställning, oförändrade befintliga svar och behörighet för nya inskick. Äldre klienter kan fortfarande skicka giltiga svar men måste laddas om för att se Insikter. Vid återställning behöver klienten behålla det nya rapportanropet.

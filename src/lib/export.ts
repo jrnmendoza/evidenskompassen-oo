@@ -1,9 +1,8 @@
-import type { GameSubmission, TopicCard } from '../types';
-import { computeTopicAggregates } from './analytics';
-
-export function exportSummaryCsv(topics: TopicCard[], submissions: GameSubmission[]): void {
-  const aggregates = computeTopicAggregates(topics, submissions);
+import type { TopicCard } from '../types';
+import type { TopicAggregate } from './analytics';
+export function exportSummaryCsv(aggregates: TopicAggregate[], period: string): void {
   const headers = [
+    'Insamlingsperiod',
     'Ämne',
     'Status',
     'Totalt antal svar',
@@ -33,6 +32,7 @@ export function exportSummaryCsv(topics: TopicCard[], submissions: GameSubmissio
   };
 
   const rows = aggregates.map((agg) => [
+    escapeCsv(period),
     escapeCsv(agg.topic.title),
     escapeCsv(originLabels[agg.topic.origin]),
     agg.totalResponses,
@@ -48,9 +48,9 @@ export function exportSummaryCsv(topics: TopicCard[], submissions: GameSubmissio
     agg.totalVotes,
     agg.leadPct === null ? '' : agg.bridge ? 'Ja' : 'Nej',
     agg.focusRole ?? '',
-    agg.byRole.op_ssk.total,
-    agg.byRole.an_ssk.total,
-    agg.byRole.usk.total,
+    agg.byRole.op_ssk.total || '',
+    agg.byRole.an_ssk.total || '',
+    agg.byRole.usk.total || '',
   ]);
 
   // UTF-8 BOM so Swedish characters ÅÄÖ open cleanly in Excel
@@ -59,20 +59,6 @@ export function exportSummaryCsv(topics: TopicCard[], submissions: GameSubmissio
   downloadBlob(
     new Blob([csv], { type: 'text/csv;charset=utf-8;' }),
     `oo-journal-club-relevans-${isoDate()}.csv`,
-  );
-}
-
-export function exportRawJson(submissions: GameSubmission[]): void {
-  const clean = submissions.map(({ id, role, votes, scenarios, createdAt }) => ({
-    id,
-    role,
-    votes,
-    scenarios,
-    createdAt,
-  }));
-  downloadBlob(
-    new Blob([JSON.stringify(clean, null, 2)], { type: 'application/json' }),
-    `oo-journal-club-svar-${isoDate()}.json`,
   );
 }
 

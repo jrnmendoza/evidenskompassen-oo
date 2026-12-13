@@ -85,12 +85,7 @@ export default function App() {
       >
         <div hidden={tab !== 'play'}>
           <Suspense fallback={<p role="status">Hämtar nästa steg…</p>}>
-            <PlayView
-              submit={submit}
-              responses={insights.responses}
-              onInsights={() => go('insights')}
-              onArticles={openArticles}
-            />
+            <PlayView submit={submit} onInsights={() => go('insights')} onArticles={openArticles} />
           </Suspense>
         </div>
         <Suspense fallback={<p role="status">Hämtar innehållet…</p>}>

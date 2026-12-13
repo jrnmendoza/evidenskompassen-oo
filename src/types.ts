@@ -2,12 +2,7 @@ export type RoleId = 'op_ssk' | 'an_ssk' | 'usk';
 
 export type VoteChoice = 'my_role' | 'whole_team' | 'skip';
 
-export type TopicOrigin =
-  | 'omvardnadsrad'
-  | 'both_forums'
-  | 'apt_unit'
-  | 'past_jc'
-  | 'frontier';
+export type TopicOrigin = 'omvardnadsrad' | 'both_forums' | 'apt_unit' | 'past_jc' | 'frontier';
 
 export type PillarId =
   | 'team_culture'
@@ -81,6 +76,7 @@ export interface CandidateArticle {
   year: number;
   doi?: string;
   pubmedUrl: string;
+  focus?: string;
   studyType: string;
   isSwedish?: boolean;
   topicId: string;

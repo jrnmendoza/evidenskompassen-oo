@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { BookOpen, ExternalLink, MessageCircle, RotateCcw } from 'lucide-react';
 import { PAST_ARTICLES } from '../data/articles';
-import { CANDIDATE_ARTICLES, getCandidatesForTopic } from '../data/candidates';
+import { CANDIDATE_ARTICLES, LEADS, getCandidatesForTopic } from '../data/candidates';
 import { PILLAR_LABELS, ROLE_MAP, ROLES } from '../data/roles';
 import { DEFAULT_TOPICS } from '../data/topics';
 import type { CandidateArticle, PastArticle } from '../types';
@@ -16,7 +16,14 @@ function Paper({ article }: { article: Article }) {
     <article className="paper card">
       <div className="paper-info">
         <div className="article-topic">
-          {candidate ? topicById.get(article.topicId)?.title : PILLAR_LABELS[article.pillar]}
+          {candidate ? (
+            <>
+              {LEADS[article.topicId] === article.pmid ? 'Läs först · ' : ''}
+              {article.focus ?? topicById.get(article.topicId)?.title}
+            </>
+          ) : (
+            PILLAR_LABELS[article.pillar]
+          )}
         </div>
         <h2 lang="en">{article.title}</h2>
         <p className="small">
@@ -103,6 +110,8 @@ export default function ArchiveView({ initialTopicId }: { initialTopicId: string
       if ((topic !== 'all' && article.topicId !== topic) || (swedish && !article.isSwedish)) return false;
       terms.push(
         article.pmid,
+        article.focus ?? '',
+        article.studyType,
         article.doi ?? '',
         article.swedishSummary,
         article.discussionPrompt,
@@ -133,6 +142,10 @@ export default function ArchiveView({ initialTopicId }: { initialTopicId: string
           </button>
         </div>
       </div>
+      <p className="small">
+        ”Läs först” markerar en artikel som passar den avgränsade frågan. Övriga artiklar ger andra
+        perspektiv. Urvalet är ett diskussionsunderlag, inte en systematisk genomgång eller ett kliniskt PM.
+      </p>
       <div className="panel filters">
         <label>
           Sök i artikelbanken
@@ -161,12 +174,13 @@ export default function ArchiveView({ initialTopicId }: { initialTopicId: string
           <label>
             Ämne
             <select value={topic} onChange={(e) => setTopic(e.target.value)}>
-              <option value="all">Alla {DEFAULT_TOPICS.length} ämnen</option>
+              <option value="all">Alla ämnen</option>
               {DEFAULT_TOPICS.map((t) => (
                 <option key={t.id} value={t.id}>
                   {t.title} ({getCandidatesForTopic(t.id).length})
                 </option>
               ))}
+              <option value="safeguarding">Våldsutsatthet och oro för barn (2)</option>
             </select>
           </label>
         )}
@@ -201,6 +215,7 @@ export default function ArchiveView({ initialTopicId }: { initialTopicId: string
       {!visible.length && (
         <p className="panel">Inga artiklar matchar ditt urval. Ändra sökningen eller återställ filtren.</p>
       )}
+      {!past && topicById.has(topic) && <p className="panel">{topicById.get(topic)?.subtitle}</p>}
       {visible.map((article) => (
         <Paper key={article.id} article={article} />
       ))}

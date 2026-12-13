@@ -12,7 +12,7 @@ import {
 import { Scissors, Heartbeat, HandHeart } from '@phosphor-icons/react';
 import { ROLES, ROLE_MAP } from '../data/roles';
 import { playChoose, playTurn, playTap } from '../lib/sound';
-import type { GameSubmission, RoleId } from '../types';
+import type { RoleId } from '../types';
 import type { Ballot, Receipt } from '../lib/useResponses';
 import { useStep } from '../lib/useStep';
 import { TopicArt } from './TopicGraphic';
@@ -26,21 +26,21 @@ const modes = [
   {
     id: 'dialogue',
     title: 'En dag på OO · Dialog',
-    time: '5–8 min',
-    detail: 'Följ ett arbetspass i fyra illustrerade scener. Hur vill du agera när tiden är knapp?',
+    time: '8–12 min',
+    detail:
+      'Följ ett arbetspass i fyra fiktiva scener. Mätarna visar spelets avvägningar. De bedömer inte din yrkesskicklighet.',
     image: './scenes/act1-morning-or.jpg',
   },
   {
     id: 'duel',
     title: 'Snabbduellen',
-    time: '1–2 min',
+    time: '3–5 min',
     detail: 'Jämför ämnen i åtta dueller, välj dina toppval och svara på tre korta frågor.',
   },
 ] as const;
 
 interface PlayProps {
-  responses: GameSubmission[];
-  submit: (ballot: Ballot) => Promise<Receipt>;
+  submit: (ballot: Ballot, retryId?: string) => Promise<Receipt>;
   onInsights: () => void;
   onArticles: (topicId: string) => void;
 }
@@ -77,7 +77,7 @@ function RolePicker({ onChoose }: { onChoose: (id: RoleId) => void }) {
             <br />
             nästa Journal Club?
           </h1>
-          <p>Rösta anonymt på de frågor från vardagen på sal som du helst vill diskutera med teamet.</p>
+          <p>Rösta på de frågor från vardagen på sal som du helst vill diskutera med teamet.</p>
           <div className="facts">
             <span>
               <BookOpen size={18} aria-hidden />
@@ -88,7 +88,7 @@ function RolePicker({ onChoose }: { onChoose: (id: RoleId) => void }) {
             </span>
             <span>
               <Clock3 size={17} aria-hidden />
-              Från 1 min
+              Från 3 min
             </span>
           </div>
         </div>
@@ -119,7 +119,8 @@ function RolePicker({ onChoose }: { onChoose: (id: RoleId) => void }) {
       </div>
       <p className="privacy">
         <ShieldCheck size={18} aria-hidden />
-        Du behöver inte ange namn eller skapa ett konto.
+        Inget namn eller konto behövs. Vi sparar yrkesroll, ämnesval och tre svar med slumpat id och tidpunkt.
+        Små grupper döljs.
       </p>
     </section>
   );
@@ -151,7 +152,7 @@ function ModePicker({
       <h1 ref={title} tabIndex={-1}>
         Hur vill du välja ämnen?
       </h1>
-      <p>Båda sätten ger dig upp till 3 röster inför nästa Journal Club.</p>
+      <p>Båda avslutas med samma 15 ämnen, upp till 3 röster och tre frågor. Rösta en gång per period.</p>
       <div className="modes">
         {modes.map((m) => (
           <button key={m.id} onClick={() => onChoose(m.id)}>

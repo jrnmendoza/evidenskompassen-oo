@@ -1,8 +1,8 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { DEFAULT_SYNC_CONFIG as config } from '../config';
 import type { GameSubmission } from '../types';
-import { loadLocalSubmissions, saveLocalSubmission } from './storage';
-import { fetchRemoteSubmissions, mergeSubmissions, pushSubmissionRemote } from './sync';
+import { pendingBallots, markPending, saveLocalSubmission } from './storage';
+import { fetchReport, type Report, pushSubmissionRemote } from './sync';
 
 export type Ballot = Pick<GameSubmission, 'role' | 'votes' | 'scenarios'>;
 export type Receipt = { submission: GameSubmission; synced: boolean; stored: boolean };
@@ -20,18 +20,18 @@ function newId() {
 }
 
 export function useResponses() {
-  const [local, setLocal] = useState(loadLocalSubmissions);
-  const [remote, setRemote] = useState<GameSubmission[]>([]);
+  const [unconfirmed, setUnconfirmed] = useState(() => pendingBallots().length);
+  const [report, setReport] = useState<Report | null>(null);
   const [refreshing, setRefreshing] = useState(true);
   const [error, setError] = useState(false);
   const lastRequest = useRef(0);
   const refresh = useCallback(async () => {
     const request = ++lastRequest.current;
     setRefreshing(true);
-    const result = await fetchRemoteSubmissions(config);
+    const result = await fetchReport(config);
     if (request !== lastRequest.current) return;
-    if (!result.error) setRemote(result.submissions);
-    setError(Boolean(result.error));
+    setReport(result);
+    setError(!result);
     setRefreshing(false);
   }, []);
 
@@ -39,26 +39,30 @@ export function useResponses() {
     if (!lastRequest.current) void refresh();
   }, [refresh]);
 
-  const responses = useMemo(() => mergeSubmissions(local, remote), [local, remote]);
-  const submit = async ({ role, votes, scenarios }: Ballot): Promise<Receipt> => {
+  const submit = async ({ role, votes, scenarios }: Ballot, retryId?: string): Promise<Receipt> => {
     const submission: GameSubmission = {
-      id: newId(),
+      id: retryId ?? newId(),
       role,
       votes,
       scenarios,
       createdAt: new Date().toISOString(),
       source: 'local',
     };
-    const saved = saveLocalSubmission(submission);
-    const stored = saved.some((row) => row.id === submission.id);
-    if (stored) setLocal(saved);
     const result = await pushSubmissionRemote(submission, config);
     const synced = config.provider !== 'local' && result.ok;
+    const stored = !synced && saveLocalSubmission(submission).some((s) => s.id === submission.id);
+    if (stored) {
+      markPending(submission, true);
+      setUnconfirmed(pendingBallots().length);
+    }
     if (synced) {
-      setRemote((previous) => [submission, ...previous]);
+      if (retryId) {
+        markPending(submission, false);
+        setUnconfirmed(pendingBallots().length);
+      }
       void refresh();
     }
     return { submission, synced, stored };
   };
-  return { responses, refreshing, error, refresh, submit };
+  return { report, unconfirmed, refreshing, error, refresh, submit };
 }

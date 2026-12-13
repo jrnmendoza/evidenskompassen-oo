@@ -28,9 +28,32 @@ export function saveLocalSubmission(submission: GameSubmission): GameSubmission[
   }
 }
 
+// Never replay historic local ballots. A separate index tracks unconfirmed v2 sends.
+const pendingKey = 'oo_jc_pending_v2';
+export function pendingBallots() {
+  try {
+    const ids: unknown = JSON.parse(localStorage.getItem(pendingKey) ?? '[]');
+    return Array.isArray(ids) ? loadLocalSubmissions().filter((s) => ids.includes(s.id)) : [];
+  } catch {
+    return [];
+  }
+}
+
+export function markPending(submission: GameSubmission, pending: boolean) {
+  const ids = new Set(pendingBallots().map((s) => s.id));
+  if (pending) ids.add(submission.id);
+  else ids.delete(submission.id);
+  try {
+    localStorage.setItem(pendingKey, JSON.stringify([...ids]));
+  } catch {
+    /* The local copy stays intact. */
+  }
+}
+
 export function clearLocalSubmissions(): void {
   try {
     localStorage.removeItem(SUBMISSIONS_KEY);
+    localStorage.removeItem(pendingKey);
   } catch {
     // noop
   }

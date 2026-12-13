@@ -1,28 +1,31 @@
-import { completeVotes } from '../lib/voting';
-import type { GameSubmission, RoleId } from '../types';
+import type { Report } from '../lib/sync';
 
-// Isolated preview, with the same three-vote budget as a real round.
-const examples: [RoleId, string, string, string][] = [
-  ['op_ssk', 'positioning-safety', 'infection-implants', 'safe-surgery-handover'],
-  ['op_ssk', 'positioning-safety', 'infection-implants', 'workflow-roles'],
-  ['op_ssk', 'infection-implants', 'psych-safety', 'workflow-roles'],
-  ['an_ssk', 'fasting-thirst-prep', 'safe-surgery-handover', 'positioning-safety'],
-  ['an_ssk', 'fasting-thirst-prep', 'pediatric-ortho', 'workflow-roles'],
-  ['an_ssk', 'perioperative-hypothermia', 'psych-safety', 'safe-surgery-handover'],
-  ['usk', 'ergonomics-radiation', 'positioning-safety', 'workflow-roles'],
-  ['usk', 'green-or-materials', 'positioning-safety', 'recovery-oncall'],
-  ['usk', 'ergonomics-radiation', 'supervision-rotation', 'workflow-roles'],
-];
-
-export const SAMPLE_SUBMISSIONS: GameSubmission[] = examples.map(([role, first, second, third], i) => ({
-  id: 'sample-' + i,
-  role,
-  source: 'sample',
-  createdAt: '2026-12-02T09:00:00Z',
-  votes: completeVotes({ [first]: 'my_role', [second]: 'whole_team', [third]: 'whole_team' }),
-  scenarios: {
-    'scen-positioning': ['pos-roles', 'pos-nerve-skin', 'pos-ergo-materials'][i % 3],
-    'scen-fasting-prep': i < 4 ? 'prep-fasting-thirst' : 'prep-ward-handover',
-    'scen-pediatric-team': i % 2 ? 'ped-workflow-team' : 'ped-calm-hypothermia',
+// Synthetic group totals. These never enter the database, local storage or an export.
+function topic(op: number, an: number, usk: number) {
+  const group = (votes: number) => ({ total: 12, votes, mine: votes >= 6 ? 3 : null });
+  return {
+    total: 36,
+    votes: op + an + usk,
+    roles: { op_ssk: group(op), an_ssk: group(an), usk: group(usk) },
+  };
+}
+export const SAMPLE_REPORT: Report = {
+  start: '',
+  end: '',
+  total: 36,
+  counts: { op_ssk: 12, an_ssk: 12, usk: 12 },
+  hasLegacy: false,
+  topics: {
+    'positioning-safety': topic(8, 5, 7),
+    'workflow-roles': topic(5, 6, 6),
+    'safe-surgery-handover': topic(4, 9, 3),
+    'infection-implants': topic(9, 3, 3),
+    'psych-safety': topic(3, 3, 3),
+    'green-or-materials': { total: 36, votes: 6, roles: null },
   },
-}));
+  angles: {
+    'scen-positioning': { 'pos-roles': 14, 'pos-nerve-skin': 12, 'pos-ergo-materials': 10 },
+    'scen-fasting-prep': { 'prep-fasting-thirst': 9, 'prep-ward-handover': 18, 'prep-pain-amputation': 9 },
+    'scen-pediatric-team': { 'ped-calm-hypothermia': 12, 'ped-airway-safety': 6, 'ped-workflow-team': 18 },
+  },
+};

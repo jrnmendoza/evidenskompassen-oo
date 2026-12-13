@@ -70,21 +70,7 @@ function out_(obj) {
     .setMimeType(ContentService.MimeType.JSON);
 }`;
 
-const SUPABASE_SQL_SNIPPET = `create table if not exists public.jc_responses (
-  id text primary key,
-  role text not null check (role in ('op_ssk', 'an_ssk', 'usk')),
-  votes jsonb not null default '{}'::jsonb,
-  scenarios jsonb not null default '{}'::jsonb,
-  created_at timestamptz not null default now()
-);
-
-alter table public.jc_responses enable row level security;
-
-create policy "Insert anonymous votes" on public.jc_responses
-  for insert to anon with check (role in ('op_ssk', 'an_ssk', 'usk'));
-
-create policy "Read anonymous votes" on public.jc_responses
-  for select to anon using (true);`;
+const SUPABASE_SQL_SNIPPET = `-- Ny installation: docs/supabase-schema.sql, docs/01-summary.sql och docs/02-private.sql.\n-- Uppgradering: följ ordningen i README.md. Endast sammanställningar får läsas.`;
 
 export function ToolsView({
   topics,
@@ -198,8 +184,7 @@ export function ToolsView({
       id: `custom-${Date.now()}`,
       title: customTitle.trim(),
       subtitle:
-        customSubtitle.trim() ||
-        'Klinisk frågeställning från Operation Ortopedi för gemensam granskning.',
+        customSubtitle.trim() || 'Klinisk frågeställning från Operation Ortopedi för gemensam granskning.',
       whyNow: 'Tillagt för nästa röstningsomgång.',
       pillar: customPillar,
       origin: 'omvardnadsrad',
@@ -238,13 +223,11 @@ export function ToolsView({
       <div className="print-poster-only">
         <h1>Vad vill du ta upp på Journal Club?</h1>
         <p style={{ fontSize: '1.25rem', maxWidth: '46ch', color: '#435760' }}>
-          Operation Ortopedi · Malmö — Skanna koden, välj din yrkesroll (Op-ssk, An-ssk eller USK)
-          och svep genom {topics.length} korta ämneskort på ca 90 sekunder. Helt anonymt!
+          Operation Ortopedi · Malmö — Skanna koden, välj din yrkesroll (Op-ssk, An-ssk eller USK) och svep
+          genom {topics.length} korta ämneskort på ca 90 sekunder. Helt anonymt!
         </p>
         {qrDataUrl && <img src={qrDataUrl} alt="QR-kod till Evidenskompassen" />}
-        <p style={{ fontSize: '0.95rem', wordBreak: 'break-all', color: '#435760' }}>
-          {effectiveShareUrl}
-        </p>
+        <p style={{ fontSize: '0.95rem', wordBreak: 'break-all', color: '#435760' }}>{effectiveShareUrl}</p>
       </div>
 
       <div className="no-print">
@@ -252,8 +235,8 @@ export function ToolsView({
           <div>
             <h1>Verktyg för Journal Club, Omvårdnadsråd & APT</h1>
             <p>
-              Skanna framtida protokoll från Omvårdnadsrådet, APT eller professionsmöten privat i
-              webbläsaren, skriv ut en QR-affisch till fikarummet och koppla på anonym live-synk.
+              Skanna framtida protokoll från Omvårdnadsrådet, APT eller professionsmöten privat i webbläsaren,
+              skriv ut en QR-affisch till fikarummet och koppla på anonym live-synk.
             </p>
           </div>
         </div>
@@ -267,9 +250,9 @@ export function ToolsView({
             </div>
             <h2>Privat protokoll-skanner (Omvårdnadsråd, APT & professionsmöten)</h2>
             <p className="tool-lead">
-              Klistra in text från nya mötesanteckningar eller ladda en lokal <code>.txt</code>-fil.
-              Verktyget matchar teman (SBAR, PPM, avvikelser, arbetsmiljö) lokalt och föreslår
-              anonymiserade kort utan namn eller interna länkar.
+              Klistra in text från nya mötesanteckningar eller ladda en lokal <code>.txt</code>-fil. Verktyget
+              matchar teman (SBAR, PPM, avvikelser, arbetsmiljö) lokalt och föreslår anonymiserade kort utan
+              namn eller interna länkar.
             </p>
 
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, marginBottom: 10 }}>
@@ -284,11 +267,7 @@ export function ToolsView({
                 />
               </label>
               {minutesText && (
-                <button
-                  type="button"
-                  className="btn btn-ghost btn-sm"
-                  onClick={() => setMinutesText('')}
-                >
+                <button type="button" className="btn btn-ghost btn-sm" onClick={() => setMinutesText('')}>
                   Rensa textfält
                 </button>
               )}
@@ -307,9 +286,21 @@ export function ToolsView({
 
             {scanResult && (
               <div className="scanner-results">
-                <div style={{ fontSize: '0.88rem', color: 'var(--ink-secondary)', display: 'flex', flexWrap: 'wrap', gap: 12 }}>
+                <div
+                  style={{
+                    fontSize: '0.88rem',
+                    color: 'var(--ink-secondary)',
+                    display: 'flex',
+                    flexWrap: 'wrap',
+                    gap: 12,
+                  }}
+                >
                   <span className="tabular">
-                    <FileSearch size={14} style={{ verticalAlign: '-2px', marginRight: 5 }} aria-hidden="true" />
+                    <FileSearch
+                      size={14}
+                      style={{ verticalAlign: '-2px', marginRight: 5 }}
+                      aria-hidden="true"
+                    />
                     Analyserade <strong>{scanResult.wordCount}</strong> ord lokalt
                   </span>
                   <span className="tabular">
@@ -366,9 +357,7 @@ export function ToolsView({
                               type="button"
                               className="btn btn-secondary btn-sm"
                               disabled={alreadyAdded}
-                              onClick={() =>
-                                handleAddFrontierCard(f.title, f.subtitle, f.matchedTerms)
-                              }
+                              onClick={() => handleAddFrontierCard(f.title, f.subtitle, f.matchedTerms)}
                             >
                               <Plus size={14} aria-hidden="true" />
                               {alreadyAdded ? 'Redan i leken' : 'Lägg till anonymt kort'}
@@ -436,11 +425,7 @@ export function ToolsView({
                     <option value="green_or">Grön operation</option>
                     <option value="learning_growth">Lärande & handledning</option>
                   </select>
-                  <button
-                    type="submit"
-                    className="btn btn-primary btn-sm"
-                    disabled={!customTitle.trim()}
-                  >
+                  <button type="submit" className="btn btn-primary btn-sm" disabled={!customTitle.trim()}>
                     <Plus size={15} aria-hidden="true" />
                     Lägg till i kortleken
                   </button>
@@ -474,8 +459,8 @@ export function ToolsView({
               <h2>Dela med kollegor — QR-kod & fikarums-affisch</h2>
             </div>
             <p className="tool-lead">
-              När appen ligger på GitHub Pages kan du skriva ut affischen och sätta upp i
-              fikarummet eller visa på skärmen under APT.
+              När appen ligger på GitHub Pages kan du skriva ut affischen och sätta upp i fikarummet eller
+              visa på skärmen under APT.
             </p>
 
             <div className="qr-layout">
@@ -483,9 +468,7 @@ export function ToolsView({
                 {qrDataUrl ? (
                   <img src={qrDataUrl} alt="QR-kod för kollegor" />
                 ) : (
-                  <span style={{ fontSize: '0.85rem', color: 'var(--ink-muted)' }}>
-                    Ange giltig URL
-                  </span>
+                  <span style={{ fontSize: '0.85rem', color: 'var(--ink-muted)' }}>Ange giltig URL</span>
                 )}
               </div>
 
@@ -519,16 +502,13 @@ export function ToolsView({
                       checked={embedSheetsInQr}
                       onChange={(e) => setEmbedSheetsInQr(e.target.checked)}
                     />
-                    Bädda in din Google Sheets-synk i QR-länken (kollegornas telefoner kopplas upp automatiskt)
+                    Bädda in din Google Sheets-synk i QR-länken (kollegornas telefoner kopplas upp
+                    automatiskt)
                   </label>
                 )}
 
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
-                  <button
-                    type="button"
-                    className="btn btn-primary btn-sm"
-                    onClick={() => window.print()}
-                  >
+                  <button type="button" className="btn btn-primary btn-sm" onClick={() => window.print()}>
                     <Printer size={15} aria-hidden="true" />
                     Skriv ut fikarums-affisch (A4)
                   </button>
@@ -556,8 +536,8 @@ export function ToolsView({
               <h2>Insamling av svar — Lokalt, Google Sheets eller Supabase</h2>
             </div>
             <p className="tool-lead">
-              GitHub Pages visar appen gratis i webbläsaren. För att samla ihop anonyma svar från
-              många olika telefoner väljer du Google Sheets (enklast) eller Supabase (realtid).
+              GitHub Pages visar appen gratis i webbläsaren. För att samla ihop anonyma svar från många olika
+              telefoner väljer du Google Sheets (enklast) eller Supabase (realtid).
             </p>
 
             <form onSubmit={handleSaveSync} className="form-grid">
@@ -593,18 +573,16 @@ export function ToolsView({
                     className="text-input"
                     placeholder="https://script.google.com/macros/s/.../exec"
                     value={draftSync.sheetsEndpoint}
-                    onChange={(e) =>
-                      setDraftSync({ ...draftSync, sheetsEndpoint: e.target.value })
-                    }
+                    onChange={(e) => setDraftSync({ ...draftSync, sheetsEndpoint: e.target.value })}
                   />
                   <details style={{ marginTop: 12 }}>
                     <summary style={{ cursor: 'pointer', fontWeight: 700, fontSize: '0.9rem' }}>
                       Visa 3-minutersguide och kod för Google Sheets
                     </summary>
                     <p style={{ fontSize: '0.86rem', color: 'var(--ink-secondary)', marginTop: 8 }}>
-                      1. Skapa ett nytt Google Kalkylark → Tillägg → Apps Script. 2. Klistra in
-                      koden nedan. 3. Distribuera → Ny distribuering → Webbapp (Åtkomst: Alla). 4.
-                      Klistra in länken ovan (eller i <code>src/config.ts</code> före GitHub-push).
+                      1. Skapa ett nytt Google Kalkylark → Tillägg → Apps Script. 2. Klistra in koden nedan.
+                      3. Distribuera → Ny distribuering → Webbapp (Åtkomst: Alla). 4. Klistra in länken ovan
+                      (eller i <code>src/config.ts</code> före GitHub-push).
                     </p>
                     <div style={{ marginTop: 8 }}>
                       <button
@@ -633,9 +611,7 @@ export function ToolsView({
                       className="text-input"
                       placeholder="https://ditt-projekt.supabase.co"
                       value={draftSync.supabaseUrl}
-                      onChange={(e) =>
-                        setDraftSync({ ...draftSync, supabaseUrl: e.target.value })
-                      }
+                      onChange={(e) => setDraftSync({ ...draftSync, supabaseUrl: e.target.value })}
                     />
                   </div>
                   <div>
@@ -648,9 +624,7 @@ export function ToolsView({
                       className="text-input"
                       placeholder="eyJ..."
                       value={draftSync.supabaseAnonKey}
-                      onChange={(e) =>
-                        setDraftSync({ ...draftSync, supabaseAnonKey: e.target.value })
-                      }
+                      onChange={(e) => setDraftSync({ ...draftSync, supabaseAnonKey: e.target.value })}
                     />
                   </div>
                   <details>

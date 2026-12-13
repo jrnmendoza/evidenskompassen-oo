@@ -50,6 +50,7 @@ export async function pushSubmissionRemote(
           apikey: config.supabaseAnonKey,
           Authorization: `Bearer ${config.supabaseAnonKey}`,
           Prefer: 'return=minimal',
+          'x-client-info': 'evidenskompassen/2',
         },
         body: JSON.stringify(payload),
       });
@@ -68,65 +69,39 @@ export async function pushSubmissionRemote(
   return { ok: true, message: 'Sparat lokalt.' };
 }
 
-export async function fetchRemoteSubmissions(
-  config: SyncConfig,
-): Promise<{ submissions: GameSubmission[]; error: string | null }> {
-  if (config.provider === 'local') {
-    return { submissions: [], error: null };
-  }
-
+export type GroupTotals = Record<GameSubmission['role'], number>;
+export interface Report {
+  start: string;
+  end: string;
+  total: number;
+  counts: GroupTotals | null;
+  hasLegacy: boolean;
+  topics: Record<
+    string,
+    {
+      total: number;
+      votes: number;
+      roles: Record<GameSubmission['role'], { total: number; votes: number; mine: number | null }> | null;
+    }
+  >;
+  angles: Record<string, Record<string, number>>;
+}
+export async function fetchReport(config: SyncConfig): Promise<Report | null> {
+  if (config.provider !== 'supabase') return null;
   try {
-    if (config.provider === 'sheets') {
-      if (!config.sheetsEndpoint) {
-        return { submissions: [], error: null };
-      }
-      const res = await fetch(config.sheetsEndpoint, { method: 'GET' });
-      if (!res.ok) {
-        return {
-          submissions: [],
-          error: `Kunde inte hämta data från Google Sheets (${res.status}).`,
-        };
-      }
-      const data = await res.json();
-      const rows = Array.isArray(data) ? data : Array.isArray(data?.rows) ? data.rows : [];
-      return {
-        submissions: normalizeRows(rows),
-        error: null,
-      };
-    }
-
-    if (config.provider === 'supabase') {
-      if (!config.supabaseUrl || !config.supabaseAnonKey) {
-        return { submissions: [], error: null };
-      }
-      const endpoint = `${config.supabaseUrl.replace(/\/$/, '')}/rest/v1/${config.supabaseTable || 'jc_responses'}?select=id,role,votes,scenarios,created_at&order=created_at.desc&limit=500`;
-      const res = await fetch(endpoint, {
-        signal: AbortSignal.timeout?.(10000),
-        headers: {
-          apikey: config.supabaseAnonKey,
-          Authorization: `Bearer ${config.supabaseAnonKey}`,
-        },
-      });
-      if (!res.ok) {
-        return {
-          submissions: [],
-          error: `Kunde inte hämta data från Supabase (${res.status}).`,
-        };
-      }
-      const rows = await res.json();
-      return {
-        submissions: normalizeRows(Array.isArray(rows) ? rows : []),
-        error: null,
-      };
-    }
+    const res = await fetch(config.supabaseUrl + '/rest/v1/rpc/jc_summary', {
+      cache: 'no-store',
+      signal: AbortSignal.timeout?.(10000),
+      headers: { apikey: config.supabaseAnonKey, Authorization: 'Bearer ' + config.supabaseAnonKey },
+    });
+    if (!res.ok) return null;
+    const data = await res.json();
+    if (!Number.isSafeInteger(data?.total) || !data.topics || !data.angles || !data.start || !data.end)
+      return null;
+    return data;
   } catch {
-    return {
-      submissions: [],
-      error: 'Kunde inte hämta live-svar just nu. Visar lokala svar.',
-    };
+    return null;
   }
-
-  return { submissions: [], error: null };
 }
 
 export function normalizeRows(rows: unknown[], source: 'remote' | 'local' = 'remote'): GameSubmission[] {

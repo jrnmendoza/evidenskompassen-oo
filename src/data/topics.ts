@@ -11,11 +11,11 @@ import type { TopicCard } from '../types';
 export const DEFAULT_TOPICS: TopicCard[] = [
   {
     id: 'fasting-thirst-prep',
-    title: 'Preoperativ fasta, muntorrhet och förberedelser (avdelning → OP)',
+    title: 'Fasta och törst',
     subtitle:
-      'Enhetliga fastarutiner, patienters muntorrhet (PPM) och tydligare preoperativ samverkan med vårdavdelning.',
+      'Hur kan vi följa upp törst hos vuxna inför planerade operationer och vem ger information när starttiden ändras?',
     whyNow:
-      'Återkommande i Omvårdnadsrådet: muntorrhet i patientenkät/PPM, skillnader i fastarutiner och oförberedda patienter.',
+      'När starttiden flyttas behöver patienten veta vilka besked som gäller. Hur lång blir den faktiska väntan?',
     pillar: 'clinical_safety',
     origin: 'omvardnadsrad',
     relatedArticleIds: [],
@@ -32,11 +32,9 @@ export const DEFAULT_TOPICS: TopicCard[] = [
   },
   {
     id: 'positioning-safety',
-    title: 'Patientpositionering och tryckskadeprevention',
-    subtitle:
-      'Förebygga nerv- och tryckskador vid sträckbord, litotomiläge, hälar hos barn samt utrustning (t.ex. saturationsklämma).',
-    whyNow:
-      'Aktuellt i både Omvårdnadsrådet (tryck på hälar, litotomiläge, saturationsklämma) och APT (ansvar Op/An/USK, draglakan).',
+    title: 'Tryckskador på hälar',
+    subtitle: 'Vad är känt om att förebygga tryckskador på hälar vid längre operationer?',
+    whyNow: 'Olika yrkesroller ser olika delar av läggningen. Vem följer upp huden efter ingreppet?',
     pillar: 'clinical_safety',
     origin: 'both_forums',
     relatedArticleIds: [],
@@ -59,30 +57,21 @@ export const DEFAULT_TOPICS: TopicCard[] = [
   },
   {
     id: 'amputation-gabapentin',
-    title: 'Preoperativ smärtlindring vid amputation (gabapentin & fantomsmärta)',
+    title: 'Smärta vid amputation',
     subtitle:
-      'Evidens för preoperativ gabapentin och multimodal smärtbehandling inför amputation för att minska långvarig smärta.',
+      'Vilket stöd finns för att gabapentin före amputation förebygger långvarig fantomsmärta hos vuxna?',
     whyNow:
-      'Färsk SBAR i Omvårdnadsrådet — ett utmärkt kliniskt underlag för evidensgranskning i Journal Club.',
+      'Studierna skiljer sig i ålder, tidpunkt för behandlingsstart och hur länge smärtan följs. Vilka studier motsvarar frågan i vårt PM?',
     pillar: 'vulnerable_patients',
     origin: 'omvardnadsrad',
     relatedArticleIds: [],
-    keywords: [
-      'gabapentin',
-      'garbapentin',
-      'amputation',
-      'amputationer',
-      'fantomsmärta',
-      'smärtlindring',
-    ],
+    keywords: ['gabapentin', 'garbapentin', 'amputation', 'amputationer', 'fantomsmärta', 'smärtlindring'],
   },
   {
     id: 'perioperative-hypothermia',
-    title: 'Perioperativ hypotermi och värmebevarande omvårdnad',
-    subtitle:
-      'Förvärmning av operationsbord, värmemössor och temperaturkontroll vid långa ingrepp, skolios och barnoperationer.',
-    whyNow:
-      'Drivet av Omvårdnadsrådet både lokalt och på verksamhetsnivå kring risk för nedkylning under operation.',
+    title: 'Förvärmning',
+    subtitle: 'Vilket utfall vill vi följa när vi förvärmer en patient inför ett långt ingrepp?',
+    whyNow: 'Förvärmning är en del av ett längre vårdförlopp. Vilka temperaturmätningar går att jämföra?',
     pillar: 'clinical_safety',
     origin: 'omvardnadsrad',
     relatedArticleIds: [],
@@ -98,11 +87,9 @@ export const DEFAULT_TOPICS: TopicCard[] = [
   },
   {
     id: 'catheter-bladder-safety',
-    title: 'KAD-säkerhet, överfylld blåsa och dokumentation',
-    subtitle:
-      'Förebygga blåsöverfyllnad och knickad kateter efter positionering genom fixering, kontroll och dokumentation av gel.',
-    whyNow:
-      'Flera SBAR och avvikelser i Omvårdnadsrådet kring knickad KAD, Flexitrac-rutin, Instillagel och överfylld blåsa.',
+    title: 'Blåskontroll vid höftfraktur',
+    subtitle: 'Hur kan vi upptäcka blåsöverfyllnad i tid under vårdkedjan för höftfraktur?',
+    whyNow: 'Patienten flyttar mellan flera enheter. Var framgår tidpunkt och ansvar för nästa kontroll?',
     pillar: 'clinical_safety',
     origin: 'omvardnadsrad',
     relatedArticleIds: [],
@@ -120,11 +107,11 @@ export const DEFAULT_TOPICS: TopicCard[] = [
   },
   {
     id: 'safe-surgery-handover',
-    title: 'Säker kirurgi, märkning av infarter och överlämning till postop',
+    title: 'Rapport till postop',
     subtitle:
-      'Löf:s checklista, märkning av infarter (PPM), strukturerad narkosöverlämning och rutiner mot kvarlämnat material.',
+      'Vilken information tappas oftast mellan sal och postop och hur mäter vi om rapporten blir bättre?',
     whyNow:
-      'Högprioriterat i Omvårdnadsrådet: genomlysning av Löf:s checklista, försämrad infartsmärkning i PPM och avvikelser.',
+      'Övergången från sal till postop är ett tillfälle då många uppgifter byter mottagare. Hur kan vi bedöma rapportens innehåll?',
     pillar: 'clinical_safety',
     origin: 'omvardnadsrad',
     relatedArticleIds: [],
@@ -147,11 +134,9 @@ export const DEFAULT_TOPICS: TopicCard[] = [
   },
   {
     id: 'pediatric-ortho',
-    title: 'Barnortopedi: Miljö, induktion, luftväg och latexfritt arbetssätt',
-    subtitle:
-      'Preoperativ information för barn och föräldrar, maskinduktion, extubation, ljudmiljö och latexfria rutiner.',
-    whyNow:
-      'Starkt aktuellt i både Omvårdnadsrådet (pediatrisk miljö, latexrutin, förberedelse) och APT (ökade elektiva barnflöden).',
+    title: 'Barns oro vid sövning',
+    subtitle: 'Hur påverkar avledning och föräldranärvaro barnets oro vid sövning?',
+    whyNow: 'Barn och föräldrar beskriver ibland samma situation olika. Vems oro mäts i forskningen?',
     pillar: 'vulnerable_patients',
     origin: 'both_forums',
     relatedArticleIds: [],
@@ -171,11 +156,10 @@ export const DEFAULT_TOPICS: TopicCard[] = [
   },
   {
     id: 'infection-implants',
-    title: 'Infektionsprevention, utrustningshygien och cytostatikasäkerhet',
-    subtitle:
-      'Huddesinfektion, implantathygien, rengöring av EKG-sladdar/utrustning samt rutiner vid cytostatikabehandlad patient.',
+    title: 'Dörröppningar och infektion',
+    subtitle: 'Hur starkt är sambandet mellan dörröppningar och infektion efter operation?',
     whyNow:
-      'Förenar Omvårdnadsrådets SBAR om smutsiga EKG-sladdar, hygienmätningar och cytostatika med implantat- och desinfektionsrutiner.',
+      'Dörrar öppnas av olika skäl under ett ingrepp. Kan operationens längd eller komplexitet påverka sambandet?',
     pillar: 'clinical_safety',
     origin: 'both_forums',
     relatedArticleIds: [],
@@ -198,11 +182,10 @@ export const DEFAULT_TOPICS: TopicCard[] = [
   },
   {
     id: 'workflow-roles',
-    title: 'Arbetsmönster 1+1+1 på sal & ute-team — rolltydlighet och lunchavlösning',
-    subtitle:
-      '1+1+1 innebär 1 Op-ssk, 1 An-ssk och 1 USK på sal, stöttade av ett ute-team (1 kollega utanför per två salar och yrkesgrupp) för byten, hämtningar och lunchavlösning.',
+    title: 'Lunchavlösning på sal',
+    subtitle: 'Vad behöver avlösaren veta innan en kollega lämnar salen för lunch?',
     whyNow:
-      'Återkommande kärnfråga på APT där Op-ssk, An-ssk och USK upplever arbetsflödet olika när bemanningen på sal inte längre är dubbel.',
+      'När ett ute-team delas av två salar behöver ett pågående ingrepp kunna överlämnas. Hur märker vi om avlösaren fått rätt information?',
     pillar: 'team_culture',
     origin: 'apt_unit',
     relatedArticleIds: ['art-tdf-teamwork', 'art-swedish-or-an'],
@@ -223,11 +206,9 @@ export const DEFAULT_TOPICS: TopicCard[] = [
   },
   {
     id: 'psych-safety',
-    title: 'Psykologisk trygghet, avvikelsekultur och Magnetmodellen (SBAR)',
-    subtitle:
-      'Att våga tala upp under press, rapportera avvikelser (Gröna korset) och stärka delaktighet i omvårdnadsutveckling.',
-    whyNow:
-      'Kopplar JC-artikeln om debriefing till både APT (bemötande) och Omvårdnadsrådets arbete med SBAR, Magnet och fler yrkesroller.',
+    title: 'Att våga säga till',
+    subtitle: 'Vad gör det lättare att säga ifrån när tempot är högt på sal?',
+    whyNow: 'Även en ny kollega behöver kunna lyfta en pågående risk. Hur svarar resten av teamet?',
     pillar: 'team_culture',
     origin: 'both_forums',
     relatedArticleIds: ['art-psych-safety', 'art-tdf-teamwork'],
@@ -248,11 +229,9 @@ export const DEFAULT_TOPICS: TopicCard[] = [
   },
   {
     id: 'green-or-materials',
-    title: 'Grön operation: Källsortering och engångs- vs. flergångsmaterial',
-    subtitle:
-      'Balansen mellan miljöpåverkan, hygien, ergonomi och funktion i materialval och kundanpassade set.',
-    whyNow:
-      'Följer upp JC-artikeln om grön ortopedi samt källsortering på sal och utvärdering av engångsbäddset.',
+    title: 'Material och avfall',
+    subtitle: 'Vad händer med avfall och kostnad när vi minskar innehållet i ett operationsset?',
+    whyNow: 'Ett mindre set kan innebära fler kompletteringar. Hur mäter vi hela ingreppets materialåtgång?',
     pillar: 'green_or',
     origin: 'past_jc',
     relatedArticleIds: ['art-green-ortho'],
@@ -270,11 +249,9 @@ export const DEFAULT_TOPICS: TopicCard[] = [
   },
   {
     id: 'ergonomics-radiation',
-    title: 'Ergonomi, tunga galler och strålskydd i ortopedisk OP',
-    subtitle:
-      'Fysisk belastning från tunga instrumentgaller, röntgenförkläden och långa ingrepp.',
-    whyNow:
-      'Kopplar maj månads ergonomistudie till vardagens konkreta belastningstoppar.',
+    title: 'Ergonomi vid instrumentbordet',
+    subtitle: 'Vilka arbetsmoment blir lättare eller tyngre när vi byter instrumentbord?',
+    whyNow: 'Ett bord kan avlasta en kroppsdel och belasta en annan. Vilka arbetsmoment vill vi jämföra?',
     pillar: 'ergonomics_recovery',
     origin: 'past_jc',
     relatedArticleIds: ['art-or-ergonomics'],
@@ -291,11 +268,10 @@ export const DEFAULT_TOPICS: TopicCard[] = [
   },
   {
     id: 'supervision-rotation',
-    title: 'Handledning, introduktion och rotation mellan operationsgolv',
-    subtitle:
-      'Trygg inskolning av nya kollegor, klinisk handledning och kompetensutbyte.',
+    title: 'Handledning på sal',
+    subtitle: 'Vilket stöd efterfrågar nya kollegor under de första passen på sal?',
     whyNow:
-      'Aktuellt med återupptagen rotation, studenthandledning och pågående forskning i verksamheten.',
+      'Rotation och introduktion kan innebära olika behov av stöd. Vilka situationer vill nya kollegor öva på?',
     pillar: 'learning_growth',
     origin: 'apt_unit',
     relatedArticleIds: ['art-swedish-or-an'],
@@ -314,11 +290,10 @@ export const DEFAULT_TOPICS: TopicCard[] = [
   },
   {
     id: 'recovery-oncall',
-    title: 'Dygnsvila, återhämtning och patientsäkerhet under jourtid',
-    subtitle:
-      'Trötthet, sena kvällsoperationer, nattarbete och friskfaktorer i skiftarbete.',
+    title: 'Återhämtning mellan pass',
+    subtitle: 'Hur påverkar färre korta viloperioder sömn, trötthet och kontinuitet?',
     whyNow:
-      'Stort fokus på 11-timmars dygnsvila, sena jourfall och förebyggande av korttidsfrånvaro.',
+      'Sömnighet, arbetsrelaterad trötthet och upplevd kontinuitet är olika utfall. Vad vill vi följa upp?',
     pillar: 'ergonomics_recovery',
     origin: 'apt_unit',
     relatedArticleIds: [],
@@ -337,18 +312,13 @@ export const DEFAULT_TOPICS: TopicCard[] = [
   },
   {
     id: 'geriatric-delirium',
-    title: 'Äldre & sköra traumapatienter: Demens, delirium och våldsutsatthet',
-    subtitle:
-      'Perioperativ omvårdnad vid demens/delirium samt att uppmärksamma våld i nära relationer och barn som far illa.',
+    title: 'Delirium vid höftfraktur',
+    subtitle: 'Hur upptäcker vi nytillkommen förvirring hos äldre med höftfraktur och känd kognitiv svikt?',
     whyNow:
-      'Bygger vidare på våra 3 tidigare JC-artiklar om sköra traumapatienter och nya rutiner som Child Check.',
+      'Tidigare samtal på OO har berört demens och höftfraktur. Hur får teamet reda på vad som är nytt för patienten?',
     pillar: 'vulnerable_patients',
     origin: 'past_jc',
-    relatedArticleIds: [
-      'art-dementia-krupic',
-      'art-postop-delirium',
-      'art-late-life-trauma',
-    ],
+    relatedArticleIds: ['art-dementia-krupic', 'art-postop-delirium', 'art-late-life-trauma'],
     keywords: [
       'höftfraktur',
       'demens',

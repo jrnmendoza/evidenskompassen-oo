@@ -1,12 +1,43 @@
 import type { CandidateArticle } from '../types';
 
-/**
- * 36 verifierade, peer-reviewed kandidatartiklar hämtade via PubMed (NCBI E-utilities)
- * för Operation Ortopedis 15 identifierade ämnen.
- * Alla PMID, DOI, titlar, författare och sammanfattningar är verifierade mot PubMed-abstracts.
- */
+// Editorial choices by question. A role filter must never silently change the suggested paper.
+export const LEADS: Record<string, string> = {
+  'fasting-thirst-prep': '41257406',
+  'positioning-safety': '33314605',
+  'amputation-gabapentin': '41089633',
+  'perioperative-hypothermia': '38340096',
+  'catheter-bladder-safety': '36224550',
+  'safe-surgery-handover': '38214596',
+  'pediatric-ortho': '35075716',
+  'infection-implants': '40503604',
+  'workflow-roles': '38922824',
+  'psych-safety': '39189845',
+  'green-or-materials': '29183168',
+  'ergonomics-radiation': '35777184',
+  'supervision-rotation': '40013687',
+  'recovery-oncall': '38581363',
+  'geriatric-delirium': '34663229',
+};
 export const CANDIDATE_ARTICLES: CandidateArticle[] = [
-  // 1. Preoperativ fasta, muntorrhet och förberedelser
+  {
+    id: 'cand-41257406',
+    pmid: '41257406',
+    title:
+      'Benefits in adults allowed to drink clear liquids before anaesthesia until called to the operating room: A randomised pilot study',
+    authors: 'Haas TE, Kranke P, Stegemann MN et al.',
+    journal: 'Eur J Anaesthesiol',
+    year: 2026,
+    doi: '10.1097/EJA.0000000000002309',
+    pubmedUrl: 'https://pubmed.ncbi.nlm.nih.gov/41257406/',
+    studyType: 'Randomiserad pilotstudie',
+    topicId: 'fasting-thirst-prep',
+    focus: 'Vätskefasta hos vuxna',
+    primaryRoles: ['op_ssk', 'an_ssk', 'usk'],
+    swedishSummary:
+      'I en pilotstudie med 174 vuxna med låg risk rapporterade gruppen med kortare vätskefasta mindre törst. Studien var för liten för att bedöma sällsynta aspirationer.',
+    discussionPrompt:
+      'Vilka patienter liknar deltagarna och vad behöver vi veta innan vi diskuterar en ändrad rutin?',
+  },
   {
     id: 'cand-38741693',
     pmid: '38741693',
@@ -21,15 +52,14 @@ export const CANDIDATE_ARTICLES: CandidateArticle[] = [
     topicId: 'fasting-thirst-prep',
     primaryRoles: ['an_ssk', 'op_ssk', 'usk'],
     swedishSummary:
-      'Visar att patienter trots 2-timmarsriktlinjer ofta fastar upp till 12 timmar i median p.g.a. organisatoriska hinder, utan evidens för att klara drycker ökar aspirationsrisken.',
+      'Författarna beskriver långa fastetider och organisatoriska hinder. De efterlyser studier av säkerheten vid kortare vätskefasta.',
     discussionPrompt:
       'Hur länge fastar våra patienter i praktiken — och hur kan avdelning och OO synka rutinerna?',
   },
   {
     id: 'cand-38187936',
     pmid: '38187936',
-    title:
-      "The effect of a 'Sip til Send' policy on patient satisfaction: a quality improvement project",
+    title: "The effect of a 'Sip til Send' policy on patient satisfaction: a quality improvement project",
     authors: 'Wiles MD, Macdonald A',
     journal: 'Anaesthesia Reports',
     year: 2024,
@@ -39,7 +69,7 @@ export const CANDIDATE_ARTICLES: CandidateArticle[] = [
     topicId: 'fasting-thirst-prep',
     primaryRoles: ['an_ssk', 'usk', 'op_ssk'],
     swedishSummary:
-      'Införande av ”Sip til Send” (små klunkar vatten fram till anrop till OP) ökade patientnöjdheten signifikant (p < 0,001). Nyckelfaktor var tydlig information till både vårdavdelning och anestesi.',
+      'Patienterna var redan mycket nöjda. Efter införandet av Sip til Send förbättrades fördelningen av svar, medan medianen låg kvar på 4 av 4.',
     discussionPrompt:
       'Skulle en tydligare liberal vätskepolicy kunna förbättra vårt PPM-resultat kring muntorrhet?',
   },
@@ -56,12 +86,66 @@ export const CANDIDATE_ARTICLES: CandidateArticle[] = [
     topicId: 'fasting-thirst-prep',
     primaryRoles: ['an_ssk', 'usk'],
     swedishSummary:
-      'Validerar omvårdnadsdiagnosen perioperativ törst hos 150 operationspatienter (62,6 % preop, 50,2 % postop) med nyckelsymtom som torra läppar, torr mun och tjock saliv.',
+      'I en studie av 150 operationspatienter identifierades tecken på törst före och efter operation. Studien prövade hur törst kan kännas igen.',
     discussionPrompt:
       'Hur uppmärksammar och lindrar vi perioperativ törst och muntorrhet strukturerat hos oss?',
   },
-
-  // 2. Patientpositionering och tryckskadeprevention
+  {
+    id: 'cand-40410101',
+    pmid: '40410101',
+    title:
+      'Impact of liberal preoperative clear fluid fasting regimens on the risk of pulmonary aspiration in children (EUROFAST): an international prospective cohort study',
+    authors: 'Frykholm P, Modiri AR, Klaucane A et al.',
+    journal: 'British Journal of Anaesthesia',
+    year: 2025,
+    doi: '10.1016/j.bja.2025.03.031',
+    pubmedUrl: 'https://pubmed.ncbi.nlm.nih.gov/40410101/',
+    studyType: 'Svenskledd kohortstudie',
+    isSwedish: true,
+    topicId: 'fasting-thirst-prep',
+    primaryRoles: ['an_ssk', 'usk', 'op_ssk'],
+    swedishSummary:
+      'I EUROFAST rapporterades 1,18 bekräftade aspirationer per 10 000 anestesier med sip-til-send, 0,96 vid minst en timmes vätskefasta och 1,83 vid minst två timmar. Studien jämförde rutiner vid 31 barnkliniker.',
+    discussionPrompt:
+      'Hur skiljer sig grupperna och vilka slutsatser kan vi dra om sällsynta händelser hos barn?',
+    focus: 'Vätskefasta hos barn',
+  },
+  {
+    id: 'cand-36598762',
+    pmid: '36598762',
+    title:
+      'Association of a Liberal Fasting Policy of Clear Fluids Before Surgery With Fasting Duration and Patient Well-being and Safety',
+    authors: 'Marsman M, Kappen TH, Vernooij LM et al.',
+    journal: 'JAMA Surg',
+    year: 2023,
+    doi: '10.1001/jamasurg.2022.5867',
+    pubmedUrl: 'https://pubmed.ncbi.nlm.nih.gov/36598762/',
+    studyType: 'Observationsstudie',
+    topicId: 'fasting-thirst-prep',
+    focus: 'Vätskefasta hos vuxna',
+    primaryRoles: ['op_ssk', 'an_ssk', 'usk'],
+    swedishSummary:
+      'Efter en ändrad rutin för klara drycker var fastan kortare och färre patienter uppgav törst. Ökad risk för regurgitation kunde inte uteslutas.',
+    discussionPrompt: 'Hur skiljer vi patientupplevelse från säkerhetsutfall när händelser är sällsynta?',
+  },
+  {
+    id: 'cand-33314605',
+    pmid: '33314605',
+    title: 'Prevention of pressure injury in the operating room: Heels operating room pressure injury trial',
+    authors: 'Eberhardt TD, de Lima SBS, de Avila Soares RS et al.',
+    journal: 'Int Wound J',
+    year: 2021,
+    doi: '10.1111/iwj.13538',
+    pubmedUrl: 'https://pubmed.ncbi.nlm.nih.gov/33314605/',
+    studyType: 'Randomiserad studie med parvis jämförelse',
+    topicId: 'positioning-safety',
+    focus: 'Hälar vid planerad kirurgi',
+    primaryRoles: ['op_ssk', 'an_ssk', 'usk'],
+    swedishSummary:
+      'Hos 135 patienter fick den ena hälen silikonförband och den andra filmförband. Tryckskador var mindre vanliga med silikonförband (relativ risk 0,57).',
+    discussionPrompt:
+      'Vad vinner vi på att jämföra två hälar hos samma patient? Kan resultaten överföras till akut ortopedi?',
+  },
   {
     id: 'cand-39164036',
     pmid: '39164036',
@@ -75,15 +159,15 @@ export const CANDIDATE_ARTICLES: CandidateArticle[] = [
     topicId: 'positioning-safety',
     primaryRoles: ['op_ssk', 'an_ssk', 'usk'],
     swedishSummary:
-      'Kartlägger utrustningsrelaterade tryckskador på operationssal (incidens 0,56–24,5 %), riskfaktorer som operationstid och BMI samt förebyggande avlastning och förband.',
+      'En kartläggning av studier på vuxna visar stor variation i rapporterade tryckskador från utrustning. Underlaget för enskilda förebyggande åtgärder är begränsat.',
     discussionPrompt:
       'Vilka utrustningsdetaljer (t.ex. saturationsklämma, slangar, benstöd) behöver vi kontrollera rutinmässigt efter läggning?',
+    focus: 'Tryck från utrustning',
   },
   {
     id: 'cand-38393704',
     pmid: '38393704',
-    title:
-      'Operative Positioning and Intraoperative-Acquired Pressure Injury: A Retrospective Cohort Study',
+    title: 'Operative Positioning and Intraoperative-Acquired Pressure Injury: A Retrospective Cohort Study',
     authors: 'Xu X, Miao M, Shi G et al.',
     journal: 'Advances in Skin & Wound Care',
     year: 2024,
@@ -93,9 +177,10 @@ export const CANDIDATE_ARTICLES: CandidateArticle[] = [
     topicId: 'positioning-safety',
     primaryRoles: ['op_ssk', 'usk', 'an_ssk'],
     swedishSummary:
-      'Propensity-matchad studie (455 patienter) som visar 2,92 gånger högre risk för intraoperativ tryckskada i bukläge (p = 0,026) samt skyddseffekt av förebyggande skumförband.',
+      'Av 455 patienter ingick 273 i den matchade analysen. Bukläge var förknippat med högre odds för tryckskada (OR 2,92, 95 % KI 1,13–7,57). Resultatet om skumförband behöver bekräftas.',
     discussionPrompt:
       'Hur kan Op-ssk, An-ssk och USK tillsammans kvalitetssäkra bukläge, sträckbord och litotomiläge?',
+    focus: 'Bukläge och tryckskador',
   },
   {
     id: 'cand-39884798',
@@ -110,12 +195,27 @@ export const CANDIDATE_ARTICLES: CandidateArticle[] = [
     topicId: 'positioning-safety',
     primaryRoles: ['op_ssk', 'usk', 'an_ssk'],
     swedishSummary:
-      'Sammanfattar samverkan mellan patientfaktorer (ASA, ålder, BMI), kirurgiska faktorer (tid, hypotoni, hypotermi, blodförlust) och rätt val av positioneringshjälpmedel.',
-    discussionPrompt:
-      'Vilka högriskpatienter bör trigga extra tryckavlastning redan vid morgonens pulsmöte?',
+      'Översikten beskriver hur patientens förutsättningar, ingreppets längd och förhållanden på sal kan påverka risken för tryckskada.',
+    discussionPrompt: 'Vilka högriskpatienter bör trigga extra tryckavlastning redan vid morgonens pulsmöte?',
   },
-
-  // 3. Preoperativ smärtlindring vid amputation (gabapentin)
+  {
+    id: 'cand-42870350',
+    pmid: '42870350',
+    title:
+      'Prevention of Pressure Injuries in Surgical Patients: A Systematic Review and Meta-Analysis of Randomized Controlled Trials',
+    authors: 'Shui Y, Wang C, Liu C et al.',
+    journal: 'Adv Skin Wound Care',
+    year: 2026,
+    doi: '10.1097/ASW.0000000000000533',
+    pubmedUrl: 'https://pubmed.ncbi.nlm.nih.gov/42870350/',
+    studyType: 'Systematisk översikt och metaanalys',
+    topicId: 'positioning-safety',
+    focus: 'Tryckskador under vårdförloppet',
+    primaryRoles: ['op_ssk', 'an_ssk', 'usk'],
+    swedishSummary:
+      'Översikten omfattar 21 randomiserade studier. Åtgärder och utfall skiljer sig mellan vårdfaser och kroppsdelar.',
+    discussionPrompt: 'Vilka studier gäller just hälar under operation och hur länge följdes patienterna?',
+  },
   {
     id: 'cand-41089633',
     pmid: '41089633',
@@ -130,15 +230,14 @@ export const CANDIDATE_ARTICLES: CandidateArticle[] = [
     topicId: 'amputation-gabapentin',
     primaryRoles: ['an_ssk', 'op_ssk'],
     swedishSummary:
-      'GRADE-granskning av 20 RCT-studier (≥6 mån uppföljning): evidensen stödjer inte att preoperativ gabapentin, ketamin eller epidural blockad ensamt förebygger kronisk fantomsmärta.',
+      'Översikten omfattar flera förebyggande behandlingar. Underlaget ger inget tydligt stöd för att gabapentin förebygger långvarig fantomsmärta. Studierna är små och resultaten osäkra.',
     discussionPrompt:
-      'Vad säger GRADE-evidensen för vår aktuella SBAR om gabapentin inför amputation — nytta kontra biverkningar?',
+      'Vilka studier gäller vuxna, en start före ingreppet och smärta efter minst sex månader?',
   },
   {
     id: 'cand-41041431',
     pmid: '41041431',
-    title:
-      'Preventive Approach to Phantom Limb Pain in Lower Limb Ablation Surgery: A Systematic Review',
+    title: 'Preventive Approach to Phantom Limb Pain in Lower Limb Ablation Surgery: A Systematic Review',
     authors: 'Johan MP, Singjie LC, Arifin J et al.',
     journal: 'Orthopedic Reviews',
     year: 2025,
@@ -148,12 +247,45 @@ export const CANDIDATE_ARTICLES: CandidateArticle[] = [
     topicId: 'amputation-gabapentin',
     primaryRoles: ['an_ssk', 'op_ssk', 'usk'],
     swedishSummary:
-      'Jämför både kirurgiska (nervkoaptation/transposition) och icke-kirurgiska preventiva metoder (oral gabapentin, epidural dexmedetomidin/kalcitonin, spegelterapi) vid benamputation.',
+      'Översikten beskriver flera kirurgiska och andra insatser. För gabapentin behöver vi granska vilka patienter som studerats och när smärtan mättes.',
     discussionPrompt:
       'Hur kombinerar kirurgi, anestesi och omvårdnad bäst åtgärderna kring amputationspatienten?',
   },
-
-  // 4. Perioperativ hypotermi
+  {
+    id: 'cand-17065896',
+    pmid: '17065896',
+    title: 'A randomized study of the effects of gabapentin on postamputation pain',
+    authors: 'Nikolajsen L, Finnerup NB, Kramp S et al.',
+    journal: 'Anesthesiology',
+    year: 2006,
+    doi: '10.1097/00000542-200611000-00023',
+    pubmedUrl: 'https://pubmed.ncbi.nlm.nih.gov/17065896/',
+    studyType: 'Randomiserad placebokontrollerad studie',
+    topicId: 'amputation-gabapentin',
+    focus: 'Gabapentin efter amputation hos vuxna',
+    primaryRoles: ['an_ssk', 'op_ssk'],
+    swedishSummary:
+      'Behandlingen började dagen efter amputation av nedre extremitet. Efter sex månader sågs ingen statistiskt säkerställd skillnad i fantomsmärta. Tidpunkten skiljer sig från en dos före operation.',
+    discussionPrompt: 'Hur nära vår fråga kommer en studie där behandlingen startar efter ingreppet?',
+  },
+  {
+    id: 'cand-29221844',
+    pmid: '29221844',
+    title:
+      'Gabapentin as an Adjuvant Therapy for Prevention of Acute Phantom-Limb Pain in Pediatric Patients Undergoing Amputation for Malignant Bone Tumors: A Prospective Double-Blind Randomized Controlled Trial',
+    authors: 'Wang X, Yi Y, Tang D et al.',
+    journal: 'J Pain Symptom Manage',
+    year: 2018,
+    doi: '10.1016/j.jpainsymman.2017.11.029',
+    pubmedUrl: 'https://pubmed.ncbi.nlm.nih.gov/29221844/',
+    studyType: 'Randomiserad placebokontrollerad studie',
+    topicId: 'amputation-gabapentin',
+    focus: 'Barn med skelettumör',
+    primaryRoles: ['an_ssk', 'op_ssk'],
+    swedishSummary:
+      'Hos barn som amputerades på grund av malign skelettumör var fantomsmärta mindre vanlig efter 60 dagar med gabapentin som påbörjats före operation. Överförbarheten till vuxna och längre uppföljning är oklar.',
+    discussionPrompt: 'Vilka skillnader i ålder, grundsjukdom och tidpunkt begränsar jämförelsen?',
+  },
   {
     id: 'cand-38340096',
     pmid: '38340096',
@@ -168,7 +300,7 @@ export const CANDIDATE_ARTICLES: CandidateArticle[] = [
     topicId: 'perioperative-hypothermia',
     primaryRoles: ['an_ssk', 'usk', 'op_ssk'],
     swedishSummary:
-      'Metaanalys av 27 RCT-studier visar stark effekt av aktiv förvärmning före anestesi på både intraoperativ (Hedges g = 0,97) och postoperativ (g = 0,82) kroppstemperatur.',
+      'Förvärmning bidrog till att hålla kroppstemperaturen uppe. Av 27 studier ingick 23 i analysen under operation och 16 i analysen efteråt.',
     discussionPrompt:
       'Hur kan vi få in praktisk förvärmning av patient och operationsbord utan att fördröja salstiden?',
   },
@@ -185,12 +317,49 @@ export const CANDIDATE_ARTICLES: CandidateArticle[] = [
     topicId: 'perioperative-hypothermia',
     primaryRoles: ['an_ssk', 'usk', 'op_ssk'],
     swedishSummary:
-      'Genomgång av värmebevarande kedja för barn: normotermi under transport, aktiv förvärmning före induktion, korrekt temperaturmätning och skydd mot överhettning.',
+      'Barnöversikten beskriver värmebevarande under transport, före och under anestesi samt vikten av att följa temperaturen och undvika överhettning.',
     discussionPrompt:
       'Vilka konkreta steg (t.ex. förvärmt bord, rätt mösstorlek, rumstemperatur) saknar vi i våra barnrutiner?',
+    focus: 'Värme hos barn',
   },
-
-  // 5. KAD-säkerhet, överfylld blåsa och dokumentation
+  {
+    id: 'cand-39001782',
+    pmid: '39001782',
+    title:
+      'Effect of Perioperative Active Warming on Postoperative Pain and Shivering in Preschool Pediatric Patients: A Randomized Controlled Trial',
+    authors: 'Çiftci C, Kara I, Büyükcavlak M, Aslanlar E',
+    journal: 'Indian Pediatr',
+    year: 2024,
+    doi: '10.1007/s13312-024-3275-0',
+    pubmedUrl: 'https://pubmed.ncbi.nlm.nih.gov/39001782/',
+    studyType: 'Randomiserad studie',
+    topicId: 'perioperative-hypothermia',
+    focus: 'Förskolebarn och temperatur',
+    primaryRoles: ['op_ssk', 'an_ssk', 'usk'],
+    swedishSummary:
+      'Aktiv värmning före och efter operation gav högre kärntemperatur och mindre postoperativ frossa och smärta än passiv värmning hos förskolebarn. En enskild tidsgräns prövades inte.',
+    discussionPrompt: 'Vilken del av insatsen kan vi utvärdera separat hos oss?',
+  },
+  {
+    id: 'cand-36224550',
+    pmid: '36224550',
+    title:
+      'A co-created nurse-driven catheterisation protocol can reduce bladder distension in acute hip fracture patients - results from a longitudinal observational study',
+    authors: 'Frödin M, Nellgård B, Rogmark C et al.',
+    journal: 'BMC Nurs',
+    year: 2022,
+    doi: '10.1186/s12912-022-01057-z',
+    pubmedUrl: 'https://pubmed.ncbi.nlm.nih.gov/36224550/',
+    studyType: 'Longitudinell observationsstudie',
+    isSwedish: true,
+    topicId: 'catheter-bladder-safety',
+    focus: 'Blåskontroll vid höftfraktur',
+    primaryRoles: ['op_ssk', 'an_ssk', 'usk'],
+    swedishSummary:
+      'I en svensk uppföljning av 3 078 patienter med höftfraktur minskade blåsöverfyllnad under fem år med ett sjuksköterskelett protokoll. Andra förändringar under perioden kan ha bidragit.',
+    discussionPrompt:
+      'Vilket mätvärde ska följa patienten mellan avdelning, sal och postop och vem följer upp det?',
+  },
   {
     id: 'cand-37437464',
     pmid: '37437464',
@@ -206,7 +375,7 @@ export const CANDIDATE_ARTICLES: CandidateArticle[] = [
     topicId: 'catheter-bladder-safety',
     primaryRoles: ['usk', 'an_ssk', 'op_ssk'],
     swedishSummary:
-      'Studie vid 17 svenska ortopedavdelningar (32 intervjuer + 122 enkäter): patienter efter höftkirurgi fick bristande information om bladderscan/blåsvård och kände inte till kopplingen till operationen.',
+      'Patienter från 17 svenska ortopediska enheter beskrev att de fick begränsad information om blåskontroller och sambandet mellan höftoperationen och blåsbesvär.',
     discussionPrompt:
       'Hur säkerställer vi följsamhet till blåskontroll, fixerad KAD och tydlig information genom hela vårdkedjan?',
   },
@@ -224,7 +393,7 @@ export const CANDIDATE_ARTICLES: CandidateArticle[] = [
     topicId: 'catheter-bladder-safety',
     primaryRoles: ['an_ssk', 'usk'],
     swedishSummary:
-      'Prospektiv studie (145 höftfrakturpatienter): 15,2 % fick postoperativ urinretention. Starkaste riskfaktorerna var antikolinerga läkemedel (OR 11,9), prostatabesvär och långsam mobilisering.',
+      'Efter kateterdragning fick 22 av 145 höftfrakturpatienter urinretention. Antikolinerg läkemedelseffekt och högre symtompoäng enligt IPSS var förknippade med retention. Sambandet med mobilisering var osäkert.',
     discussionPrompt:
       'Vilka riskpatienter bör vi flagga särskilt för blåskontroll och katetersäkerhet redan på sal?',
   },
@@ -241,29 +410,28 @@ export const CANDIDATE_ARTICLES: CandidateArticle[] = [
     topicId: 'catheter-bladder-safety',
     primaryRoles: ['an_ssk', 'op_ssk', 'usk'],
     swedishSummary:
-      'Går igenom urinretention vid modern proteskirurgi (5,5–46,3 %), påverkan av spinalanestesi/morfin och vätskevolym samt rutiner för intermittent vs. kvarliggande kateter.',
+      'Översikten om proteskirurgi visar att definitioner och rapporterad förekomst av urinretention varierar. Den beskriver möjliga riskfaktorer och kunskapsluckor.',
     discussionPrompt:
       'Hur påverkar anestesival och vätsketillförsel på sal risken för överfylld blåsa på postop?',
   },
-
-  // 6. Säker kirurgi, märkning av infarter och överlämning
   {
-    id: 'cand-37675871',
-    pmid: '37675871',
+    id: 'cand-40245700',
+    pmid: '40245700',
     title:
-      'Barriers and facilitators associated with the implementation of surgical safety checklists: A qualitative systematic review',
-    authors: 'Paterson C, Mckie A, Turner M et al.',
-    journal: 'Journal of Advanced Nursing',
-    year: 2024,
-    doi: '10.1111/jan.15841',
-    pubmedUrl: 'https://pubmed.ncbi.nlm.nih.gov/37675871/',
-    studyType: 'Kvalitativ systematisk översikt',
-    topicId: 'safe-surgery-handover',
+      "Healthcare professional's management of the risk for postoperative urinary retention in hip surgery patients - a qualitative interview study",
+    authors: 'Hommel A, Hummerdal N, Strålöga L et al.',
+    journal: 'Int J Orthop Trauma Nurs',
+    year: 2025,
+    doi: '10.1016/j.ijotn.2025.101180',
+    pubmedUrl: 'https://pubmed.ncbi.nlm.nih.gov/40245700/',
+    studyType: 'Kvalitativ intervjustudie',
+    isSwedish: true,
+    topicId: 'catheter-bladder-safety',
+    focus: 'Ansvar för blåskontroller',
     primaryRoles: ['op_ssk', 'an_ssk', 'usk'],
     swedishSummary:
-      'Syntes av 34 kvalitativa studier: hinder är hierarki, slentrian och dubbelarbete; framgångsfaktorer är tydligt ledarskap, lokala ambassadörer, återkoppling och lokal anpassning av checklistan.',
-    discussionPrompt:
-      'Vad behöver vi skruva på i vår egen användning av Löf:s checklista för säker kirurgi?',
+      'Svensk vårdpersonal beskrev hur risken för urinretention efter höftkirurgi hanteras. Intervjuerna belyser arbetssätt och ansvar, men kan inte mäta effekten av en rutin.',
+    discussionPrompt: 'Var kan ansvaret för nästa kontroll bli oklart när patienten flyttar?',
   },
   {
     id: 'cand-38214596',
@@ -279,47 +447,44 @@ export const CANDIDATE_ARTICLES: CandidateArticle[] = [
     topicId: 'safe-surgery-handover',
     primaryRoles: ['an_ssk', 'op_ssk', 'usk'],
     swedishSummary:
-      'Ett strukturerat tvärprofessionellt överlämningsverktyg mellan OP och postop ökade andelen kompletta rapporter från 40 % till 74 % (p < 0,001) och stärkte både sjuksköterskors och anestesins upplevelse.',
-    discussionPrompt:
-      'Hur kan en gemensam struktur (t.ex. Head-to-Toe, infartsmärkning och narkotika) lyfta våra överlämningar till postop?',
+      'Efter införandet av ett strukturerat stöd ökade andelen fullständiga eller nästan fullständiga överrapporteringar från operation till postop från 40 till 74 procent.',
+    discussionPrompt: 'Hur definierades en fullständig rapport och vilka patientutfall följdes?',
   },
-
-  // 7. Barnortopedi
   {
-    id: 'cand-40410101',
-    pmid: '40410101',
+    id: 'cand-37675871',
+    pmid: '37675871',
     title:
-      'Impact of liberal preoperative clear fluid fasting regimens on the risk of pulmonary aspiration in children (EUROFAST): an international prospective cohort study',
-    authors: 'Frykholm P, Modiri AR, Klaucane A et al.',
-    journal: 'British Journal of Anaesthesia',
-    year: 2025,
-    doi: '10.1016/j.bja.2025.03.031',
-    pubmedUrl: 'https://pubmed.ncbi.nlm.nih.gov/40410101/',
-    studyType: 'Svenskledd kohortstudie',
-    isSwedish: true,
-    topicId: 'pediatric-ortho',
-    primaryRoles: ['an_ssk', 'usk', 'op_ssk'],
+      'Barriers and facilitators associated with the implementation of surgical safety checklists: A qualitative systematic review',
+    authors: 'Paterson C, Mckie A, Turner M et al.',
+    journal: 'Journal of Advanced Nursing',
+    year: 2024,
+    doi: '10.1111/jan.15841',
+    pubmedUrl: 'https://pubmed.ncbi.nlm.nih.gov/37675871/',
+    studyType: 'Kvalitativ systematisk översikt',
+    topicId: 'safe-surgery-handover',
+    primaryRoles: ['op_ssk', 'an_ssk', 'usk'],
     swedishSummary:
-      '306 900 barnanestesier vid 31 kliniker (Uppsala-ledd): ≤1 timmes klar vätskefasta och sip-til-send var lika säkra som ≥2 timmar gällande aspiration (1,18 resp. 0,96 per 10 000, ingen mortalitet).',
-    discussionPrompt:
-      'Hur skapar vi trygga, evidensbaserade rutiner för barn inför utökad elektiv barnortopedi på OO?',
+      'En sammanställning av 34 kvalitativa studier identifierar bland annat hierarki och dubbelarbete som hinder. Ledarskap, återkoppling och lokal anpassning kan underlätta användningen.',
+    discussionPrompt: 'Vad behöver vi skruva på i vår egen användning av Löf:s checklista för säker kirurgi?',
+    focus: 'Checklista för säker kirurgi',
   },
   {
-    id: 'cand-39556153',
-    pmid: '39556153',
-    title: 'Airway management in pediatrics: improving safety',
-    authors: 'Zimmermann L, Maiellare F, Veyckemans F et al.',
-    journal: 'Journal of Anesthesia',
+    id: 'cand-39425685',
+    pmid: '39425685',
+    title:
+      'Intravenous Line Labels For High-Alert Drugs Administered To Critically Ill Patients: A Simulated Experimental Assessment',
+    authors: 'de Kassio Nunes G, Araújo BGR, Rentz LBPA et al.',
+    journal: 'J Adv Nurs',
     year: 2025,
-    doi: '10.1007/s00540-024-03428-z',
-    pubmedUrl: 'https://pubmed.ncbi.nlm.nih.gov/39556153/',
-    studyType: 'Klinisk översikt',
-    topicId: 'pediatric-ortho',
-    primaryRoles: ['an_ssk', 'usk'],
+    doi: '10.1111/jan.16529',
+    pubmedUrl: 'https://pubmed.ncbi.nlm.nih.gov/39425685/',
+    studyType: 'Simulerad överkorsningsstudie',
+    topicId: 'safe-surgery-handover',
+    focus: 'Märkning av infarter',
+    primaryRoles: ['op_ssk', 'an_ssk', 'usk'],
     swedishSummary:
-      'Går igenom nya europeiska ESAIC–BJA-riktlinjer för pediatrisk luftväg från bedömning till extubation med stort fokus på mänskliga faktorer, utrustning och lokal teamvana.',
-    discussionPrompt:
-      'Hur bygger vi upp teamtrygghet och rätt bemanning vid barninduktion och extubation i 1+1+1 (1 Op-ssk, 1 An-ssk och 1 USK på sal)?',
+      'I ett simulerat försök med 29 intensivvårdssjuksköterskor gick identifieringen snabbare med märkning. Skillnaden i antal fel var inte statistiskt säkerställd.',
+    discussionPrompt: 'Vilka moment på operation motsvarar simuleringen och hur skulle vi mäta fel?',
   },
   {
     id: 'cand-35075716',
@@ -335,30 +500,62 @@ export const CANDIDATE_ARTICLES: CandidateArticle[] = [
     topicId: 'pediatric-ortho',
     primaryRoles: ['an_ssk', 'usk', 'op_ssk'],
     swedishSummary:
-      'Metaanalys av 26 RCT-studier (2 525 barn): lekfulla och digitala avledningsinsatser vid anestesiinduktion minskade barns oro signifikant (mYPAS −10,62).',
-    discussionPrompt:
-      'Vilka enkla, barnvänliga hjälpmedel och miljöförbättringar kan vi införa i vår operationsmiljö?',
+      'I en översikt av 26 studier med totalt 2 525 barn var lekbaserad avledning förknippad med lägre skattad oro hos barn vid anestesiinduktion.',
+    discussionPrompt: 'Hur mättes barnets oro och vad innebar avledningen i jämförelsegruppen?',
   },
-
-  // 8. Infektionsprevention, hygien och cytostatika
   {
-    id: 'cand-36801597',
-    pmid: '36801597',
-    title:
-      'Traditional compared to modified method of disinfection before hip fracture surgery - Experiences of nursing personnel',
-    authors: 'Probert N, Blomberg K, Wretenberg P et al.',
-    journal: 'International Journal of Orthopaedic and Trauma Nursing',
-    year: 2023,
-    doi: '10.1016/j.ijotn.2023.101002',
-    pubmedUrl: 'https://pubmed.ncbi.nlm.nih.gov/36801597/',
-    studyType: 'Svensk kvalitativ studie',
-    isSwedish: true,
-    topicId: 'infection-implants',
-    primaryRoles: ['op_ssk', 'usk', 'an_ssk'],
+    id: 'cand-39556153',
+    pmid: '39556153',
+    title: 'Airway management in pediatrics: improving safety',
+    authors: 'Zimmermann L, Maiellare F, Veyckemans F et al.',
+    journal: 'Journal of Anesthesia',
+    year: 2025,
+    doi: '10.1007/s00540-024-03428-z',
+    pubmedUrl: 'https://pubmed.ncbi.nlm.nih.gov/39556153/',
+    studyType: 'Klinisk översikt',
+    topicId: 'pediatric-ortho',
+    primaryRoles: ['an_ssk', 'usk'],
     swedishSummary:
-      'Svensk fokusgruppsstudie om byte från helkroppsdesinfektion med 4 % klorhexidin till lokal desinfektion före höftfrakturkirurgi: mindre smärta för patienter, bättre arbetsmiljö och resurshushållning.',
+      'Översikten diskuterar luftvägshantering hos barn, utrustning och teamarbete. Den europeiska riktlinje som behandlas särskilt gäller nyfödda och spädbarn.',
     discussionPrompt:
-      'Hur balanserar vi bästa infektionsprevention med patientkomfort och arbetsmiljö vid huddesinfektion?',
+      'Hur bygger vi upp teamtrygghet och rätt bemanning vid barninduktion och extubation i 1+1+1 (1 Op-ssk, 1 An-ssk och 1 USK på sal)?',
+    focus: 'Barns luftväg',
+  },
+  {
+    id: 'cand-41731413',
+    pmid: '41731413',
+    title:
+      'Effectiveness of parental presence during induction of anaesthesia in managing perioperative anxiety in children: a GRADE-assessed systematic review and meta-analysis of randomized controlled trials',
+    authors: 'Alalikhan HAD, Sorani M, Shamsi A et al.',
+    journal: 'BMC Anesthesiol',
+    year: 2026,
+    doi: '10.1186/s12871-026-03717-y',
+    pubmedUrl: 'https://pubmed.ncbi.nlm.nih.gov/41731413/',
+    studyType: 'Systematisk översikt och metaanalys',
+    topicId: 'pediatric-ortho',
+    focus: 'Föräldranärvaro',
+    primaryRoles: ['op_ssk', 'an_ssk', 'usk'],
+    swedishSummary:
+      'Effekten av föräldranärvaro på barnets oro vid induktion varierade beroende på vad närvaron jämfördes med. Resultaten behöver läsas per jämförelse.',
+    discussionPrompt: 'När mäts barnets oro och vad händer i jämförelsegruppen?',
+  },
+  {
+    id: 'cand-40319229',
+    pmid: '40319229',
+    title:
+      'Nonpharmacological interventions for decreasing anxiety during anesthesia induction in children: a systematic review and Bayesian network meta-analysis',
+    authors: 'Li Y, Peng S, Xia X et al.',
+    journal: 'BMC Anesthesiol',
+    year: 2025,
+    doi: '10.1186/s12871-025-03077-z',
+    pubmedUrl: 'https://pubmed.ncbi.nlm.nih.gov/40319229/',
+    studyType: 'Systematisk översikt och nätverksmetaanalys',
+    topicId: 'pediatric-ortho',
+    focus: 'Avledning och föräldranärvaro',
+    primaryRoles: ['op_ssk', 'an_ssk', 'usk'],
+    swedishSummary:
+      'Författarna jämförde flera sätt att minska barns oro vid induktion, bland annat avledning i kombination med föräldranärvaro. Vissa jämförelser bygger på indirekt evidens.',
+    discussionPrompt: 'Hur säkra är jämförelserna för den åldersgrupp vi möter?',
   },
   {
     id: 'cand-40503604',
@@ -374,12 +571,84 @@ export const CANDIDATE_ARTICLES: CandidateArticle[] = [
     topicId: 'infection-implants',
     primaryRoles: ['op_ssk', 'usk', 'an_ssk'],
     swedishSummary:
-      'Individdata från 4 412 patienter: varje extra dörröppning/timme ger en liten relativ ökning av SSI (OR 1,012), tydligast hos högriskpatienter — men svag evidens för strikt nollpolicy.',
-    discussionPrompt:
-      'Var gör våra hygieninsatser störst verklig nytta på implantatsal — dörröppningar, utrustningsrengöring eller klädsel?',
+      'En sammanvägning av observationsdata från 4 412 patienter fann ett svagt samband mellan fler dörröppningar och infektion (OR 1,012 per extra öppning per timme). Tillförlitligheten var mycket låg.',
+    discussionPrompt: 'Vilka andra faktorer kan förklara sambandet mellan dörröppningar och infektion?',
   },
-
-  // 9. Arbetsmönster (1+1+1 & ute-team), rolltydlighet och lunchavlösning
+  {
+    id: 'cand-36801597',
+    pmid: '36801597',
+    title:
+      'Traditional compared to modified method of disinfection before hip fracture surgery - Experiences of nursing personnel',
+    authors: 'Probert N, Blomberg K, Wretenberg P et al.',
+    journal: 'International Journal of Orthopaedic and Trauma Nursing',
+    year: 2023,
+    doi: '10.1016/j.ijotn.2023.101002',
+    pubmedUrl: 'https://pubmed.ncbi.nlm.nih.gov/36801597/',
+    studyType: 'Svensk kvalitativ studie',
+    isSwedish: true,
+    topicId: 'infection-implants',
+    primaryRoles: ['op_ssk', 'usk', 'an_ssk'],
+    swedishSummary:
+      'I fokusgrupper upplevde personalen att lokal huddesinfektion inför höftfrakturkirurgi var skonsammare och underlättade arbetet. Studien jämförde personalens erfarenheter av metoderna.',
+    discussionPrompt:
+      'Hur balanserar vi bästa infektionsprevention med patientkomfort och arbetsmiljö vid huddesinfektion?',
+    focus: 'Huddesinfektion',
+  },
+  {
+    id: 'cand-43010695',
+    pmid: '43010695',
+    title:
+      'Contaminated Sterilized Cannulated Instruments May Be Associated With Infections After Arthroscopic Surgery: A Systematic Review',
+    authors: 'Lubowitz JH',
+    journal: 'Arthroscopy',
+    year: 2026,
+    doi: '10.1002/arj.70714',
+    pubmedUrl: 'https://pubmed.ncbi.nlm.nih.gov/43010695/',
+    studyType: 'Systematisk översikt',
+    topicId: 'infection-implants',
+    focus: 'Rengöring av kanylerade instrument',
+    primaryRoles: ['op_ssk', 'usk'],
+    swedishSummary:
+      'Översikten beskriver kontamination i steriliserade instrument med hålrum och möjliga samband med infektion efter artroskopi. Fynden gäller en viss typ av instrument.',
+    discussionPrompt: 'Vilka led i instrumenthanteringen undersöktes och hur fastställdes smittvägen?',
+  },
+  {
+    id: 'cand-38835271',
+    pmid: '38835271',
+    title:
+      'Development and validation of a quantitative wipe sampling method to determine platinum contamination from antineoplastic drugs on surfaces in workplaces at Swedish hospitals',
+    authors: 'Leeman M, Wetterling M, Kåredal M, Hedmer M',
+    journal: 'J Oncol Pharm Pract',
+    year: 2025,
+    doi: '10.1177/10781552241259405',
+    pubmedUrl: 'https://pubmed.ncbi.nlm.nih.gov/38835271/',
+    studyType: 'Metodstudie',
+    isSwedish: true,
+    topicId: 'infection-implants',
+    focus: 'Cytostatika och arbetsmiljö',
+    primaryRoles: ['op_ssk', 'an_ssk', 'usk'],
+    swedishSummary:
+      'På svenska sjukhus utvärderades en metod för att mäta platina från cytostatika på ytor. Ytprov visar kontamination och kan inte ensamma ange personalens exponering på en ortopedisk sal.',
+    discussionPrompt: 'Vilka lokala frågor behöver vi ta vidare till arbetsmiljöansvariga?',
+  },
+  {
+    id: 'cand-38922824',
+    pmid: '38922824',
+    title:
+      'Development and Effectiveness of a Standardized Hand-Off Program Using the SWITCH Tool for OR Nurses: A Randomized Controlled Trial',
+    authors: 'Lee JE, Kim MS',
+    journal: 'AORN J',
+    year: 2024,
+    doi: '10.1002/aorn.14163',
+    pubmedUrl: 'https://pubmed.ncbi.nlm.nih.gov/38922824/',
+    studyType: 'Randomiserad studie',
+    topicId: 'workflow-roles',
+    focus: 'Överrapportering mellan operationssjuksköterskor',
+    primaryRoles: ['op_ssk', 'an_ssk', 'usk'],
+    swedishSummary:
+      'Efter träning med rapportstödet SWITCH skattade operationssjuksköterskor sin tillfredsställelse, tilltro till den egna förmågan och prestation högre. Måtten var självrapporterade.',
+    discussionPrompt: 'Vilken uppgift vill vi höra avlösaren bekräfta och hur skulle vi observera det?',
+  },
   {
     id: 'cand-34032660',
     pmid: '34032660',
@@ -393,9 +662,9 @@ export const CANDIDATE_ARTICLES: CandidateArticle[] = [
     topicId: 'workflow-roles',
     primaryRoles: ['an_ssk', 'op_ssk', 'usk'],
     swedishSummary:
-      'Genomgång av 680 855 operationer: intraoperativa personalbyten/avlösningar kopplas till ökad risk i 7 av 8 registerstudier, medan checklistebaserade överlämningsverktyg tydligt förbättrar informationsöverföring.',
-    discussionPrompt:
-      'Hur gör vi lunch- och skiftavlösningar på sal både korta, trygga och standardiserade?',
+      'I sju av åtta retrospektiva studier sågs samband mellan anestesiöverlämning och ogynnsamma utfall. Skillnader mellan studierna begränsar slutsatserna. Flera verktyg förbättrade informationsöverföringen.',
+    discussionPrompt: 'Hur gör vi lunch- och skiftavlösningar på sal både korta, trygga och standardiserade?',
+    focus: 'Byte av anestesiansvar',
   },
   {
     id: 'cand-37465651',
@@ -411,12 +680,46 @@ export const CANDIDATE_ARTICLES: CandidateArticle[] = [
     topicId: 'workflow-roles',
     primaryRoles: ['op_ssk', 'usk'],
     swedishSummary:
-      'Identifierar sju kärnteman för patientsäkerhet på sal: preoperativ förberedelsetid, standardisering, tidshantering, adekvat bemanning och tydlig rollfördelning.',
+      'Operationssjuksköterskor vid ett sjukhus i Förenade Arabemiraten beskrev hur bland annat tid, bemanning och kommunikation påverkar arbetet på sal.',
     discussionPrompt:
       'Hur skyddar vi förberedelsetiden före nästa patient i vårt 1+1+1-upplägg (salsteam + delat ute-team över två salar)?',
   },
-
-  // 10. Psykologisk trygghet, avvikelsekultur och Magnetmodellen
+  {
+    id: 'cand-28437261',
+    pmid: '28437261',
+    title:
+      'Training in intraoperative handover and display of a checklist improve communication during transfer of care: An interventional cohort study of anaesthesia residents and nurse anaesthetists',
+    authors: 'Jullia M, Tronet A, Fraumar F et al.',
+    journal: 'Eur J Anaesthesiol',
+    year: 2017,
+    doi: '10.1097/EJA.0000000000000636',
+    pubmedUrl: 'https://pubmed.ncbi.nlm.nih.gov/28437261/',
+    studyType: 'Interventionsstudie',
+    topicId: 'workflow-roles',
+    focus: 'Rapport inom anestesi',
+    primaryRoles: ['an_ssk', 'op_ssk'],
+    swedishSummary:
+      'Efter träning och en synlig checklista förbättrades observerade rapporter inom anestesiteam. Effekten på patientutfall är en annan fråga.',
+    discussionPrompt: 'Hur kan vi skilja effekten av träning från effekten av en checklista?',
+  },
+  {
+    id: 'cand-35665794',
+    pmid: '35665794',
+    title:
+      'Effect of Intraoperative Handovers of Anesthesia Care on Mortality, Readmission, or Postoperative Complications Among Adults: The HandiCAP Randomized Clinical Trial',
+    authors: 'Meersch M, Weiss R, Küllmar M et al.',
+    journal: 'JAMA',
+    year: 2022,
+    doi: '10.1001/jama.2022.9451',
+    pubmedUrl: 'https://pubmed.ncbi.nlm.nih.gov/35665794/',
+    studyType: 'Randomiserad multicenterstudie',
+    topicId: 'workflow-roles',
+    focus: 'Byte av anestesiansvar',
+    primaryRoles: ['an_ssk', 'op_ssk'],
+    swedishSummary:
+      'HandiCAP fann ingen statistiskt säkerställd skillnad i det sammansatta 30-dagarsutfallet efter byte av anestesiansvar. Överlämningarna skiljer sig från kort lunchavlösning.',
+    discussionPrompt: 'Vad skiljer ett fullständigt ansvarsbyte från ett kort avbrott?',
+  },
   {
     id: 'cand-39189845',
     pmid: '39189845',
@@ -430,7 +733,7 @@ export const CANDIDATE_ARTICLES: CandidateArticle[] = [
     topicId: 'psych-safety',
     primaryRoles: ['op_ssk', 'an_ssk', 'usk'],
     swedishSummary:
-      'Beskriver hur hierarki, ovana team och ”normalisering av avsteg” hindrar medarbetare från att säga ifrån på sal — och hur tvärprofessionell träning och ledarskap stärker tryggheten.',
+      'Artikeln diskuterar hur bristande teamkännedom och invanda avsteg kan göra det svårt att säga ifrån, samt hur teamet kan träna på att lyfta risker.',
     discussionPrompt:
       'Vad gör det lätt — eller svårt — för alla tre yrkesroller att säga ifrån på sal och skicka in SBAR?',
   },
@@ -448,7 +751,7 @@ export const CANDIDATE_ARTICLES: CandidateArticle[] = [
     topicId: 'psych-safety',
     primaryRoles: ['op_ssk', 'an_ssk', 'usk'],
     swedishSummary:
-      '2 184 direktobservationer i 29 sjukhus + 25 intervjuer: bristande teamwork vid incheckning fördubblar risken för brister under operation, medan stabil närvaro av samma personal ökar teamwork för sjuksköterskor med 24 %.',
+      'I observationsdelen sågs ett samband mellan bristande samarbete vid incheckningen och högre odds för bristande samarbete under operationen (OR 1,97). Intervjuerna belyser teamets förutsättningar.',
     discussionPrompt:
       'Hur påverkar teamstabilitet och gemensam incheckning vår psykologiska trygghet under hela passet?',
   },
@@ -465,17 +768,51 @@ export const CANDIDATE_ARTICLES: CandidateArticle[] = [
     topicId: 'psych-safety',
     primaryRoles: ['op_ssk', 'an_ssk', 'usk'],
     swedishSummary:
-      'Systematisk översikt av 19 studier om rutinmässig debriefing på operationssal: stärker teamarbete, lärande och psykologisk trygghet, men hindras ofta av tidspress om inte ledning och uppföljning stöttar i vardagen.',
+      'Översikten beskriver hur korta eftersamtal kan stödja lärande och teamarbete. Stöd från ledningen och återkoppling till personalen var viktiga för genomförandet.',
     discussionPrompt:
       'Hur får vi plats med korta, realistiska eftersamtal på sal utan att de stryks vid snabba byten?',
+    focus: 'Eftersamtal',
   },
-
-  // 11. Grön operation
+  {
+    id: 'cand-42788934',
+    pmid: '42788934',
+    title: "Operating Room Nurses and Surgeons' Experiences with Surgical Teamwork: A Qualitative Study",
+    authors: 'Brevik LT, Koller A, Kvande ME, Steindal SA',
+    journal: 'J Perianesth Nurs',
+    year: 2026,
+    doi: '10.1016/j.jopan.2026.09.001',
+    pubmedUrl: 'https://pubmed.ncbi.nlm.nih.gov/42788934/',
+    studyType: 'Kvalitativ intervjustudie',
+    topicId: 'psych-safety',
+    focus: 'Samarbete och respekt',
+    primaryRoles: ['op_ssk', 'an_ssk', 'usk'],
+    swedishSummary:
+      'Sex operationssjuksköterskor och fem kirurger beskrev betydelsen av respekt och psykologisk trygghet i teamet. Fler yrkesgrupper behövs för en bredare bild.',
+    discussionPrompt: 'Hur skulle en undersköterska eller anestesisjuksköterska beskriva samma situation?',
+  },
+  {
+    id: 'cand-29183168',
+    pmid: '29183168',
+    title:
+      'Minimal Custom Pack Design and Wide-Awake Hand Surgery: Reducing Waste and Spending in the Orthopedic Operating Room',
+    authors: 'Thiel CL, Fiorin Carvalho R, Hess L et al.',
+    journal: 'Hand (N Y)',
+    year: 2019,
+    doi: '10.1177/1558944717743595',
+    pubmedUrl: 'https://pubmed.ncbi.nlm.nih.gov/29183168/',
+    studyType: 'Jämförande studie',
+    topicId: 'green-or-materials',
+    focus: 'Mindre operationsset',
+    primaryRoles: ['op_ssk', 'usk'],
+    swedishSummary:
+      'Vid handkirurgi jämfördes avfall och kostnad för olika materialset och arbetssätt. Ett mindre grundset gav mindre avfall. Skillnader i anestesi och ingrepp behöver beaktas.',
+    discussionPrompt:
+      'Hur skulle vi följa både kasserat material och extra hämtningar vid jämförbara ingrepp?',
+  },
   {
     id: 'cand-35487421',
     pmid: '35487421',
-    title:
-      'Ecoresponsible actions in operating rooms: A health ecological and economic evaluation',
+    title: 'Ecoresponsible actions in operating rooms: A health ecological and economic evaluation',
     authors: 'Rouvière N, Chkair S, Auger F et al.',
     journal: 'International Journal of Surgery',
     year: 2022,
@@ -485,7 +822,7 @@ export const CANDIDATE_ARTICLES: CandidateArticle[] = [
     topicId: 'green-or-materials',
     primaryRoles: ['op_ssk', 'usk', 'an_ssk'],
     swedishSummary:
-      '13 tvärprofessionella miljöåtgärder i 24 universitetssjukhussalar under ett år (källsortering, minskat svinn, hållbara inköp) sparade 203 ton CO₂e och gav samtidigt ekonomiskt överskott.',
+      'På ett sjukhus med 24 operationssalar uppskattades 13 åtgärder tillsammans minska utsläppen med 203 ton koldioxidekvivalenter på ett år. Även kostnaderna minskade.',
     discussionPrompt:
       'Vilka 2–3 praktiska åtgärder ger störst miljönytta per insats hos oss efter starten med källsortering?',
   },
@@ -503,12 +840,44 @@ export const CANDIDATE_ARTICLES: CandidateArticle[] = [
     topicId: 'green-or-materials',
     primaryRoles: ['op_ssk', 'usk', 'an_ssk'],
     swedishSummary:
-      'Kartlägger varför engångsmaterial ofta prioriteras av vana och lyfter åtgärder som minskat överuttag, källsortering, omprövning av set och återanvändbara textilier.',
-    discussionPrompt:
-      'Vad lärde oss utvärderingen av engångsbäddset jämfört med flergångsmaterial i ljuset av denna evidens?',
+      'Översikten beskriver hinder för minskat avfall på operation, bland annat utbildningsbehov, kostnader och otydliga regler. Författarna pekar på kunskapsluckor om återanvändning.',
+    discussionPrompt: 'Vilka lokala uppgifter behövs för att jämföra två materialval över hela livscykeln?',
   },
-
-  // 12. Ergonomi, tunga galler och strålskydd
+  {
+    id: 'cand-29881195',
+    pmid: '29881195',
+    title:
+      'Does the type of surgical drape (disposable versus non-disposable) affect the risk of subsequent surgical site infection?',
+    authors: 'Kieser DC, Wyatt MC, Beswick A et al.',
+    journal: 'J Orthop',
+    year: 2018,
+    doi: '10.1016/j.jor.2018.05.015',
+    pubmedUrl: 'https://pubmed.ncbi.nlm.nih.gov/29881195/',
+    studyType: 'Litteraturöversikt',
+    topicId: 'green-or-materials',
+    focus: 'Engångs- och flergångsdukar',
+    primaryRoles: ['op_ssk', 'usk'],
+    swedishSummary:
+      'Översikten från 2018 fann brist på direkt jämförande infektionsdata för operationsdukar i ortopedi. Det räcker inte för att slå fast likvärdighet.',
+    discussionPrompt: 'Vad saknas innan vi kan jämföra dukar och vilka slutsatser gäller draglakan?',
+  },
+  {
+    id: 'cand-41684874',
+    pmid: '41684874',
+    title: 'Evaluating the impact of reusable gowns on postoperative infection rates in hand surgery',
+    authors: 'Davis F, Atkinson O, El-Sayed M et al.',
+    journal: 'Surg Pract Sci',
+    year: 2026,
+    doi: '10.1016/j.sipas.2025.100299',
+    pubmedUrl: 'https://pubmed.ncbi.nlm.nih.gov/41684874/',
+    studyType: 'Retrospektiv studie',
+    topicId: 'green-or-materials',
+    focus: 'Operationsrockar vid handkirurgi',
+    primaryRoles: ['op_ssk', 'usk'],
+    swedishSummary:
+      'En mindre studie av handkirurgi följde infektioner efter användning av flergångsrockar. Materialet är begränsat och gäller rockar, inte patientens bäddning.',
+    discussionPrompt: 'Hur stor studie behövs för att upptäcka en skillnad vid sällsynta infektioner?',
+  },
   {
     id: 'cand-35777184',
     pmid: '35777184',
@@ -523,9 +892,8 @@ export const CANDIDATE_ARTICLES: CandidateArticle[] = [
     topicId: 'ergonomics-radiation',
     primaryRoles: ['op_ssk', 'usk'],
     swedishSummary:
-      'Utvärderar flervåningsbord (”dubbeldäckare”): gav 14 % lägre axelbelastning, 60 % färre gallerlyft, snabbare instrumenthantering och lägre både fysisk och kognitiv belastning.',
-    discussionPrompt:
-      'Hur passar dessa fynd in i vårt pågående arbete med standardiserad uppdukning och dubbeldäckare?',
+      'I ett försök med 16 deltagare minskade axelbelastningen med cirka 14 procent och antalet lyft med 60 procent med flervåningsbord. Den högsta belastningen på ländryggen ökade samtidigt med cirka 15 procent.',
+    discussionPrompt: 'Vilka moment avlastar axeln och när kan belastningen på ryggen öka?',
   },
   {
     id: 'cand-33049927',
@@ -541,29 +909,43 @@ export const CANDIDATE_ARTICLES: CandidateArticle[] = [
     topicId: 'ergonomics-radiation',
     primaryRoles: ['op_ssk', 'usk', 'an_ssk'],
     swedishSummary:
-      'Interventionsstudie på 74 operationssjuksköterskor/personal: riktad ergonomiutbildning minskade signifikant besvär i ländrygg, nacke, axlar, höft, handled och fotled inom tre månader.',
+      'I en studie av 74 medarbetare vid två sjukhus rapporterades skillnader i belastningsbesvär efter ergonomiutbildning. Resultaten behöver tolkas med hänsyn till att sjukhusen skilde sig åt.',
     discussionPrompt:
       'Vilka konkreta ergonomiska moment (tunga galler, röntgenförkläden, patientlyft) ger mest effekt att träna gemensamt?',
   },
-
-  // 13. Handledning, introduktion och rotation
   {
-    id: 'cand-38187220',
-    pmid: '38187220',
-    title:
-      'Transition support arrangements to support new graduate & novice nurses entry into perioperative nursing: A scoping review',
-    authors: 'Nijkamp N, Calleja P, Sahay A',
-    journal: 'Heliyon',
-    year: 2024,
-    doi: '10.1016/j.heliyon.2023.e23316',
-    pubmedUrl: 'https://pubmed.ncbi.nlm.nih.gov/38187220/',
-    studyType: 'Scoping review',
-    topicId: 'supervision-rotation',
+    id: 'cand-37004602',
+    pmid: '37004602',
+    title: 'Radiation dose to staff from medical X-ray scatter in the orthopaedic theatre',
+    authors: 'Dorman T, Drever B, Plumridge S et al.',
+    journal: 'Eur J Orthop Surg Traumatol',
+    year: 2023,
+    doi: '10.1007/s00590-023-03538-6',
+    pubmedUrl: 'https://pubmed.ncbi.nlm.nih.gov/37004602/',
+    studyType: 'Experimentell mätstudie',
+    topicId: 'ergonomics-radiation',
+    focus: 'Spridd strålning',
     primaryRoles: ['op_ssk', 'an_ssk', 'usk'],
     swedishSummary:
-      'Sammanställer 25 publikationer om introduktions- och handledningsprogram för att mildra ”transition shock”, stress och ensamhet hos nya kollegor på operationsavdelning.',
-    discussionPrompt:
-      'Hur säkrar vi tid för reflektion och trygg handledning för både nyanställda, studenter och roterande kollegor?',
+      'Med en fantom mättes spridd röntgenstrålning på olika platser i ortopedisk operationssal. Studien mäter stråldos och saknar mått på förklädets belastning.',
+    discussionPrompt: 'Hur väl motsvarar mätpositionerna teamets arbete hos oss?',
+  },
+  {
+    id: 'cand-38313081',
+    pmid: '38313081',
+    title: 'Musculoskeletal disorders in interventional radiology workers: an integrative review',
+    authors: 'Machado CN, de Freitas OB, de Melo JAC, Ribeiro G',
+    journal: 'Rev Bras Med Trab',
+    year: 2023,
+    doi: '10.47626/1679-4435-2022-860',
+    pubmedUrl: 'https://pubmed.ncbi.nlm.nih.gov/38313081/',
+    studyType: 'Integrativ översikt',
+    topicId: 'ergonomics-radiation',
+    focus: 'Belastning vid arbete med strålskydd',
+    primaryRoles: ['op_ssk', 'an_ssk', 'usk'],
+    swedishSummary:
+      'Översikten beskriver belastningsbesvär bland personal inom interventionell radiologi. Arbetsställningar och exponeringstider kan skilja sig från ortopedisk operation.',
+    discussionPrompt: 'Vilka belastningar har verksamheterna gemensamt och vad behöver vi mäta själva?',
   },
   {
     id: 'cand-40013687',
@@ -579,12 +961,46 @@ export const CANDIDATE_ARTICLES: CandidateArticle[] = [
     topicId: 'supervision-rotation',
     primaryRoles: ['op_ssk', 'an_ssk'],
     swedishSummary:
-      'Utforskar hur nya operationssjuksköterskor bygger kompetens: prioritera i akuta lägen, hitta sin roll i salsteamet, befästa grundprinciper och kommunicera tydligt för patientsäkerhet.',
+      'Nya operationssjuksköterskor beskrev hur de lär sig att prioritera, hitta sin roll i teamet och kommunicera om patientsäkerhet.',
     discussionPrompt:
       'Vad behöver erfarna handledare och salsteam göra annorlunda under de första månaderna för en ny kollega?',
   },
-
-  // 14. Dygnsvila, återhämtning och jourtid
+  {
+    id: 'cand-38187220',
+    pmid: '38187220',
+    title:
+      'Transition support arrangements to support new graduate & novice nurses entry into perioperative nursing: A scoping review',
+    authors: 'Nijkamp N, Calleja P, Sahay A',
+    journal: 'Heliyon',
+    year: 2024,
+    doi: '10.1016/j.heliyon.2023.e23316',
+    pubmedUrl: 'https://pubmed.ncbi.nlm.nih.gov/38187220/',
+    studyType: 'Scoping review',
+    topicId: 'supervision-rotation',
+    primaryRoles: ['op_ssk', 'an_ssk', 'usk'],
+    swedishSummary:
+      'Översikten beskriver introduktionsprogram för nya kollegor på operation. Av 25 publikationer var två originalstudier och 23 diskussionsartiklar. Effekterna är otillräckligt undersökta.',
+    discussionPrompt:
+      'Hur säkrar vi tid för reflektion och trygg handledning för både nyanställda, studenter och roterande kollegor?',
+  },
+  {
+    id: 'cand-38581363',
+    pmid: '38581363',
+    title:
+      'Effects of a work schedule with abated quick returns on insomnia, sleepiness, and work-related fatigue: results from a large-scale cluster randomized controlled trial',
+    authors: 'Djupedal ILR, Harris A, Svensen E et al.',
+    journal: 'Sleep',
+    year: 2024,
+    doi: '10.1093/sleep/zsae086',
+    pubmedUrl: 'https://pubmed.ncbi.nlm.nih.gov/38581363/',
+    studyType: 'Klustrandomiserad studie',
+    topicId: 'recovery-oncall',
+    focus: 'Kort dygnsvila i schemat',
+    primaryRoles: ['op_ssk', 'an_ssk', 'usk'],
+    swedishSummary:
+      'På 66 norska enheter gav färre korta viloperioder små förbättringar i sömnbesvär och sömnighet. Arbetsrelaterad trötthet skilde sig inte tydligt åt. Bortfallet påverkar tolkningen.',
+    discussionPrompt: 'Vad tillför försöket jämfört med enkäten och hur påverkar bortfallet slutsatsen?',
+  },
   {
     id: 'cand-35896350',
     pmid: '35896350',
@@ -600,9 +1016,8 @@ export const CANDIDATE_ARTICLES: CandidateArticle[] = [
     topicId: 'recovery-oncall',
     primaryRoles: ['op_ssk', 'an_ssk', 'usk'],
     swedishSummary:
-      'Studie bland svenska sjuksköterskor och undersköterskor om kort dygnsvila (<11 h): 80 % fick för lite sömn, 72 % kände dagtrötthet och en tredjedel upplevde ökad risk för misstag.',
-    discussionPrompt:
-      'Hur påverkar vår nya 11-timmarsregel och kvälls-/nattpass både återhämtning och patientsäkerhet på OO?',
+      'I den svenska enkäten uppgav 80 procent att de sov för lite vid kort dygnsvila och 72 procent att de var trötta på dagen. Vissa arbetsmoment upplevdes som enklare. Risken för misstag var självskattad.',
+    discussionPrompt: 'Vilka skillnader finns mellan självskattad trötthet och mätningar av sömn?',
   },
   {
     id: 'cand-33648740',
@@ -617,12 +1032,31 @@ export const CANDIDATE_ARTICLES: CandidateArticle[] = [
     topicId: 'recovery-oncall',
     primaryRoles: ['op_ssk', 'an_ssk', 'usk'],
     swedishSummary:
-      'Metaanalys av 177 090 höftfrakturpatienter (13 studier): ingen ökad 30-dagarsmortalitet vid jour- eller helgoperation jämfört med dagtid när välfungerande rutiner finns för att klara <48 h.',
+      'I 13 studier med 177 090 höftfrakturpatienter sågs ingen statistiskt säkerställd skillnad i 30-dagarsdödlighet mellan operation på och utanför ordinarie tid. Resultatet avgör inte när en enskild patient bör opereras.',
     discussionPrompt:
       'Hur fattar vi kloka, dialogbaserade beslut sent på kvällspasset som värnar både patient och utvilat team?',
+    focus: 'Operation utanför ordinarie tid',
   },
-
-  // 15. Äldre, sköra traumapatienter & våldsutsatthet
+  {
+    id: 'cand-34663229',
+    pmid: '34663229',
+    title:
+      'Diagnostic accuracy and clinical applicability of the Swedish version of the 4AT assessment test for delirium detection, in a mixed patient population and setting',
+    authors: 'Johansson YA, Tsevis T, Nasic S et al.',
+    journal: 'BMC Geriatr',
+    year: 2021,
+    doi: '10.1186/s12877-021-02493-3',
+    pubmedUrl: 'https://pubmed.ncbi.nlm.nih.gov/34663229/',
+    studyType: 'Diagnostisk valideringsstudie',
+    isSwedish: true,
+    topicId: 'geriatric-delirium',
+    focus: 'Svenska 4AT och delirium',
+    primaryRoles: ['op_ssk', 'an_ssk', 'usk'],
+    swedishSummary:
+      'På svenska vårdenheter hade 4AT sensitivitet 70 procent och specificitet 92 procent. Resultaten var sämre vid svår kognitiv svikt. Patientgruppen var bredare än höftfrakturpatienter på operation.',
+    discussionPrompt:
+      'Hur kan vi fånga en förändring från patientens vanliga tillstånd och vad kan ett negativt resultat missa?',
+  },
   {
     id: 'cand-25867040',
     pmid: '25867040',
@@ -638,27 +1072,65 @@ export const CANDIDATE_ARTICLES: CandidateArticle[] = [
     topicId: 'geriatric-delirium',
     primaryRoles: ['an_ssk', 'op_ssk', 'usk'],
     swedishSummary:
-      'Intervjustudie med 10 anestesisjuksköterskor vid universitetssjukhus i Göteborg: tydlig, tålmodig kommunikation, avsatt tid och att bekräfta patientens upplevelse minskade oro kraftigt hos höftfrakturpatienter med demens på sal.',
+      'Tio anestesisjuksköterskor i Göteborg beskrev hur tid, tålamod och respektfull kommunikation kan underlätta mötet med höftfrakturpatienter med demens.',
     discussionPrompt:
       'Hur skapar hela salsteamet lugn och tydlig kommunikation för sköra höftfrakturpatienter med demens när schemat är pressat?',
+    focus: 'Demens och kommunikation · Tidigare diskuterad',
+  },
+  {
+    id: 'cand-17607084',
+    pmid: '17607084',
+    title:
+      'Postoperative delirium in old patients with femoral neck fracture: a randomized intervention study',
+    authors: 'Lundström M, Olofsson B, Stenvall M et al.',
+    journal: 'Aging Clin Exp Res',
+    year: 2007,
+    doi: '10.1007/BF03324687',
+    pubmedUrl: 'https://pubmed.ncbi.nlm.nih.gov/17607084/',
+    studyType: 'Randomiserad studie',
+    isSwedish: true,
+    topicId: 'geriatric-delirium',
+    focus: 'Delirium efter höftfraktur',
+    primaryRoles: ['op_ssk', 'an_ssk', 'usk'],
+    swedishSummary:
+      'I en svensk studie med 199 äldre med lårbenshalsfraktur hade gruppen med ett geriatriskt vårdprogram färre dagar med delirium. Enskilda delar av vårdprogrammet kan inte särskiljas.',
+    discussionPrompt: 'Vilka delar hör till vårdavdelningen och vad behöver förmedlas från operation?',
+  },
+  {
+    id: 'cand-26740829',
+    pmid: '26740829',
+    title:
+      'Risk of Pre-and Post-Operative Delirium and the Delirium Elderly At Risk (DEAR) Tool in Hip Fracture Patients',
+    authors: 'Freter S, Dunbar M, Koller K et al.',
+    journal: 'Can Geriatr J',
+    year: 2015,
+    doi: '10.5770/cgj.18.185',
+    pubmedUrl: 'https://pubmed.ncbi.nlm.nih.gov/26740829/',
+    studyType: 'Observationsstudie',
+    topicId: 'geriatric-delirium',
+    focus: 'Deliriumrisk vid höftfraktur',
+    primaryRoles: ['op_ssk', 'an_ssk', 'usk'],
+    swedishSummary:
+      'Studien undersökte risk för delirium före och efter höftfrakturkirurgi med hjälp av DEAR. Riskbedömning och upptäckt av pågående delirium svarar på olika frågor.',
+    discussionPrompt: 'När vill vi förutse risk och när vill vi bedöma en nytillkommen förändring?',
   },
   {
     id: 'cand-37079704',
     pmid: '37079704',
-    title:
-      'Intimate Partner Violence in the Orthopaedic Patient Population: What Surgeons Need to Know',
+    title: 'Intimate Partner Violence in the Orthopaedic Patient Population: What Surgeons Need to Know',
     authors: 'Kunes JA, Ulrich MN, Orr CE et al.',
     journal: 'JBJS Reviews',
     year: 2023,
     doi: '10.2106/JBJS.RVW.22.00199',
     pubmedUrl: 'https://pubmed.ncbi.nlm.nih.gov/37079704/',
     studyType: 'Klinisk översikt',
-    topicId: 'geriatric-delirium',
+    topicId: 'safeguarding',
     primaryRoles: ['op_ssk', 'an_ssk', 'usk'],
     swedishSummary:
-      'Visar att våld i nära relationer är vanligt men kraftigt underrapporterat bland ortopediska traumapatienter — strukturerad kunskap och tydliga remissvägar ökar upptäckten.',
+      'Översikten beskriver våld i nära relationer i ortopedisk vård, underrapportering och behovet av kunskap om hur utsatta patienter kan få stöd.',
     discussionPrompt:
       'Vilken roll har vi i det korta perioperativa mötet när skadebild eller beteende väcker oro för våld?',
+    focus: 'Våld i nära relationer',
   },
   {
     id: 'cand-34819655',
@@ -670,12 +1142,12 @@ export const CANDIDATE_ARTICLES: CandidateArticle[] = [
     doi: '10.1038/s41390-021-01850-7',
     pubmedUrl: 'https://pubmed.ncbi.nlm.nih.gov/34819655/',
     studyType: 'Översiktsartikel',
-    topicId: 'geriatric-delirium',
+    topicId: 'safeguarding',
     primaryRoles: ['op_ssk', 'an_ssk', 'usk'],
     swedishSummary:
-      'Går igenom ortopediska skademönster som bör väcka misstanke om att barn far illa samt vikten av systematisk screening och anmälningsrutiner i traumavården.',
-    discussionPrompt:
-      'Hur stärker vi teamets trygghet inför införandet av Child Check och orosanmälan på ortopedisk OP?',
+      'Översikten beskriver ortopediska fynd som kan väcka misstanke om att ett barn far illa. Frågor om lokala rutiner behöver behandlas separat.',
+    discussionPrompt: 'Hur tar vi upp oro för ett barn enligt våra lokala rutiner?',
+    focus: 'Barn som far illa',
   },
 ];
 

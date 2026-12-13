@@ -1,39 +1,45 @@
 import { useState } from 'react';
 import { ArrowRight, BookOpen, ExternalLink, Users, Search } from 'lucide-react';
-import { getCandidatesForTopic } from '../data/candidates';
+import { LEADS, getCandidatesForTopic } from '../data/candidates';
 import { ROLE_MAP, ROLES } from '../data/roles';
-import { byVotes, recommendNextTopics, type TopicAggregate } from '../lib/analytics';
+import { byVotes, planMeetings, type TopicAggregate } from '../lib/analytics';
 import type { RoleId } from '../types';
 import { RoleBars } from './RoleBars';
 
+const comparison: Record<string, [string, string]> = {
+  'fasting-thirst-prep': ['36598762', 'En större observationsstudie av vätskefasta'],
+  'positioning-safety': ['42870350', 'Förebyggande insatser i flera vårdfaser'],
+  'amputation-gabapentin': ['17065896', 'Vuxna med behandlingsstart efter ingreppet'],
+  'perioperative-hypothermia': ['39001782', 'Aktiv värmning hos förskolebarn'],
+  'catheter-bladder-safety': ['37437464', 'Hur patienterna upplever blåskontroller'],
+  'safe-surgery-handover': ['39425685', 'Märkning av infarter i simulering'],
+  'pediatric-ortho': ['41731413', 'Föräldranärvaro vid induktion'],
+  'workflow-roles': ['28437261', 'Observerad rapport inom anestesi'],
+  'psych-safety': ['42788934', 'Intervjuer med operationssjuksköterskor och kirurger'],
+  'green-or-materials': ['29881195', 'Kunskapsluckor om operationsdukar'],
+  'ergonomics-radiation': ['33049927', 'Ergonomiutbildning som komplement'],
+  'supervision-rotation': ['38187220', 'Kunskapsläget om introduktionsprogram'],
+  'recovery-oncall': ['35896350', 'Svensk enkät om kort dygnsvila'],
+  'geriatric-delirium': ['17607084', 'Vårdprogram vid höftfraktur'],
+};
 type ReportProps = {
   rows: TopicAggregate[];
   onArticles: (id: string) => void;
 };
 
-// Choose within the curated topic only. These subjects have a more specific fit
-// than the first record in the catalogue. Never infer a paper from a keyword.
-const preferred: Record<string, string> = {
-  'positioning-safety': '39884798',
-  'safe-surgery-handover': '38214596',
-  'pediatric-ortho': '35075716',
-  'workflow-roles': '37465651',
-  'psych-safety': '36620282',
-};
-
 function Reading({ row, onArticles }: Pick<ReportProps, 'onArticles'> & { row: TopicAggregate }) {
   const studies = getCandidatesForTopic(row.topic.id);
-  const focus = row.focusRole;
-  const related = focus ? studies.filter((c) => c.primaryRoles.includes(focus)) : [];
-  const pool = related.length ? related : studies;
-  const study = pool.find((c) => c.pmid === preferred[row.topic.id]) ?? pool[0];
+  const study = studies.find((c) => c.pmid === LEADS[row.topic.id]);
   if (!study) return null;
+  const pair = comparison[row.topic.id];
+  const other = studies.find((c) => c.pmid === pair?.[0]);
   return (
     <div className="reading">
       <strong>
         <BookOpen size={16} aria-hidden />
-        Förslag till läsning
+        Läs först · {study.studyType}
       </strong>
+      <p>{row.topic.subtitle}</p>
       <a href={study.pubmedUrl} target="_blank" rel="noopener noreferrer">
         <span lang="en">{study.title}</span> ({study.year}){' '}
         <span>
@@ -41,8 +47,14 @@ function Reading({ row, onArticles }: Pick<ReportProps, 'onArticles'> & { row: T
         </span>
       </a>
       <details>
-        <summary>Diskussionsfråga</summary>
+        <summary>Resultat och diskussionsfråga</summary>
+        <p>{study.swedishSummary}</p>
         <p>{study.discussionPrompt}</p>
+        {other && (
+          <a href={other.pubmedUrl} target="_blank" rel="noopener noreferrer">
+            Fördjupning · {pair[1]} ({other.year}) <ExternalLink size={14} aria-hidden />
+          </a>
+        )}
       </details>
       <button className="text-button" onClick={() => onArticles(row.topic.id)}>
         Alla {studies.length} artiklar<span className="sr"> om {row.topic.title}</span>
@@ -67,7 +79,7 @@ function Signals({ row }: { row: TopicAggregate }) {
 }
 
 export function Priorities({ rows, onArticles }: ReportProps) {
-  const top = recommendNextTopics(rows);
+  const { shortlist: top, runoff } = planMeetings(rows);
   const shared = rows
     .filter((r) => r.bridge)
     .sort((a, b) => b.minRoleRelevancePct! - a.minRoleRelevancePct! || byVotes(a, b))[0];
@@ -93,7 +105,7 @@ export function Priorities({ rows, onArticles }: ReportProps) {
               </button>
             </>
           ) : (
-            <p>Inget ämne når gränsen för gemensamt intresse ännu.</p>
+            <p>Det synliga underlaget räcker ännu inte för att visa ett gemensamt intresse.</p>
           )}
         </section>
         <section>
@@ -113,13 +125,21 @@ export function Priorities({ rows, onArticles }: ReportProps) {
               </button>
             </>
           ) : (
-            <p>Ingen yrkesgrupp sticker ut tydligt i underlaget ännu.</p>
+            <p>Ingen tydlig skillnad kan visas med det synliga underlaget.</p>
           )}
         </section>
       </div>
       <div className="section-title">
-        <h2>Flest röster inför nästa termin</h2>
-        <p>En röst för den egna rollen väger lika mycket som en röst för hela teamet.</p>
+        <h2>Förslag till terminens två träffar</h2>
+        <p>Egen roll och hela teamet väger lika tungt. Flest röster bland de synliga ämnena visas först.</p>
+        {top.length === 1 && <p>Vänta med det andra ämnet tills det finns fler svar.</p>}
+        {runoff.length > 0 && (
+          <p className="caution">
+            Delad placering. Håll en separat omröstning bland de markerade ämnena för{' '}
+            {top.length === runoff.length ? 'båda platserna' : 'den andra platsen'}. Ge varje deltagare en
+            röst per ledig plats. Vid fortsatt lika resultat får gruppen gemensamt bestämma ordningen.
+          </p>
+        )}
       </div>
       <div className="top-topics">
         {top.map((row) => (
@@ -128,9 +148,12 @@ export function Priorities({ rows, onArticles }: ReportProps) {
               <strong>
                 {row.totalVotes} {row.totalVotes === 1 ? 'röst' : 'röster'}
               </strong>
-              <small>Rollsnitt {row.balancedRelevancePct} %</small>
+              {row.balancedScore !== null && <small>Rollsnitt {row.balancedRelevancePct} %</small>}
             </div>
-            <h3>{row.topic.title}</h3>
+            <h3>
+              {runoff.includes(row) && <small>Delad placering · </small>}
+              {row.topic.title}
+            </h3>
             <Signals row={row} />
             <RoleBars row={row} />
             <Reading row={row} onArticles={onArticles} />
@@ -188,8 +211,8 @@ export function RoleComparison({ rows, onArticles }: ReportProps) {
         </select>
       </div>
       <p className="small" role="status">
-        {filtered.length} av {rows.length} ämnen. Öppna ett ämne för att se fördelningen mellan egen roll och
-        hela teamet.
+        {filtered.length} av {rows.length} ämnen. Öppna ett ämne för att se tillgängliga andelar och förslag
+        på läsning.
       </p>
       {filtered.map((row) => (
         <details key={row.topic.id}>

@@ -5,92 +5,81 @@ export const SCENARIOS: ScenarioDilemma[] = [
     id: 'scen-positioning',
     topicId: 'positioning-safety',
     title: 'Scenario 1 · Positionering & tryckskador',
-    situation:
-      'Både sträckbord, litotomiläge och långa ryggoperationer innebär risk för tryck- och nervskador — på vuxna, barn (hälar) och från utrustning som saturationsklämmor eller knickad KAD.',
-    question: 'Vilken forskningsvinkel skulle hjälpa din yrkesroll mest i vardagen?',
+    situation: 'En patient ska ligga länge på operationsbordet. Teamet planerar läggning och förflyttning.',
+    question: 'Vilken fråga vill du helst fördjupa dig i?',
     options: [
       {
         id: 'pos-roles',
-        label: 'Tydlig ansvarsfördelning och gemensam checklista efter läggning',
-        detail:
-          'Hur Op-ssk, An-ssk och USK delar ansvar för positionering, KAD-kontroll och utrustningstryck.',
-        focusTag: 'Team & ansvar',
+        label: 'Ansvar efter läggning',
+        detail: 'Hur fördelas kontrollerna mellan yrkesrollerna?',
+        focusTag: 'Ansvar efter läggning',
       },
       {
         id: 'pos-nerve-skin',
-        label: 'Evidens mot tryckskador (hälar, litotomi & saturationsklämma)',
-        detail:
-          'Klinisk forskning om tryckavlastning för både vuxna och lätta/pediatriska patienter på op-bord.',
-        focusTag: 'Tryckskadeprevention',
+        label: 'Tryck mot huden',
+        detail: 'Hur kan vi förebygga tryckskador på hälar och från utrustning?',
+        focusTag: 'Tryck mot huden',
       },
       {
         id: 'pos-ergo-materials',
-        label: 'Förflyttningsergonomi, draglakan och akut vändning vid larm',
-        detail:
-          'Säkra materialval, minskad belastning för personal och tydlig rutin vid akut vändning.',
-        focusTag: 'Ergonomi & beredskap',
+        label: 'Ergonomi vid förflyttning',
+        detail: 'Hur påverkar val av hjälpmedel personalens belastning?',
+        focusTag: 'Ergonomi vid förflyttning',
       },
     ],
   },
   {
     id: 'scen-fasting-prep',
     topicId: 'fasting-thirst-prep',
-    title: 'Scenario 2 · Fasta, muntorrhet & överlämning',
-    situation:
-      'Patientenkäter (PPM) visar fortsatt muntorrhet och försämrad märkning av infarter. Samtidigt skiljer sig fastarutiner ibland mellan vårdavdelning och OP och patienter anländer oförberedda.',
-    question: 'Vilken evidensfråga vill du helst att Journal Club tar upp?',
+    title: 'Scenario 2 · Inför operation',
+    situation: 'Starttiden ändras för en patient som väntar på avdelningen. Teamet ser över förberedelserna.',
+    question: 'Vilken fråga vill du helst fördjupa dig i?',
     options: [
       {
         id: 'prep-fasting-thirst',
-        label: 'Modern preoperativ fasta och lindring av törst/muntorrhet',
-        detail:
-          'Aktuell evidens (t.ex. klara drycker fram till op / Sip Til Send) och omvårdnad mot muntorrhet.',
-        focusTag: 'Patientupplevelse',
+        label: 'Törst under fastan',
+        detail: 'Hur upplever patienten väntan och vad kan påverka törsten?',
+        focusTag: 'Törst under fastan',
       },
       {
         id: 'prep-ward-handover',
-        label: 'Strukturerad överlämning mellan vårdavdelning, OP och postop',
-        detail:
-          'Gemensamma preoperativa rutiner, tydlig infartsmärkning och säker narkosrapportering.',
-        focusTag: 'Patientsäkerhet',
+        label: 'Rapport mellan enheter',
+        detail: 'Vilka uppgifter riskerar att falla bort vid överlämning?',
+        focusTag: 'Rapport mellan enheter',
       },
       {
         id: 'prep-pain-amputation',
-        label: 'Preoperativ förberedelse inför högriskingrepp (t.ex. gabapentin vid amputation)',
-        detail:
-          'Hur rätt preoperativ smärtstrategi och planering förbättrar patientens återhämtning efteråt.',
-        focusTag: 'Smärta & evidens',
+        label: 'Smärta efter amputation',
+        detail: 'Vilket stöd finns för förebyggande insatser före ingreppet?',
+        focusTag: 'Smärta efter amputation',
       },
     ],
   },
   {
     id: 'scen-pediatric-team',
     topicId: 'pediatric-ortho',
-    title: 'Scenario 3 · Barnortopedi, hypotermi & 1+1+1 på sal',
+    title: 'Scenario 3 · Barnortopedi på sal',
     situation:
-      'Ett barn kommer för ortopedisk operation med förälder. Ni arbetar 1+1+1 på sal (1 Op-ssk, 1 An-ssk och 1 USK på sal, med delat ute-team för två salar utanför) och behöver säkra både lugn miljö, värmebevarande omvårdnad (hypotermi) och smidiga byten/avlösningar.',
-    question: 'Vilken fördjupning vore mest värdefull för dig inför kommande termin?',
+      'Ett barn kommer med en förälder. På salen arbetar en Op-ssk, en An-ssk och en USK med ett delat ute-team.',
+    question: 'Vilken fråga vill du helst fördjupa dig i?',
     options: [
       {
         id: 'ped-calm-hypothermia',
-        label: 'Lugn barnmiljö, föräldranärvaro och förebygga hypotermi',
-        detail:
-          'Preoperativ förberedelse av barn, förvärmda bord, värmemössor och trygg induktion.',
-        focusTag: 'Barn & omvårdnad',
+        label: 'Barnets trygghet',
+        detail: 'Hur upplever barn föräldrars närvaro vid sövning?',
+        focusTag: 'Barnets trygghet',
       },
       {
         id: 'ped-airway-safety',
-        label: 'Pediatrisk luftväg, extubation och latexfria säkerhetsrutiner',
-        detail:
-          'Evidens kring luftvägskomplikationer, läkemedelssäkerhet och standardiserade barnrutiner.',
-        focusTag: 'Klinisk säkerhet',
+        label: 'Barnets luftväg',
+        detail: 'Vilka risker skiljer sig mellan åldersgrupper vid sövning?',
+        focusTag: 'Barnets luftväg',
       },
       {
         id: 'ped-workflow-team',
-        label: 'Rolltrygghet och samarbete i 1+1+1 (salsteam & ute-team)',
-        detail:
-          'Hur 1 Op-ssk, 1 An-ssk och 1 USK på sal samarbetar med ute-teamet vid krävande ingrepp och lunchavlösning.',
-        focusTag: 'Arbetsmönster',
+        label: 'Samarbete på sal',
+        detail: 'Hur fördelas uppgifterna mellan salsteamet och ute-teamet?',
+        focusTag: 'Samarbete på sal',
       },
     ],
   },

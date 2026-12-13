@@ -1,15 +1,12 @@
 import { useEffect, useState } from 'react';
 import { RotateCcw } from 'lucide-react';
 import { DEFAULT_TOPICS } from '../data/topics';
-import { SCENARIOS } from '../data/scenarios';
 import { playChoose, playTap, prefersReducedMotion } from '../lib/sound';
 import type { TopicCard } from '../types';
-import { useStep } from '../lib/useStep';
-import { Ballot } from './Ballot';
+import { FinalBallot } from './FinalBallot';
 import type { RoundProps } from './PlayView';
 import { PlaySummary } from './PlaySummary';
 import { RoundBar, useRound } from './Round';
-import { ScenarioRound } from './ScenarioRound';
 import { DuelTable } from './DuelTable';
 import '../styles/duel.css';
 
@@ -26,12 +23,10 @@ export default function TopicDuel(props: RoundProps) {
   const [deck] = useState(shuffledTopics);
   const [winners, setWinners] = useState<typeof deck>([]);
   const [chosen, setChosen] = useState<TopicCard>();
-  const [question, setQuestion] = useState(-1);
-  const [answers, setAnswers] = useState<Record<string, string>>({});
-  const { picks, setPicks, saving, receipt, save } = useRound(props);
+  const ballot = useRound(props);
+  const { saving, receipt } = ballot;
   const round = winners.length;
   const total = Math.ceil(deck.length / 2);
-  const title = useStep(round + question);
   const bar = <RoundBar role={props.role} onExit={props.onExit} label="Snabbduellen" disabled={saving} />;
 
   useEffect(() => {
@@ -48,7 +43,6 @@ export default function TopicDuel(props: RoundProps) {
 
   function revise(next: TopicCard[]) {
     setWinners(next);
-    setPicks(Object.fromEntries(Object.entries(picks).filter(([id]) => next.some((t) => t.id === id))));
   }
 
   function undo() {
@@ -57,46 +51,19 @@ export default function TopicDuel(props: RoundProps) {
   }
 
   if (receipt) return <PlaySummary {...props} receipt={receipt} />;
-  if (question >= 0)
-    return (
-      <section className="narrow">
-        {bar}
-        <ScenarioRound
-          index={question}
-          answers={answers}
-          picks={picks}
-          busy={saving}
-          onSelect={(id) => {
-            playChoose();
-            setAnswers({ ...answers, [SCENARIOS[question].id]: id });
-            setQuestion(question + 1);
-          }}
-          onBack={() => setQuestion(question - 1)}
-          onSubmit={() => save(answers)}
-        />
-      </section>
-    );
-
   if (round === total)
     return (
-      <section className="narrow stack enter duel-ballot">
-        {bar}
-        <h1 tabIndex={-1} ref={title}>
-          Dina val från duellerna
-        </h1>
-        <Ballot
-          role={props.role}
-          illustrated
-          topics={[...new Set(winners)]}
-          picks={picks}
-          setPicks={setPicks}
-          onContinue={() => setQuestion(0)}
-        />
+      <FinalBallot round={ballot} role={props.role} bar={bar}>
+        <ol>
+          {winners.map((t, i) => (
+            <li key={i}>{t.title}</li>
+          ))}
+        </ol>
         <button className="text-button" onClick={undo}>
           <RotateCcw size={16} aria-hidden />
           Gör om sista duellen
         </button>
-      </section>
+      </FinalBallot>
     );
 
   return (

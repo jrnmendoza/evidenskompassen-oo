@@ -1,23 +1,28 @@
 import { DUEL_CARDS } from '../src/data/duelCards';
 import { test, expect } from '@playwright/test';
 import { WORKDAY_SCENES, buildWorkdayConsequences } from '../src/data/dialogueCampaign';
-import { CANDIDATE_ARTICLES } from '../src/data/candidates';
+import { CANDIDATE_ARTICLES, LEADS } from '../src/data/candidates';
 import { DEFAULT_TOPICS } from '../src/data/topics';
-import { SCENARIOS } from '../src/data/scenarios';
-import { computeTopicAggregates, recommendNextTopics } from '../src/lib/analytics';
+import { SAMPLE_REPORT } from '../src/data/sampleResponses';
+import {
+  planMeetings,
+  visibleTopics,
+  computeTopicAggregates,
+  recommendNextTopics,
+} from '../src/lib/analytics';
 import { startDay, applyChoice } from '../src/lib/workday';
 import { toggleVote, completeVotes } from '../src/lib/voting';
 import type { GameSubmission, RoleId } from '../src/types';
 
-test('each of the 24 branches carries its own outcome, reference or reflection, and valid scenario mapping', () => {
+test('each of the 24 branches carries its own outcome, reference or reflection, without inferring answers', () => {
   const topics = new Set(DEFAULT_TOPICS.map((t) => t.id));
   const studies = new Set(CANDIDATE_ARTICLES.map((c) => c.id));
   expect(topics.size).toBe(15);
-  expect(studies.size).toBe(36);
-  expect(new Set(CANDIDATE_ARTICLES.map((c) => c.pmid)).size).toBe(36);
+  expect(studies.size).toBe(63);
+  expect(new Set(CANDIDATE_ARTICLES.map((c) => c.pmid)).size).toBe(63);
   for (const article of CANDIDATE_ARTICLES) {
     expect(article.pubmedUrl).toBe('https://pubmed.ncbi.nlm.nih.gov/' + article.pmid + '/');
-    expect(topics.has(article.topicId)).toBe(true);
+    expect(topics.has(article.topicId) || article.topicId === 'safeguarding').toBe(true);
   }
   expect(WORKDAY_SCENES.map((s) => s.time)).toEqual(['07:40', '10:15', '12:15', '15:35']);
   const visited = new Set<string>();
@@ -39,22 +44,26 @@ test('each of the 24 branches carries its own outcome, reference or reflection, 
         expect(summary.slice(0, -1)).toEqual(buildWorkdayConsequences(previous));
         expect(summary.at(-1)?.candidateId).toBe(second.candidateId);
         expect(summary.at(-1)?.text).toContain(second.tradeoffNote);
+        if (second.companionId) expect(studies.has(second.companionId)).toBe(true);
         if (second.candidateId) expect(studies.has(second.candidateId)).toBe(true);
         else {
           reflections.push(second.id);
           expect(second.evidenceNote).toBeTruthy();
         }
-        const vote = second.scenarioVote!;
-        expect(SCENARIOS.find((s) => s.id === vote.scenarioId)?.options.map((o) => o.id)).toContain(
-          vote.optionId,
-        );
-        expect(next.scenarioSignal[vote.scenarioId]).toBe(vote.optionId);
+        expect(second.evidenceNote).toBeTruthy();
+        expect(second).not.toHaveProperty('scenarioVote');
+        expect(next).not.toHaveProperty('scenarioSignal');
       }
     }
     previous = next;
   }
   expect(visited.size).toBe(24);
-  expect(reflections).toEqual(['s3-t2-structured-pair', 's4-t2-pilot-follow']);
+  expect(reflections).toEqual([
+    's2-t2-green-keep-closed',
+    's3-t2-structured-pair',
+    's3-t2-repair-tone',
+    's4-t2-pilot-follow',
+  ]);
 });
 
 test('one topic can change scope at the cap, unchosen topics serialize to skip', () => {
@@ -100,4 +109,25 @@ test('each duel topic has a unique illustration and prompt', () => {
   expect(cards.map((c) => c.tile).sort((a, b) => a - b)).toEqual(Array.from({ length: 15 }, (_, i) => i));
   expect(new Set(cards.map((c) => c.title)).size).toBe(15);
   expect(cards.every((c) => c.question.endsWith('?'))).toBe(true);
+});
+
+test('all questions have a designated matching lead and related literature stays discoverable', () => {
+  for (const { id } of DEFAULT_TOPICS) {
+    expect(CANDIDATE_ARTICLES.find((p) => p.topicId === id)?.pmid).toBe(LEADS[id]);
+  }
+  expect(LEADS['geriatric-delirium']).toBe('34663229');
+  expect(LEADS['catheter-bladder-safety']).toBe('36224550');
+  expect(CANDIDATE_ARTICLES.find((p) => p.pmid === '40410101')?.topicId).toBe('fasting-thirst-prep');
+});
+test('unrounded tiebreak, protected cells and all ties at the second meeting', () => {
+  const [a, b, c, ...rest] = visibleTopics(DEFAULT_TOPICS, SAMPLE_REPORT);
+  const one = { ...a, totalVotes: 20 };
+  const two = { ...b, totalVotes: 15, balancedScore: 40.1 };
+  const three = { ...c, totalVotes: 15, balancedScore: 40.2 };
+  expect(planMeetings([one, two, three]).shortlist).toEqual([one, three]);
+  expect(planMeetings([one, two, { ...three, balancedScore: 40.1 }]).runoff.length).toBe(2);
+  expect(planMeetings([one, two, { ...three, balancedScore: null }]).shortlist.length).toBe(3);
+  expect(planMeetings([two, { ...two }, { ...two }]).runoff.length).toBe(3);
+  expect(rest.some((row) => row.balancedScore === null)).toBe(true);
+  expect(visibleTopics(DEFAULT_TOPICS, { ...SAMPLE_REPORT, counts: null })).toHaveLength(0);
 });

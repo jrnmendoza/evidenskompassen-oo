@@ -106,6 +106,7 @@ export function Outcome({
   onArticles: (id: string) => void;
 }) {
   const study = candidates.get(choice.candidateId ?? '');
+  const companion = candidates.get(choice.companionId ?? '');
   return (
     <section className="outcome enter">
       <h2 id="outcome-title" tabIndex={-1}>
@@ -126,10 +127,16 @@ export function Outcome({
           {study ? <BookOpen size={18} aria-hidden /> : <Scale size={18} aria-hidden />}
           {study ? 'Relaterad forskning' : reflection}
         </h3>
-        <p>{study ? study.swedishSummary : choice.evidenceNote}</p>
+        {study && <p>{study.swedishSummary}</p>}
+        <p>{choice.evidenceNote}</p>
         {study && (
           <div className="row">
             <Reference study={study} />
+            {companion && (
+              <span>
+                Jämför med <Reference study={companion} />
+              </span>
+            )}
             <button className="text-button" onClick={() => onArticles(study.topicId)}>
               Fler artiklar <ArrowRight size={15} aria-hidden />
             </button>

@@ -1,23 +1,18 @@
-import { useMemo, useState } from 'react';
-import { ArrowRight, Download, FileJson, RefreshCw, Users } from 'lucide-react';
+import { useState } from 'react';
+import { ArrowRight, Download, Printer, RefreshCw, Users } from 'lucide-react';
 import { ROLES } from '../data/roles';
 import { SCENARIOS } from '../data/scenarios';
 import { DEFAULT_TOPICS } from '../data/topics';
-import { SAMPLE_SUBMISSIONS } from '../data/sampleResponses';
-import {
-  computeScenarioAggregates,
-  computeTopicAggregates,
-  countByRole,
-  MIN_GROUP_SIZE,
-  ROLE_LEAD,
-} from '../lib/analytics';
-import { exportRawJson, exportSummaryCsv } from '../lib/export';
-import type { GameSubmission } from '../types';
+import { SAMPLE_REPORT } from '../data/sampleResponses';
+import { visibleTopics, MIN_GROUP_SIZE, ROLE_LEAD } from '../lib/analytics';
+import { exportSummaryCsv } from '../lib/export';
+import type { Report } from '../lib/sync';
 import { Priorities, RoleComparison } from './TopicReport';
 import '../styles/insights.css';
 
 interface InsightsProps {
-  responses: GameSubmission[];
+  report: Report | null;
+  unconfirmed: number;
   error: boolean;
   refreshing: boolean;
   refresh: () => void;
@@ -25,48 +20,81 @@ interface InsightsProps {
   onArticles: (id: string) => void;
 }
 
-function Angles({ data }: { data: GameSubmission[] }) {
-  const angles = computeScenarioAggregates(SCENARIOS, data);
+function Angles({ data }: { data: Report }) {
   return (
     <section className="panel angles">
       <h2>Kliniska vinklar</h2>
       <p>
-        Här ingår både svar från Snabbduellen och val i dialogen som kopplats till en fråga. Det senaste valet
-        per fråga räknas. Andelarna bygger på dem som har ett svar på just den frågan.
+        Här räknas bara de tre frågor som deltagarna själva besvarat i den nya versionen. De påverkar inte
+        ämnesrösterna. Varje alternativ behöver minst tre svar för att fördelningen ska visas.
       </p>
-      {angles.map(({ scenario, options, totalResponses }) => (
-        <details key={scenario.id}>
-          <summary>
-            {scenario.title} · {totalResponses} svar
-          </summary>
-          {totalResponses > 0 ? (
-            options.map((option) => (
-              <div key={option.id} className="angle">
-                <strong>{option.label}</strong>
-                <div>
-                  {ROLES.map((r) => {
-                    const percent = option.pctByRole[r.id];
-                    return (
-                      <span data-role={r.id} key={r.id}>
-                        {r.shortLabel}{' '}
-                        <b>{percent === null ? '–' : percent + ' % (' + option.byRole[r.id] + ')'}</b>
-                      </span>
-                    );
-                  })}
+      {SCENARIOS.map((s) => {
+        const counts = data.angles[s.id];
+        const visible = counts && s.options.every((o) => counts[o.id] >= MIN_GROUP_SIZE);
+        const total = visible ? s.options.reduce((n, o) => n + counts[o.id], 0) : 0;
+        return (
+          <details key={s.id}>
+            <summary>
+              {s.title} · {visible ? total + ' svar' : 'För litet underlag'}
+            </summary>
+            {visible ? (
+              s.options.map((o) => (
+                <div key={o.id} className="angle">
+                  <strong>{o.label}</strong>
+                  <span>
+                    {counts[o.id]} av {total} ({Math.round((100 * counts[o.id]) / total)} %)
+                  </span>
                 </div>
-              </div>
-            ))
-          ) : (
-            <p>Ännu inga svar på den här frågan.</p>
-          )}
-        </details>
-      ))}
+              ))
+            ) : (
+              <p>Fördelningen döljs tills det finns tillräckligt många svar.</p>
+            )}
+          </details>
+        );
+      })}
     </section>
   );
 }
 
+function Agenda() {
+  return (
+    <section className="panel meeting">
+      <div className="row">
+        <h2>Två träffar à 90 minuter</h2>
+        <button className="text-button" onClick={() => window.print()}>
+          <Printer size={16} aria-hidden />
+          Skriv ut mötesunderlag
+        </button>
+      </div>
+      <p>
+        Avsätt en träff per ämne. Utse en samtalsledare och en artikelgranskare. Skicka frågan och
+        huvudartikeln i förväg.
+      </p>
+      <ol>
+        {[
+          ['0–10', 'Avgränsa frågan med ett avidentifierat exempel från sal.'],
+          ['10–30', 'Beskriv deltagare, jämförelse, metod och utfall.'],
+          ['30–50', 'Granska resultat, osäkerhet och möjliga felkällor.'],
+          ['50–70', 'Låt Op-ssk, An-ssk och USK beskriva vad som kan överföras till OO.'],
+          ['70–85', 'Formulera en fråga att följa upp. Utse ansvarig och bestäm datum.'],
+          ['85–90', 'Sammanfatta och bestäm vad som behöver lyftas vidare.'],
+        ].map(([time, text]) => (
+          <li key={time}>
+            <b>{time} min</b>
+            <span>{text}</span>
+          </li>
+        ))}
+      </ol>
+      <p className="small">
+        Journal Club diskuterar forskning. Följ gällande PM. Förslag till ändringar går vidare till
+        Omvårdnadsrådet och medicinskt ansvariga.
+      </p>
+    </section>
+  );
+}
 export default function InsightsView({
-  responses,
+  report,
+  unconfirmed,
   refreshing,
   refresh,
   error,
@@ -74,11 +102,10 @@ export default function InsightsView({
   onArticles,
 }: InsightsProps) {
   const [preview, setPreview] = useState(false);
-  const data = preview ? SAMPLE_SUBMISSIONS : responses;
-  const rows = useMemo(() => computeTopicAggregates(DEFAULT_TOPICS, data), [data]);
-  const counts = countByRole(data);
-  const smallGroups = ROLES.filter((r) => counts[r.id] < MIN_GROUP_SIZE);
-  const localCount = responses.filter((r) => r.source === 'local').length;
+  const data = preview ? SAMPLE_REPORT : refreshing || error ? null : report;
+  const rows = data ? visibleTopics(DEFAULT_TOPICS, data) : [];
+  const counts = data?.counts;
+  const period = data && !preview ? data.start + ' – ' + data.end : '';
   return (
     <section className="report stack enter">
       <div className="row page-title">
@@ -94,57 +121,58 @@ export default function InsightsView({
             <RefreshCw size={17} aria-hidden />
             {refreshing ? 'Hämtar…' : 'Uppdatera'}
           </button>
-          {!preview && !!responses.length && (
-            <>
-              <button
-                className="btn"
-                onClick={() => exportSummaryCsv(DEFAULT_TOPICS, responses)}
-                aria-label="Exportera sammanställning som CSV"
-              >
-                <Download size={17} aria-hidden />
-                CSV
-              </button>
-              <button
-                className="btn"
-                onClick={() => exportRawJson(responses)}
-                aria-label="Exportera anonyma svar som JSON"
-              >
-                <FileJson size={17} aria-hidden />
-                JSON
-              </button>
-            </>
+          {!preview && rows.length > 0 && (
+            <button
+              className="btn"
+              onClick={() => exportSummaryCsv(rows, period)}
+              aria-label="Exportera sammanställning som CSV"
+            >
+              <Download size={17} aria-hidden />
+              CSV
+            </button>
           )}
         </div>
       </div>
       <div className={'row source' + (preview ? ' demo' : '')}>
         <span role="status">
           {preview
-            ? 'Exempeldata · 9 simulerade svar. Inga riktiga svar ingår.'
+            ? 'Exempeldata · 36 simulerade svar. Inga riktiga svar ingår.'
             : refreshing
               ? 'Hämtar gemensamma svar…'
-              : error
-                ? 'Kunde inte uppdatera. Visar senast tillgängliga svar.'
-                : responses.length +
-                  (responses.length === 1 ? ' anonymt svar' : ' anonyma svar') +
-                  (localCount ? ' · ' + localCount + ' endast i enhetens underlag' : '')}
+              : !data
+                ? 'Kunde inte uppdatera. Inga gemensamma resultat visas.'
+                : data.total + (data.total === 1 ? ' mottaget svar · ' : ' mottagna svar · ') + period}
         </span>
         <button className="text-button" onClick={() => setPreview(!preview)}>
-          {preview ? 'Visa riktiga svar (' + responses.length + ')' : 'Visa exempeldata'}
+          {preview ? 'Visa riktiga svar' : 'Visa exempeldata'}
         </button>
       </div>
-      {!data.length && !refreshing && (
+      {!preview && unconfirmed > 0 && (
+        <p className="caution">
+          {unconfirmed} svar på den här enheten saknar bekräftelse. Bara serverns sammanställning visas. Inga
+          svar skickas om automatiskt.
+        </p>
+      )}
+      {data?.hasLegacy && (
+        <p className="small">
+          Äldre röster ingår under sina ursprungliga ämnesområden. Rubrikerna var bredare då. Bekräfta dagens
+          mer avgränsade frågor med gruppen innan ni väljer artiklar.
+        </p>
+      )}
+      {data && !counts && (
         <div className="panel empty">
           <Users size={36} aria-hidden />
-          <h2>Inga svar att visa ännu</h2>
+          <h2>{data.total ? 'Vi inväntar fler svar' : 'Inga svar att visa ännu'}</h2>
           <p>
-            Efter första rundan kan du se vilka ämnen som fått röster. Prova gärna översikten med exempeldata.
+            Minst tre svar behövs från var och en av de tre yrkesgrupperna innan resultat visas. Be alla
+            grupper delta innan ni väljer ämnen.
           </p>
           <button className="btn primary" onClick={onPlay}>
             Till Spela <ArrowRight size={18} aria-hidden />
           </button>
         </div>
       )}
-      {!!data.length && (
+      {data && counts && (
         <>
           <div className="tally">
             {ROLES.map((r) => (
@@ -155,37 +183,48 @@ export default function InsightsView({
               </div>
             ))}
           </div>
-          {smallGroups.length > 0 && (
-            <p className="caution">
-              Få svar från {smallGroups.map((r) => r.shortLabel).join(', ')}. Samla in minst {MIN_GROUP_SIZE}{' '}
-              svar per yrkesgrupp innan ni jämför gemensamma och rollspecifika intressen.
-            </p>
+          <p className="caution">
+            Visar {rows.length} av {DEFAULT_TOPICS.length} ämnen. Små grupper döljs även i exporten. Ett dolt
+            ämne kan ha fått många röster. Förslagen är preliminära.
+          </p>
+        </>
+      )}
+      {data && (
+        <details className="method">
+          <summary>Så räknar vi</summary>
+          <p>
+            Varje inskickat svar kan ge 1–3 röster. Samma person kan svara flera gånger. Vi räknar alla
+            mottagna svar under perioden, december–maj eller juni–november, svensk tid.
+          </p>
+          <p>
+            Minst {MIN_GROUP_SIZE} måste ha valt ämnet och minst lika många ha avstått. För att visa roller
+            behöver varje roll klara samma gräns. Uppdelningen mellan egen roll och hela teamet kräver tre av
+            varje. Ett streck betyder att uppgiften saknas eller döljs.
+          </p>
+          <p>
+            Andelen utgår från dem som svarat på ämnet. Vid lika röstetal räknas snittet av de tre rollernas
+            andelar före avrundning, om samtliga jämförda ämnen har synliga rollandelar. Annars kvarstår lika
+            resultat.
+          </p>
+          <p>
+            Gemensamt intresse kräver minst en tredjedel i varje grupp. Särskilt intresse kräver ett försprång
+            på minst {ROLE_LEAD} procentenheter. Gränserna är planeringsstöd och små skillnader kan bero på
+            slumpen.
+          </p>
+        </details>
+      )}
+      {data && counts && (
+        <>
+          {rows.length > 0 && (
+            <>
+              <Priorities rows={rows} onArticles={onArticles} />
+              <RoleComparison key={String(preview)} rows={rows} onArticles={onArticles} />
+            </>
           )}
-          <details className="method">
-            <summary>Så räknar vi</summary>
-            <p>
-              Andelen visar hur många i gruppen som valt ämnet av alla som svarat på det. Ett streck betyder
-              att svar saknas. Rollsnittet ger varje grupp med svar samma vikt. Vid lika många röster avgör
-              rollsnittet ordningen.
-            </p>
-            <p>
-              För att lyfta ett mönster krävs minst {MIN_GROUP_SIZE} svar om ämnet per grupp. Ett gemensamt
-              intresse kräver att minst en tredjedel i varje grupp valt ämnet. Ett särskilt intresse kräver
-              minst {ROLE_LEAD} procentenheters försprång framför nästa grupp. Gränserna är stöd för
-              planeringen. Tolka små grupper försiktigt.
-            </p>
-            {!preview && (
-              <p>
-                Underlaget omfattar upp till 500 av de senaste gemensamma svaren och svar på den här enheten.
-                Samma svars-id räknas bara en gång. En person kan ha svarat flera gånger.
-              </p>
-            )}
-          </details>
-          <Priorities rows={rows} onArticles={onArticles} />
-          <RoleComparison key={String(preview)} rows={rows} onArticles={onArticles} />
           <Angles data={data} />
         </>
       )}
+      <Agenda />
     </section>
   );
 }

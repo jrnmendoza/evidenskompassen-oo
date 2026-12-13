@@ -3,17 +3,23 @@ import { test as base, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { DEFAULT_SYNC_CONFIG as config } from '../src/config';
 import { DEFAULT_TOPICS } from '../src/data/topics';
-import { SAMPLE_SUBMISSIONS } from '../src/data/sampleResponses';
+import { SAMPLE_REPORT } from '../src/data/sampleResponses';
 
 const endpoint = config.supabaseUrl + '/rest/v1/jc_responses';
-const select = '?select=id,role,votes,scenarios,created_at&order=created_at.desc&limit=500';
+const summary = config.supabaseUrl + '/rest/v1/rpc/jc_summary';
 const key = 'oo_jc_submissions_v1';
 
 // Fail closed. Only the local preview is allowed onto the network.
-const test = base.extend<{ backend: { rows: Record<string, unknown>[]; posts: number } }>({
+const test = base.extend<{
+  backend: { rows: Record<string, unknown>[]; posts: number; report?: typeof SAMPLE_REPORT };
+}>({
   backend: [
     async ({ page, context, baseURL }, use) => {
-      const backend = { rows: [] as Record<string, unknown>[], posts: 0 };
+      const backend = {
+        report: undefined as typeof SAMPLE_REPORT | undefined,
+        rows: [] as Record<string, unknown>[],
+        posts: 0,
+      };
       const errors: string[] = [];
       page.on('pageerror', (e) => errors.push(e.message));
       page.on('console', (m) => {
@@ -23,7 +29,18 @@ const test = base.extend<{ backend: { rows: Record<string, unknown>[]; posts: nu
         const req = route.request();
         const url = req.url();
         if (url.startsWith(baseURL + '/')) return route.continue();
-        if (url === endpoint + select && req.method() === 'GET') return route.fulfill({ json: backend.rows });
+        if (url === summary && req.method() === 'GET')
+          return route.fulfill({
+            json: backend.report ?? {
+              total: backend.rows.length,
+              start: '2026-12-01',
+              end: '2027-05-31',
+              counts: null,
+              topics: {},
+              angles: {},
+              hasLegacy: false,
+            },
+          });
         if (url === endpoint && req.method() === 'POST') {
           backend.posts++;
           const headers = req.headers();
@@ -32,6 +49,7 @@ const test = base.extend<{ backend: { rows: Record<string, unknown>[]; posts: nu
             apikey: config.supabaseAnonKey,
             authorization: 'Bearer ' + config.supabaseAnonKey,
             prefer: 'return=minimal',
+            'x-client-info': 'evidenskompassen/2',
           });
           const body = req.postDataJSON();
           expect(Object.keys(body).sort()).toEqual(['created_at', 'id', 'role', 'scenarios', 'votes']);
@@ -77,6 +95,8 @@ async function ballot(page: Page) {
   await expect(count).toContainText('0 / 3 valda');
   await expect(count.locator('.primary')).toBeDisabled();
   const options = page.locator('.vote-row');
+  await expect(options).toHaveCount(15);
+  await expect(options.locator('strong')).toHaveText(DEFAULT_TOPICS.map((t) => t.title));
   for (let i = 0; i < 3; i++) await options.nth(i).locator('button').first().click();
   await expect(count).toContainText('3 / 3 valda');
   await expect(options.nth(3).locator('button').first()).toBeDisabled();
@@ -99,7 +119,7 @@ async function ballot(page: Page) {
   await count.locator('.primary').click();
 }
 
-test('dialogue, branch references, undo, article return, anonymous vote and deduplication', async ({
+test('dialogue, branch references, undo, article return, direct questions and masked summary', async ({
   page,
   backend,
 }) => {
@@ -161,7 +181,7 @@ test('dialogue, branch references, undo, article return, anonymous vote and dedu
       await expect(page.locator('.evidence a')).toHaveAttribute('href', /39164036/);
       await checkPage(page);
       await page.getByText('Fler artiklar', { exact: true }).click();
-      await expect(page.locator('article')).toHaveCount(3);
+      await expect(page.locator('article')).toHaveCount(5);
       await page.getByText('Spela', { exact: true }).click();
       await page.locator('.log-button').click();
       await expect(page.getByRole('dialog').locator('.own')).toHaveCount(2);
@@ -175,27 +195,37 @@ test('dialogue, branch references, undo, article return, anonymous vote and dedu
     }
     await page.locator('.next-turn .primary').click();
   }
+  await page.locator('.round-history summary').first().click();
   await page.locator('.chronicle summary').click();
   await expect(page.locator('.chronicle a')).toHaveCount(2);
   await expect(page.locator('.chronicle a').nth(1)).toHaveAttribute('href', /34299991/);
-  await page.getByText(/Visa övriga ämnen/).click();
+
   await expect(page.locator('.vote-row')).toHaveCount(15);
   await ballot(page);
+  expect(backend.posts).toBe(0);
+  for (let i = 0; i < 3; i++)
+    await page
+      .locator('.scenario-choice')
+      .nth(2 - i)
+      .click();
+  await page.getByText('Spara mitt svar').click();
   await expect(page.locator('.thanks')).toContainText('Tack för din röst');
   expect(backend.posts).toBe(1);
   const local = await page.evaluate((k) => JSON.parse(localStorage.getItem(k)!), key);
-  expect(local).toHaveLength(1);
-  expect(local[0]).toMatchObject({
+  expect(local).toBeNull();
+  expect(backend.rows[0]).toMatchObject({
     role: 'op_ssk',
-    id: backend.rows[0].id,
-    source: 'local',
-    createdAt: backend.rows[0].created_at,
+    scenarios: {
+      'scen-positioning': 'pos-ergo-materials',
+      'scen-fasting-prep': 'prep-ward-handover',
+      'scen-pediatric-team': 'ped-calm-hypothermia',
+    },
   });
   await checkPage(page);
   await page.getByText('Se Insikter').click();
-  await expect(page.locator('.source')).toContainText('1 anonymt svar');
-  await expect(page.locator('.tally strong')).toHaveText(['1', '0', '0']);
-  await expect(page.locator('.recommendation')).toHaveCount(3);
+  await expect(page.locator('.source')).toContainText('1 mottaget svar');
+  await expect(page.locator('.tally strong')).toHaveCount(0);
+  await expect(page.locator('.recommendation')).toHaveCount(0);
   await expect(page.locator('.signals span')).toHaveCount(0);
 });
 
@@ -243,7 +273,7 @@ test('eight duels cover 15 topics, scenario back preserves votes and keyboard sh
       'scen-pediatric-team': 'ped-workflow-team',
     },
   });
-  await page.getByText('Ny runda').click();
+  await page.getByText('Till starten').click();
   await expect(page.locator('.role-card')).toHaveCount(3);
 });
 
@@ -253,8 +283,8 @@ test('separate example data, cross-role filters, library search and archive', as
   await expect(page.locator('.empty')).toBeVisible();
   await checkPage(page);
   await page.getByText('Visa exempeldata').click();
-  await expect(page.locator('.tally strong')).toHaveText(['3', '3', '3']);
-  await expect(page.locator('.top-topics a')).toHaveCount(3);
+  await expect(page.locator('.tally strong')).toHaveText(['12', '12', '12']);
+  await expect(page.locator('.top-topics .reading > a')).toHaveCount(2);
   await expect(page.getByLabel(/CSV/)).toHaveCount(0);
   await page.locator('.compare select').selectOption('bridges');
   await expect(page.locator('.compare > details')).toHaveCount(2);
@@ -265,49 +295,37 @@ test('separate example data, cross-role filters, library search and archive', as
   await page.getByText(/Visa riktiga svar/).click();
   await expect(page.locator('.empty')).toBeVisible();
   await page.getByText('Artiklar', { exact: true }).click();
-  await expect(page.locator('.paper')).toHaveCount(36);
+  await expect(page.locator('.paper')).toHaveCount(63);
   await page.getByRole('searchbox').fill('39164036');
   await expect(page.locator('.paper')).toHaveCount(1);
   await checkPage(page);
   await page.getByText('Återställ filter').click();
   await page.getByLabel('Svenska studier').check();
-  await expect(page.locator('.paper')).toHaveCount(5);
+  await expect(page.locator('.paper')).toHaveCount(10);
   await page.getByText(/Diskuterade \(/).click();
   await expect(page.locator('.paper')).toHaveCount(8);
   await checkPage(page);
   expect(backend.posts).toBe(0);
 });
 
-test('existing rows, including JSON strings and duplicate IDs, work with exports', async ({
-  page,
-  backend,
-}) => {
-  const { source: _source, ...row } = SAMPLE_SUBMISSIONS[0];
-  const entry = { ...row, id: 'existing' };
-  backend.rows.push({
-    ...entry,
-    votes: JSON.stringify(entry.votes),
-    scenarios: JSON.stringify(entry.scenarios),
-    created_at: entry.createdAt,
-  });
+test('CSV contains visible aggregates only and ignores old local records', async ({ page, backend }) => {
+  backend.report = { ...SAMPLE_REPORT, start: '2026-12-01', end: '2027-05-31', hasLegacy: true };
   await page.addInitScript(
-    ([k, value]) => localStorage.setItem(k, value),
-    [key, JSON.stringify([{ ...entry, source: 'local' }])],
+    (k) =>
+      localStorage.setItem(k, JSON.stringify([{ id: 'existing', role: 'usk', votes: {}, scenarios: {} }])),
+    key,
   );
   await page.goto('/');
   await page.getByText('Insikter', { exact: true }).click();
-  await expect(page.locator('.tally strong')).toHaveText(['1', '0', '0']);
-  await page.getByText('Visa exempeldata').click();
-  await expect(page.locator('.tally strong')).toHaveText(['3', '3', '3']);
-  await page.getByText(/Visa riktiga svar/).click();
-  const download = page.waitForEvent('download');
-  await page.getByLabel(/som JSON/).click();
-  const file = await download;
-  expect(JSON.parse(await readFile(await file.path(), 'utf8'))).toEqual([entry]);
+  await expect(page.locator('.source')).toContainText('36 mottagna svar');
+  await expect(page.getByLabel(/som JSON/)).toHaveCount(0);
+  await expect(page.locator('.top-topics .reading > a').first()).toHaveAttribute('href', /33314605/);
+  await expect(page.getByText('Äldre röster ingår', { exact: false })).toBeVisible();
+  await expect(page.locator('.meeting li')).toHaveCount(6);
   const csvDownload = page.waitForEvent('download');
   await page.getByLabel(/som CSV/).click();
   const csv = await readFile(await (await csvDownload).path(), 'utf8');
-  expect(csv.split('\n')).toHaveLength(16);
+  expect(csv.split('\n')).toHaveLength(7);
   expect(csv).toContain('Antal röster');
   expect(csv).not.toContain('existing');
 });
@@ -362,11 +380,14 @@ test('keyboard focus and storage fallback when the network is unavailable', asyn
   }
   await page.locator('.vote-options button').first().press('Space');
   await page.locator('.vote-actions .primary').press('Enter');
+  for (let i = 0; i < 3; i++) await page.locator('.scenario-choice').first().press('Enter');
+  await page.getByText('Spara mitt svar').press('Enter');
   await expect(page.locator('.thanks h1')).toHaveText('Sparat på den här enheten');
   await page.reload();
   await page.getByText('Insikter', { exact: true }).click();
   await expect(page.locator('.source')).toContainText('Kunde inte uppdatera');
-  await expect(page.locator('.tally strong')).toHaveText(['0', '0', '1']);
+  await expect(page.locator('.tally strong')).toHaveCount(0);
+  await expect(page.locator('.caution')).toContainText('1 svar på den här enheten');
 });
 
 test('compact scene, changing a decision, and the shorter final conversation', async ({ page, backend }) => {
@@ -397,7 +418,8 @@ test('compact scene, changing a decision, and the shorter final conversation', a
       await page.getByText('Ångra val').click();
       await choose.last().click();
       await next.click();
-      await expect(page.locator('.evidence a')).toHaveAttribute('href', /36620282/);
+      await expect(page.locator('.evidence a')).toHaveAttribute('href', /25867040/);
+      await expect(page.locator('.evidence')).toContainText('Effekten av lägre ljudnivå');
     }
     await page.locator('.next-turn .primary').click();
   }
@@ -451,7 +473,44 @@ test('illustrated cards stay readable, an earlier change follows through to duel
   }
   expect(ids.size).toBe(15);
   await expect(page.locator('.vote-actions')).toContainText('0 / 3 valda');
-  await expect(page.locator('.vote-topic .topic-art').first()).toHaveAttribute('data-topic', alternate!);
-  await expect(page.locator('.vote-row')).toHaveCount(8);
+  for (const id of [first, alternate])
+    await expect(page.locator('.vote-topic [data-topic="' + id + '"]')).toHaveCount(1);
+  await expect(page.locator('.vote-row')).toHaveCount(15);
   expect(backend.posts).toBe(0);
+});
+
+test('a failed attempt can be retried with the original id, without resending older ballots', async ({
+  page,
+  backend,
+}) => {
+  await page.addInitScript(() => {
+    const orig = window.fetch;
+    let offline = true;
+    window.fetch = (url, options) => {
+      if (offline && options?.method === 'POST') {
+        offline = false;
+        return Promise.reject(new TypeError('Offline'));
+      }
+      return orig(url, options);
+    };
+  });
+  await page.goto('/');
+  await page.locator('.role-card').first().click();
+  await page.locator('.modes button').last().click();
+  for (let i = 0; i < 8; i++) {
+    await expect(page.locator('.duel h1')).toContainText('Duell ' + (i + 1) + ' av 8');
+    await page.locator('.duel-option').first().click();
+  }
+  await ballot(page);
+  for (let i = 0; i < 3; i++) await page.locator('.scenario-choice').last().click();
+  await page.getByText('Spara mitt svar').click();
+  await expect(page.locator('.thanks h1')).toContainText('Sparat på den här enheten');
+  const id = await page.evaluate((k) => JSON.parse(localStorage.getItem(k)!)[0].id, key);
+  await page.getByText(/Försök igen med samma/).click();
+  await expect(page.locator('.thanks h1')).toContainText('Tack');
+  expect(backend.posts).toBe(1);
+  expect(backend.rows[0].id).toBe(id);
+  await page.getByText('Se Insikter').click();
+  await expect(page.locator('.source')).toContainText('1 mottaget svar');
+  await expect(page.locator('.caution')).toHaveCount(0);
 });

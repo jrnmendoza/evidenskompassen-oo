@@ -1,6 +1,4 @@
--- Kör i Supabase SQL Editor för anonym live-synk i realtid
--- Lagrar inga personuppgifter — endast yrkesroll, anonyma ämnesval och tidpunkt.
-
+-- New installation only. Follow with 01-summary.sql and 02-private.sql.
 create table if not exists public.jc_responses (
   id text primary key,
   role text not null check (role in ('op_ssk', 'an_ssk', 'usk')),
@@ -16,7 +14,7 @@ alter table public.jc_responses enable row level security;
 
 revoke all on table public.jc_responses from anon, authenticated;
 grant usage on schema public to anon, authenticated;
-grant select, insert on table public.jc_responses to anon, authenticated;
+grant insert on table public.jc_responses to anon, authenticated;
 
 drop policy if exists "Allow anonymous survey inserts" on public.jc_responses;
 create policy "Allow anonymous survey inserts"
@@ -29,8 +27,3 @@ create policy "Allow anonymous survey inserts"
   );
 
 drop policy if exists "Allow reading anonymous survey aggregates" on public.jc_responses;
-create policy "Allow reading anonymous survey aggregates"
-  on public.jc_responses
-  for select
-  to anon, authenticated
-  using (true);

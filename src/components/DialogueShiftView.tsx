@@ -1,10 +1,8 @@
 import { useState } from 'react';
-import { DEFAULT_TOPICS } from '../data/topics';
 import { WORKDAY_SCENES, summarizeWorkdayStyle } from '../data/dialogueCampaign';
 import { playTurn } from '../lib/sound';
 import { startDay } from '../lib/workday';
-import { useStep } from '../lib/useStep';
-import { Ballot } from './Ballot';
+import { FinalBallot } from './FinalBallot';
 import type { RoundProps } from './PlayView';
 import { RoundBar, useRound } from './Round';
 import { PlaySummary } from './PlaySummary';
@@ -16,8 +14,8 @@ export default function DialogueShiftView(props: RoundProps) {
   const { role, onExit, onArticles } = props;
   const [day, setDay] = useState(() => startDay(role));
   const [index, setIndex] = useState(0);
-  const { picks, setPicks, saving, receipt, save } = useRound(props);
-  const title = useStep(index);
+  const ballot = useRound(props);
+  const { saving, receipt } = ballot;
   const scene = WORKDAY_SCENES[index];
 
   if (receipt)
@@ -44,28 +42,15 @@ export default function DialogueShiftView(props: RoundProps) {
     );
 
   const recap = summarizeWorkdayStyle(day.balance);
-  const traces = day.topicTraces;
-  const encountered = DEFAULT_TOPICS.filter((t) => traces[t.id]).sort(
-    (a, b) => traces[b.id].score - traces[a.id].score,
-  );
   return (
-    <section className="narrow stack enter">
-      <RoundBar role={role} onExit={onExit} label="Dagens vägval" disabled={saving} />
-      <h1 tabIndex={-1} ref={title}>
-        {recap.title}
-      </h1>
+    <FinalBallot
+      round={ballot}
+      role={role}
+      bar={<RoundBar role={role} onExit={onExit} label="Dagens vägval" disabled={saving} />}
+    >
+      <h2>{recap.title}</h2>
       <p>{recap.summary}</p>
       <Chronicle day={day} />
-      <Ballot
-        topics={encountered}
-        traces={traces}
-        others={DEFAULT_TOPICS.filter((t) => !traces[t.id])}
-        role={role}
-        picks={picks}
-        setPicks={setPicks}
-        busy={saving}
-        onContinue={() => save(day.scenarioSignal)}
-      />
-    </section>
+    </FinalBallot>
   );
 }

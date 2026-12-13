@@ -360,3 +360,61 @@
     display: block;
   }
 }
+
+@media (min-width: 1041px) {
+  .top-topics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.meeting ol {
+  padding: 0;
+  margin: 16px 0;
+}
+.meeting li {
+  display: grid;
+  grid-template-columns: 6rem minmax(0, 1fr);
+  gap: 10px;
+  padding-block: 10px;
+  border-top: 1px solid var(--line);
+}
+.meeting b {
+  color: var(--teal);
+}
+.report .source {
+  flex-wrap: wrap;
+}
+@media print {
+  .top,
+  footer,
+  .skip,
+  .report button,
+  .report .compare,
+  .report .method,
+  .report .angles,
+  .report .takeaways,
+  .report .signals,
+  .report .role-bars {
+    display: none !important;
+  }
+  .report .top-topics,
+  .report .recommendation,
+  .report,
+  .report .meeting {
+    display: block;
+    box-shadow: none;
+  }
+  .report .meeting,
+  .recommendation {
+    break-inside: avoid;
+  }
+  .reading details::details-content {
+    content-visibility: visible;
+  }
+  .reading a::after {
+    content: attr(href);
+    display: block;
+  }
+  .report * {
+    animation: none !important;
+  }
+}

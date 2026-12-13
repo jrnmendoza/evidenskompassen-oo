@@ -3,9 +3,8 @@ import type { PastArticle } from '../types';
 export const PAST_ARTICLES: PastArticle[] = [
   {
     id: 'art-psych-safety',
-    title:
-      'Psychological Safety and Hierarchy in Operating Room Debriefing: Reflexive Thematic Analysis',
-    authors: 'Skegg E, McElroy C, Mudgway M, Hamill J',
+    title: 'Psychological Safety and Hierarchy in Operating Room Debriefing: Reflexive Thematic Analysis',
+    authors: 'McElroy C, Skegg E, Mudgway M et al.',
     journal: 'Journal of Surgical Research',
     year: 2024,
     discussedLabel: '17 nov',
@@ -20,7 +19,7 @@ export const PAST_ARTICLES: PastArticle[] = [
     id: 'art-tdf-teamwork',
     title:
       'Barriers and enablers to effective interprofessional teamwork in the operating room: A qualitative study using the Theoretical Domains Framework',
-    authors: 'Etherington C, Kitto S, Burns JK, et al.',
+    authors: 'Etherington C, Burns JK, Kitto S et al.',
     journal: 'PLOS ONE',
     year: 2021,
     discussedLabel: '24 mars',
@@ -48,9 +47,8 @@ export const PAST_ARTICLES: PastArticle[] = [
   },
   {
     id: 'art-postop-delirium',
-    title:
-      'Predictors and Sequelae of Postoperative Delirium in Geriatric Hip Fracture Patients',
-    authors: 'Haynes MS, Alder KD, Toiner S, et al.',
+    title: 'Predictors and Sequelae of Postoperative Delirium in Geriatric Hip Fracture Patients',
+    authors: 'Arshi A, Lai WC, Chen JB et al.',
     journal: 'Geriatric Orthopaedic Surgery & Rehabilitation',
     year: 2018,
     discussedLabel: '29 apr',
@@ -63,9 +61,8 @@ export const PAST_ARTICLES: PastArticle[] = [
   },
   {
     id: 'art-swedish-or-an',
-    title:
-      'A Phenomenographic Study of Swedish Nurse Anesthetists’ and OR Nurses’ Work Experiences',
-    authors: 'Svensk perioperativ studie',
+    title: 'A Phenomenographic Study of Swedish Nurse Anesthetists’ and OR Nurses’ Work Experiences',
+    authors: 'Nordström A, Wihlborg M',
     journal: 'AORN Journal',
     year: 2019,
     discussedLabel: 'Tidigare JC',
@@ -80,7 +77,7 @@ export const PAST_ARTICLES: PastArticle[] = [
     id: 'art-late-life-trauma',
     title:
       'Recovering from physical trauma in late life, a struggle to recapture autonomy: A grounded theory study',
-    authors: 'Journal of Advanced Nursing',
+    authors: 'Järbrink H, Forsberg A, Erhag HF et al.',
     journal: 'Journal of Advanced Nursing',
     year: 2024,
     discussedLabel: 'Tidigare JC',
@@ -95,7 +92,7 @@ export const PAST_ARTICLES: PastArticle[] = [
     id: 'art-or-ergonomics',
     title:
       'Interdisciplinary Operating Room Ergonomics Needs and Priorities: A Survey of Operating Room Staff',
-    authors: 'Mah A, Alam F, Larouche J, et al.',
+    authors: 'Mah A, Alam F, Larouche J et al.',
     journal: 'Annals of Surgery',
     year: 2026,
     discussedLabel: '19 maj',
