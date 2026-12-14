@@ -1,13 +1,37 @@
-import { ArrowLeft, Check } from 'lucide-react';
+import { ArrowLeft, BookOpen, Check } from 'lucide-react';
 import { TopicArt } from './TopicGraphic';
 import { SCENARIOS } from '../data/scenarios';
+import { getCandidate } from '../data/candidates';
+import { ArticleLinks } from './ArticleLinks';
+import type { RoundProps } from './PlayView';
 import { DEFAULT_TOPICS } from '../data/topics';
 import { useStep } from '../lib/useStep';
 import type { Selection } from '../lib/voting';
 
-interface ScenarioProps {
-  index: number;
+interface ReadingProps extends Pick<RoundProps, 'onArticles'> {
   answers: Record<string, string>;
+}
+
+export function ScenarioReadings({ answers, onArticles }: ReadingProps) {
+  return (
+    <ol className="scenario-readings">
+      {SCENARIOS.map((s) => {
+        const option = s.options.find((o) => o.id === answers[s.id]);
+        if (!option) return null;
+        return (
+          <li key={s.id}>
+            <strong>{option.label}</strong>
+            <p>{option.evidenceNote}</p>
+            <ArticleLinks study={getCandidate(option.candidateId)} onArticles={onArticles} />
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
+interface ScenarioProps extends ReadingProps {
+  index: number;
   picks: Selection;
   busy: boolean;
   onSelect: (id: string) => void;
@@ -15,7 +39,16 @@ interface ScenarioProps {
   onSubmit: () => void;
 }
 
-export function ScenarioRound({ index, answers, picks, busy, onSelect, onBack, onSubmit }: ScenarioProps) {
+export function ScenarioRound({
+  index,
+  answers,
+  picks,
+  busy,
+  onSelect,
+  onBack,
+  onSubmit,
+  onArticles,
+}: ScenarioProps) {
   const title = useStep(index);
   const scenario = SCENARIOS[index];
   return (
@@ -38,21 +71,28 @@ export function ScenarioRound({ index, answers, picks, busy, onSelect, onBack, o
           <h2>{scenario.question}</h2>
           {scenario.options.map((opt, i) => {
             const selected = answers[scenario.id] === opt.id;
+            const study = getCandidate(opt.candidateId);
             return (
-              <button
-                key={opt.id}
-                className="scenario-choice"
-                aria-pressed={selected}
-                onClick={() => onSelect(opt.id)}
-              >
-                <span className="letter" aria-hidden>
-                  {selected ? <Check size={16} /> : 'ABC'[i]}
-                </span>
-                <span>
-                  <strong>{opt.label}</strong>
-                  <span>{opt.detail}</span>
-                </span>
-              </button>
+              <div className="scenario-option" key={opt.id}>
+                <button className="scenario-choice" aria-pressed={selected} onClick={() => onSelect(opt.id)}>
+                  <span className="letter" aria-hidden>
+                    {selected ? <Check size={16} /> : 'ABC'[i]}
+                  </span>
+                  <span>
+                    <strong>{opt.label}</strong>
+                    <span>{opt.detail}</span>
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  className="scenario-paper text-button"
+                  aria-label={'Artikel om ' + opt.label.toLocaleLowerCase('sv') + ' i artikelbanken'}
+                  onClick={() => onArticles(study.topicId, study.pmid)}
+                >
+                  <BookOpen size={18} aria-hidden />
+                  Artikel
+                </button>
+              </div>
             );
           })}
         </>
@@ -71,12 +111,8 @@ export function ScenarioRound({ index, answers, picks, busy, onSelect, onBack, o
               </div>
             </div>
           ))}
-          <h2>Kliniska vinklar</h2>
-          <ol>
-            {SCENARIOS.map((s) => (
-              <li key={s.id}>{s.options.find((o) => o.id === answers[s.id])?.label}</li>
-            ))}
-          </ol>
+          <h2>Kliniska vinklar och relaterad forskning</h2>
+          <ScenarioReadings answers={answers} onArticles={onArticles} />
           <p>
             När du sparar skickas din roll, dina ämnesval och tre svar med ett slumpat id och en tidpunkt till
             Supabase. Spelvägen skickas inte. Administratören kan se röstetal även för små yrkesgrupper. Om

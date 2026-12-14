@@ -220,6 +220,24 @@ const articles = [
     discussionPrompt: 'Vilka studier gäller just hälar under operation och hur länge följdes patienterna?',
   },
   {
+    id: 'cand-38888365',
+    pmid: '38888365',
+    title: 'Positioning the surgical patient - roles, responsibilities and challenges. A qualitative study',
+    authors: 'Wevling A, Linqvist Leonardsen AC',
+    journal: 'J Adv Nurs',
+    year: 2025,
+    doi: '10.1111/jan.16278',
+    pubmedUrl: 'https://pubmed.ncbi.nlm.nih.gov/38888365/',
+    studyType: 'Kvalitativ intervjustudie',
+    topicId: 'positioning-safety',
+    focus: 'Ansvar vid positionering',
+    primaryRoles: ['op_ssk', 'an_ssk', 'usk'],
+    swedishSummary:
+      'På ett norskt sjukhus intervjuades 16 personer från fyra yrkesgrupper om positionering. De beskrev variation i hur teamet gjorde en andra kontroll, dokumenterade och gav återkoppling.',
+    discussionPrompt:
+      'Vem kontrollerar patientens läge när operationsbordet har ändrats, och hur får resten av teamet veta att kontrollen är gjord?',
+  },
+  {
     id: 'cand-41089633',
     pmid: '41089633',
     title:
@@ -456,6 +474,25 @@ const articles = [
     discussionPrompt: 'Hur definierades en fullständig rapport och vilka patientutfall följdes?',
   },
   {
+    id: 'cand-22773891',
+    pmid: '22773891',
+    title:
+      'Failures in communication and information transfer across the surgical care pathway: interview study',
+    authors: 'Nagpal K, Arora S, Vats A et al.',
+    journal: 'BMJ Qual Saf',
+    year: 2012,
+    doi: '10.1136/bmjqs-2012-000886',
+    pubmedUrl: 'https://pubmed.ncbi.nlm.nih.gov/22773891/',
+    studyType: 'Kvalitativ intervjustudie',
+    topicId: 'safe-surgery-handover',
+    focus: 'Rapport från vårdavdelning till operation',
+    primaryRoles: ['op_ssk', 'an_ssk', 'usk'],
+    swedishSummary:
+      'Tolv av 18 intervjuade medarbetare vid ett brittiskt sjukhus tog upp brister i rapporten från vårdavdelning till operation. Intervjuerna beskriver personalens erfarenheter. De visar inte hur ofta information saknas.',
+    discussionPrompt:
+      'Vilken information måste följa med om starttiden ändras, och vem bekräftar att den nått fram?',
+  },
+  {
     id: 'cand-37675871',
     pmid: '37675871',
     title:
@@ -526,6 +563,25 @@ const articles = [
     discussionPrompt:
       'Hur bygger vi upp teamtrygghet och rätt bemanning vid barninduktion och extubation i 1+1+1 (1 Op-ssk, 1 An-ssk och 1 USK på sal)?',
     focus: 'Barns luftväg',
+  },
+  {
+    id: 'cand-27101501',
+    pmid: '27101501',
+    title:
+      'Perioperative Respiratory Adverse Events in Pediatric Ambulatory Anesthesia: Development and Validation of a Risk Prediction Tool',
+    authors: 'Subramanyam R, Yeramaneni S, Hossain MM et al.',
+    journal: 'Anesth Analg',
+    year: 2016,
+    doi: '10.1213/ANE.0000000000001216',
+    pubmedUrl: 'https://pubmed.ncbi.nlm.nih.gov/27101501/',
+    studyType: 'Utveckling och validering av en riskmodell',
+    topicId: 'pediatric-ortho',
+    focus: 'Ålder och andningsbesvär vid barnanestesi',
+    primaryRoles: ['op_ssk', 'an_ssk', 'usk'],
+    swedishSummary:
+      'I data från 19 059 barn i öppenvård var ålder upp till och med tre år en av flera faktorer kopplade till andningsproblem under eller efter anestesi. Modellen hade begränsad förmåga att skilja mellan barn med och utan sådana händelser.',
+    discussionPrompt:
+      'Vilka skillnader finns mellan barnen i studien och dem vi möter på sal? Hur påverkar det vår tolkning av ålderns betydelse?',
   },
   {
     id: 'cand-41731413',
@@ -655,6 +711,26 @@ const articles = [
     swedishSummary:
       'Efter träning med rapportstödet SWITCH skattade operationssjuksköterskor sin tillfredsställelse, tilltro till den egna förmågan och prestation högre. Måtten var självrapporterade.',
     discussionPrompt: 'Vilken uppgift vill vi höra avlösaren bekräfta och hur skulle vi observera det?',
+  },
+  {
+    id: 'cand-31097486',
+    pmid: '31097486',
+    title:
+      'Tasks, multitasking and interruptions among the surgical team in an operating room: a prospective observational study',
+    authors: 'Göras C, Olin K, Unbeck M et al.',
+    journal: 'BMJ Open',
+    year: 2019,
+    doi: '10.1136/bmjopen-2018-026410',
+    pubmedUrl: 'https://pubmed.ncbi.nlm.nih.gov/31097486/',
+    studyType: 'Prospektiv observationsstudie',
+    topicId: 'workflow-roles',
+    focus: 'Uppgifter och avbrott på operationssal',
+    isSwedish: true,
+    primaryRoles: ['op_ssk', 'an_ssk', 'usk'],
+    swedishSummary:
+      'På ett svenskt sjukhus observerades operationssjuksköterskor, anestesisjuksköterskor och kirurger. Teamet utförde flera uppgifter samtidigt under nästan halva den observerade tiden. Utrustning var en vanlig anledning till avbrott.',
+    discussionPrompt:
+      'Vilka uppgifter kan ute-teamet ta över när flera saker händer samtidigt? Vad skulle en undersköterska lägga till i studiens beskrivning?',
   },
   {
     id: 'cand-34032660',
@@ -921,6 +997,25 @@ const articles = [
     swedishSummary:
       'I ett försök med 16 deltagare minskade axelbelastningen med cirka 14 procent och antalet lyft med 60 procent med flervåningsbord. Den högsta belastningen på ländryggen ökade samtidigt med cirka 15 procent.',
     discussionPrompt: 'Vilka moment avlastar axeln och när kan belastningen på ryggen öka?',
+  },
+  {
+    id: 'cand-32501251',
+    pmid: '32501251',
+    title:
+      'An ergonomic assessment of using laterally-tilting operating room tables and friction reducing devices for patient lateral transfers',
+    authors: 'Al-Qaisi SK, El Tannir A, Younan LA et al.',
+    journal: 'Appl Ergon',
+    year: 2020,
+    doi: '10.1016/j.apergo.2020.103122',
+    pubmedUrl: 'https://pubmed.ncbi.nlm.nih.gov/32501251/',
+    studyType: 'Simuleringsstudie med muskelmätning',
+    topicId: 'ergonomics-radiation',
+    focus: 'Sidoförflyttning från operationsbord',
+    primaryRoles: ['op_ssk', 'an_ssk', 'usk'],
+    swedishSummary:
+      'I en simulering med 32 studenter gav en glidbräda lägre upplevd ansträngning och lägre aktivitet i flera muskler än ett vanligt lakan. Förflyttningen tog något längre tid. Studien mätte inte arbetsskador.',
+    discussionPrompt:
+      'Hur skiljer sig våra förflyttningar av sövda patienter från studiens simulering? Vilka moment belastar personalen mest?',
   },
   {
     id: 'cand-33049927',

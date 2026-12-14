@@ -6,6 +6,7 @@ import type { Receipt } from '../lib/useResponses';
 import { fireCompletionConfetti } from '../lib/sound';
 import { useStep } from '../lib/useStep';
 import type { RoundProps } from './PlayView';
+import { ScenarioReadings } from './ScenarioRound';
 
 export function PlaySummary({
   receipt: initialReceipt,
@@ -94,6 +95,10 @@ export function PlaySummary({
             </button>
           </div>
         ))}
+      </section>
+      <section className="panel stack">
+        <h2>Dina kliniska vinklar och relaterad forskning</h2>
+        <ScenarioReadings answers={submission.scenarios} onArticles={onArticles} />
       </section>
     </section>
   );

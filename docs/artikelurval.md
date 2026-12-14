@@ -1,6 +1,6 @@
 # Läs först · Operation Ortopedi
 
-Redaktionellt urval för Journal Club, granskat 13 december 2026 och kompletterat 14 december. Totalt 64 PubMed-poster. Åtta tidigare diskussioner ligger i ett separat arkiv. Krupic med flera förekommer också som tidigare diskuterad bakgrund i artikelbanken. Artiklar om våldsutsatthet kan sökas separat.
+Redaktionellt urval för Journal Club, granskat 13 december 2026 och kompletterat 14 december. Totalt 69 PubMed-poster. Åtta tidigare diskussioner ligger i ett separat arkiv. Krupic med flera förekommer också som tidigare diskuterad bakgrund i artikelbanken. Artiklar om våldsutsatthet kan sökas separat.
 
 Urvalet utgår från frågans patientgrupp, insats, jämförelse, utfall och vårdmiljö. En närliggande intervju eller en mätstudie kan passa bättre för en arbetsfråga än en bred översikt. Bedömningen bygger på bibliografiska poster och tillgängliga abstract. Den är ingen systematisk översikt eller fullständig kvalitetsgranskning. Läs fulltexten före träffen och kontrollera bortfall, effektstorlek och överförbarhet. Följ gällande PM i det kliniska arbetet.
 
@@ -187,3 +187,19 @@ På svenska vårdenheter hade 4AT sensitivitet 70 procent och specificitet 92 pr
 **Diskutera**
 
 Hur kan vi fånga en förändring från patientens vanliga tillstånd och vad kan ett negativt resultat missa?
+
+## Läsförslag till de tre avslutande frågorna
+
+Varje alternativ har en egen artikel. Frågorna och deras svarsalternativ är oförändrade. Artiklarna ger underlag för samtal om vilka resultat som är relevanta för den egna verksamheten.
+
+| Klinisk vinkel | Läsförslag | Avgränsning |
+| --- | --- | --- |
+| Ansvar efter läggning | [Wevling och Linqvist Leonardsen, 2025](https://pubmed.ncbi.nlm.nih.gov/38888365/) | Intervjuer med fyra yrkesgrupper på ett norskt sjukhus |
+| Tryck mot huden | [Eberhardt med flera, 2021](https://pubmed.ncbi.nlm.nih.gov/33314605/) | Två förband jämförs på hälarna |
+| Ergonomi vid förflyttning | [Al-Qaisi med flera, 2020](https://pubmed.ncbi.nlm.nih.gov/32501251/) | Belastning vid simulerade sidoförflyttningar |
+| Törst under fastan | [Haas med flera, 2026](https://pubmed.ncbi.nlm.nih.gov/41257406/) | Pilotstudie med vuxna patienter med låg risk |
+| Rapport mellan enheter | [Nagpal med flera, 2012](https://pubmed.ncbi.nlm.nih.gov/22773891/) | Intervjuer om informationsöverföring, bland annat från vårdavdelning till operation |
+| Smärta efter amputation | [Abrishami med flera, 2025](https://pubmed.ncbi.nlm.nih.gov/41089633/) | Förebyggande insatser mot långvarig fantomsmärta |
+| Barnets trygghet | [Alalikhan med flera, 2026](https://pubmed.ncbi.nlm.nih.gov/41731413/) | Föräldranärvaro och oro vid sövning |
+| Barnets luftväg | [Subramanyam med flera, 2016](https://pubmed.ncbi.nlm.nih.gov/27101501/) | Ålder och andningsproblem vid anestesi i öppenvård |
+| Samarbete på sal | [Göras med flera, 2019](https://pubmed.ncbi.nlm.nih.gov/31097486/) | Arbetsuppgifter och avbrott på en svensk operationsavdelning. Ute-teamets uppgifter behöver diskuteras lokalt. |

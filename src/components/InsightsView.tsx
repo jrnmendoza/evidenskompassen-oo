@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { ArrowRight, Download, LockKeyhole, Printer, RefreshCw, Users } from 'lucide-react';
 import { ROLES } from '../data/roles';
 import { SCENARIOS } from '../data/scenarios';
+import { getCandidate } from '../data/candidates';
+import { Reference } from './ArticleLinks';
 import { DEFAULT_TOPICS } from '../data/topics';
 import { SAMPLE_REPORT } from '../data/sampleResponses';
 import { visibleTopics, MIN_GROUP_SIZE, ROLE_LEAD } from '../lib/analytics';
@@ -40,7 +42,7 @@ function Angles({ data }: { data: Report }) {
             {visible ? (
               s.options.map((o) => (
                 <div key={o.id} className="angle">
-                  <strong>{o.label}</strong>
+                  <Reference label={o.label} study={getCandidate(o.candidateId)} />
                   <span>
                     {counts[o.id]} av {total} ({Math.round((100 * counts[o.id]) / total)} %)
                   </span>

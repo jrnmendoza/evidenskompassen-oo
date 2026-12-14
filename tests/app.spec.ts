@@ -2,7 +2,8 @@ import { readFile } from 'node:fs/promises';
 import { test as base, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { DEFAULT_SYNC_CONFIG as config } from '../src/config';
-import { LEADS } from '../src/data/candidates';
+import { getCandidate, LEADS } from '../src/data/candidates';
+import { SCENARIOS } from '../src/data/scenarios';
 import { DEFAULT_TOPICS } from '../src/data/topics';
 import { SAMPLE_REPORT } from '../src/data/sampleResponses';
 
@@ -185,7 +186,7 @@ test('dialogue, branch references, undo, article return, direct questions and ma
       await checkPage(page);
       await page.getByRole('button', { name: /Visa i artikelbanken/ }).click();
       await expect(page.locator('.paper').first()).toContainText('PMID 39164036');
-      await expect(page.locator('article')).toHaveCount(5);
+      await expect(page.locator('article')).toHaveCount(6);
       await page.getByText('Spela', { exact: true }).click();
       await page.locator('.log-button').click();
       await expect(page.getByRole('dialog').locator('.own')).toHaveCount(2);
@@ -301,7 +302,7 @@ test('each scene in the material, supervision and follow-up route opens its own 
     if (i === 1) {
       await checkPage(page);
       await page.getByText('Återställ filter').click();
-      await expect(page.locator('.paper')).toHaveCount(64);
+      await expect(page.locator('.paper')).toHaveCount(69);
       await expect(page.locator('.paper[data-featured]')).toHaveCount(0);
     }
     await page.getByText('Spela', { exact: true }).click();
@@ -378,6 +379,78 @@ test('eight duels cover 15 topics, scenario back preserves votes and keyboard sh
   await expect(page.locator('.role-card')).toHaveCount(3);
 });
 
+test('all nine clinical article buttons open the right paper without picking an answer or voting', async ({
+  page,
+  backend,
+}) => {
+  await page.goto('/');
+  await page.locator('.role-card').first().click();
+  await page.locator('.modes button').last().click();
+  for (let n = 0; n < 8; n++) {
+    await expect(page.locator('.duel h1')).toContainText('Duell ' + (n + 1) + ' av 8');
+    await page.locator('.duel-option').first().click();
+  }
+  const rows = page.locator('.vote-row');
+  for (let n = 0; n < 3; n++) await rows.nth(n).locator('button').first().click();
+  await page.locator('.vote-actions .primary').click();
+  const options = page.locator('.scenario-option');
+  const review = page.locator('.scenario-readings li');
+  const backToGame = () => page.getByText('Spela', { exact: true }).click();
+  for (const [index, question] of SCENARIOS.entries()) {
+    await expect(options).toHaveCount(3);
+    for (const [j, option] of question.options.entries()) {
+      const card = options.nth(j);
+      const study = getCandidate(option.candidateId);
+      await expect(card).toContainText(option.label);
+      await card.getByRole('button', { name: /^Artikel om/ }).click();
+      const paper = page.locator('.paper[data-featured]');
+      await expect(paper.locator('h2')).toHaveText(study.title);
+      await expect(paper.locator('a').first()).toHaveAttribute('href', study.pubmedUrl);
+      await expect(paper.locator('.discussion')).toContainText(study.discussionPrompt);
+      await backToGame();
+      await expect(card).toContainText(option.label);
+      await expect(page.locator('.scenario-choice[aria-pressed=true]')).toHaveCount(0);
+    }
+    await options.nth(index).locator('.scenario-choice').click();
+  }
+  await expect(review).toHaveCount(3);
+  await checkPage(page);
+  await page.getByText('Tillbaka', { exact: true }).click();
+  await expect(options.last().locator('.scenario-choice')).toHaveAttribute('aria-pressed', 'true');
+  await options.first().locator('.scenario-choice').click();
+  const chosen = [SCENARIOS[0].options[0], SCENARIOS[1].options[1], SCENARIOS[2].options[0]];
+  for (const [i, answer] of chosen.entries()) {
+    await expect(review.nth(i)).toContainText(answer.label);
+    await expect(review.nth(i).locator('a')).toHaveAttribute(
+      'href',
+      getCandidate(answer.candidateId).pubmedUrl,
+    );
+  }
+  await review.nth(1).locator('button').click();
+  await expect(page.locator('.paper').first()).toContainText('PMID 22773891');
+  await backToGame();
+  await expect(page.locator('.scenario .vote-topic')).toHaveCount(3);
+  expect(backend.posts).toBe(0);
+  await page.getByText('Spara mitt svar').click();
+  await expect(page.locator('.thanks')).toBeVisible();
+  expect(backend.rows[0].scenarios).toEqual(
+    Object.fromEntries(SCENARIOS.map((q, i) => [q.id, chosen[i].id])),
+  );
+  await expect(review).toHaveCount(3);
+  for (const [i, answer] of chosen.entries()) {
+    await expect(review.nth(i)).toContainText(answer.evidenceNote);
+    await expect(review.nth(i).locator('a')).toHaveAttribute(
+      'href',
+      getCandidate(answer.candidateId).pubmedUrl,
+    );
+  }
+  await review.last().locator('button').click();
+  await expect(page.locator('.paper').first()).toContainText('PMID 41731413');
+  await backToGame();
+  await expect(page.locator('.thanks')).toBeVisible();
+  expect(backend.posts).toBe(1);
+});
+
 test('separate example data, cross-role filters, library search and archive', async ({ page, backend }) => {
   await page.goto('/');
   await page.getByText('Insikter', { exact: true }).click();
@@ -392,17 +465,19 @@ test('separate example data, cross-role filters, library search and archive', as
   await page.locator('.compare select').selectOption('focus');
   await page.locator('.compare > details > summary').first().click();
   await page.locator('.angles summary').first().click();
+  await expect(page.locator('.angles details').first().locator('a')).toHaveCount(3);
+  await expect(page.locator('.angles a').first()).toHaveAttribute('href', /38888365/);
   await checkPage(page);
   await page.getByText(/Visa riktiga svar/).click();
   await expect(page.locator('.empty')).toBeVisible();
   await page.getByText('Artiklar', { exact: true }).click();
-  await expect(page.locator('.paper')).toHaveCount(64);
+  await expect(page.locator('.paper')).toHaveCount(69);
   await page.getByRole('searchbox').fill('39164036');
   await expect(page.locator('.paper')).toHaveCount(1);
   await checkPage(page);
   await page.getByText('Återställ filter').click();
   await page.getByLabel('Svenska studier').check();
-  await expect(page.locator('.paper')).toHaveCount(10);
+  await expect(page.locator('.paper')).toHaveCount(11);
   await page.getByText(/Diskuterade \(/).click();
   await expect(page.locator('.paper')).toHaveCount(8);
   await checkPage(page);
@@ -694,6 +769,8 @@ test('admin requires a key, shows small groups and zero counts, and keeps public
   await page.getByRole('button', { name: 'Hela teamet', exact: true }).click();
   await expect(rows.first().locator('td b')).toHaveText(['0', '0', '1']);
   await page.locator('.admin-angles summary').first().click();
+  await expect(page.locator('.admin-angles a')).toHaveCount(9);
+  await expect(page.locator('.admin-angles a').first()).toHaveAttribute('href', /38888365/);
   await expect(page.locator('.admin-angles details').first().locator('strong')).toHaveText([
     '1 av 1',
     '0 av 1',

@@ -44,6 +44,7 @@ export default function DialogueShiftView(props: RoundProps) {
   const recap = summarizeWorkdayStyle(day.balance);
   return (
     <FinalBallot
+      onArticles={onArticles}
       round={ballot}
       role={role}
       bar={<RoundBar role={role} onExit={onExit} label="Dagens vägval" disabled={saving} />}

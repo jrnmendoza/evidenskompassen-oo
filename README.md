@@ -6,7 +6,7 @@ En mobilanpassad app för att välja ämnen till två Journal Club-träffar per 
 
 - **Spela**. Välj yrkesroll och följ fyra vägval i En dag på OO · Dialog, eller jämför alla 15 ämnen i åtta dueller. Båda sätten börjar med noll valda ämnen och ger upp till tre röster. Båda visar samma lista med 15 ämnen och tre frågor om kliniska vinklar. Endast dina uttryckliga val i slutet räknas. Granska svaren innan du sparar.
 - **Insikter**. Se antal röster och andelar per yrkesgrupp, hitta diskussionsfrågor och öppna artiklar i PubMed. Exempeldata visas separat och ingår aldrig i exporterna.
-- **Artiklar**. Sök lokalt bland 64 kandidatartiklar och åtta tidigare diskuterade artiklar. Du kan öppna fliken under en runda och sedan återgå via Spela. En omladdning avslutar den pågående rundan.
+- **Artiklar**. Sök lokalt bland 69 kandidatartiklar och åtta tidigare diskuterade artiklar. Du kan öppna fliken under en runda och sedan återgå via Spela. En omladdning avslutar den pågående rundan.
 
 ## En dag på OO · Dialog
 
@@ -19,6 +19,10 @@ Rörelser och gradvis visning av repliker följer enhetens inställning för min
 ## Snabbduellen
 
 Välj ett av två illustrerade ämnen genom att trycka på kortet eller använda vänsterpil och högerpil. Under de åtta duellerna kan du trycka på en liten bild för att ändra ett tidigare val. Under **Om ämnena** finns hela beskrivningarna. I sista duellen möter ämne 15 ditt val från första duellen. Öppna sammanfattningen för att läsa en artikel om varje valt ämne. Du röstar först efter duellerna. Inga ämnen är förvalda.
+
+## Kliniska vinklar
+
+Vid de tre avslutande frågorna finns en **Artikel**-knapp bredvid varje svar. Knappen öppnar en artikel i artikelbanken. Välj **Spela** för att gå tillbaka till samma fråga. För att välja ett svar trycker du på själva alternativet. Läsförslagen för dina tre svar finns också på granskningssidan och i bekräftelsen efter att du har sparat.
 
 ## Tolkning av svaren
 

@@ -1,4 +1,4 @@
-import { ArrowRight, BookOpen, ExternalLink, Gauge, HeartPulse, Leaf, Shield } from 'lucide-react';
+import { ArrowRight, BookOpen, Gauge, HeartPulse, Leaf, Shield } from 'lucide-react';
 import { getCandidate } from '../data/candidates';
 import type { RoundProps } from './PlayView';
 import {
@@ -8,7 +8,7 @@ import {
   type DialogueTurn2Choice,
   type WorkdayBalance,
 } from '../data/dialogueCampaign';
-import type { CandidateArticle } from '../types';
+import { ArticleLinks, Reference } from './ArticleLinks';
 
 const meters = [
   { key: 'patientCare', label: 'Patienten', Icon: Shield, color: '#0f6b6e' },
@@ -89,15 +89,6 @@ export function Choices<T extends Choice>({
 
 type ReadingProps = Pick<RoundProps, 'onArticles'> & { choice: DialogueTurn2Choice };
 
-function Reference({ study }: { study: CandidateArticle }) {
-  return (
-    <a className="link" href={study.pubmedUrl} target="_blank" rel="noopener noreferrer">
-      {study.authors.split(',')[0]} ({study.year}) · PubMed <ExternalLink size={15} aria-hidden />
-      <span className="sr"> {study.title}, ny flik</span>
-    </a>
-  );
-}
-
 function Reading({ choice, onArticles, recap }: ReadingProps & { recap?: boolean }) {
   const study = getCandidate(choice.candidateId);
   const companion = choice.companionId && getCandidate(choice.companionId);
@@ -109,13 +100,7 @@ function Reading({ choice, onArticles, recap }: ReadingProps & { recap?: boolean
       </h3>
       {!recap && <p>{study.swedishSummary}</p>}
       <p>{choice.evidenceNote}</p>
-      <div className="row">
-        <Reference study={study} />
-        <button type="button" className="text-button" onClick={() => onArticles(study.topicId, study.pmid)}>
-          Visa i artikelbanken <ArrowRight size={15} aria-hidden />
-          <span className="sr"> {study.title}</span>
-        </button>
-      </div>
+      <ArticleLinks study={study} onArticles={onArticles} />
       {companion && (
         <div className="companion">
           <button

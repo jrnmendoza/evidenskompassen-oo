@@ -80,7 +80,7 @@ export default function TopicDuel(props: RoundProps) {
     );
   if (round === total)
     return (
-      <FinalBallot round={ballot} role={props.role} bar={bar}>
+      <FinalBallot onArticles={props.onArticles} round={ballot} role={props.role} bar={bar}>
         <p>Välj ett ämne för att se artikeln i artikelbanken.</p>
         {reading}
         <button className="text-button" onClick={undo}>

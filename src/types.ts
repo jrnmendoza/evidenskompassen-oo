@@ -37,22 +37,6 @@ export interface TopicCard {
   isCustom?: boolean;
 }
 
-export interface ScenarioOption {
-  id: string;
-  label: string;
-  detail: string;
-  focusTag: string;
-}
-
-export interface ScenarioDilemma {
-  id: string;
-  topicId: string;
-  title: string;
-  situation: string;
-  question: string;
-  options: ScenarioOption[];
-}
-
 export interface PastArticle {
   id: string;
   title: string;

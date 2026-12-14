@@ -5,15 +5,15 @@ import { useStep } from '../lib/useStep';
 import { Ballot } from './Ballot';
 import { ScenarioRound } from './ScenarioRound';
 import type { useRound } from './Round';
-import type { RoleId } from '../types';
+import type { RoundProps } from './PlayView';
 
 export function FinalBallot({
   role,
   round,
   children,
   bar,
-}: {
-  role: RoleId;
+  onArticles,
+}: Pick<RoundProps, 'role' | 'onArticles'> & {
   round: ReturnType<typeof useRound>;
   children: ReactNode;
   bar: ReactNode;
@@ -48,6 +48,7 @@ export function FinalBallot({
         </>
       ) : (
         <ScenarioRound
+          onArticles={onArticles}
           index={question}
           answers={answers}
           picks={picks}

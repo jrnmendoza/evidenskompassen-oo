@@ -2,6 +2,7 @@ import { DUEL_CARDS } from '../src/data/duelCards';
 import { test, expect } from '@playwright/test';
 import { WORKDAY_SCENES, buildWorkdayConsequences } from '../src/data/dialogueCampaign';
 import { CANDIDATE_ARTICLES, getCandidate, LEADS } from '../src/data/candidates';
+import { SCENARIOS } from '../src/data/scenarios';
 import { DEFAULT_TOPICS } from '../src/data/topics';
 import { SAMPLE_REPORT } from '../src/data/sampleResponses';
 import {
@@ -18,8 +19,8 @@ test('all 24 endings preserve their own matching research and scope notes withou
   const topics = new Set(DEFAULT_TOPICS.map((t) => t.id));
   const studies = new Set(CANDIDATE_ARTICLES.map((c) => c.id));
   expect(topics.size).toBe(15);
-  expect(studies.size).toBe(64);
-  expect(new Set(CANDIDATE_ARTICLES.map((c) => c.pmid)).size).toBe(64);
+  expect(studies.size).toBe(69);
+  expect(new Set(CANDIDATE_ARTICLES.map((c) => c.pmid)).size).toBe(69);
   for (const article of CANDIDATE_ARTICLES) {
     expect(article.id).toBe('cand-' + article.pmid);
     expect(article.pubmedUrl).toBe('https://pubmed.ncbi.nlm.nih.gov/' + article.pmid + '/');
@@ -81,6 +82,37 @@ test('each possible four-scene route keeps the articles from the chosen branches
   expect(routes).toHaveLength(1296);
   for (const { day, selected } of routes) {
     expect(buildWorkdayConsequences(day).map(({ choice }) => choice.candidateId)).toEqual(selected);
+  }
+});
+
+test('each of the nine clinical answers keeps its ballot ID and its own verified article', () => {
+  const papers: Record<string, string> = {
+    'pos-roles': '38888365',
+    'pos-nerve-skin': '33314605',
+    'pos-ergo-materials': '32501251',
+    'prep-fasting-thirst': '41257406',
+    'prep-ward-handover': '22773891',
+    'prep-pain-amputation': '41089633',
+    'ped-calm-hypothermia': '41731413',
+    'ped-airway-safety': '27101501',
+    'ped-workflow-team': '31097486',
+  };
+  expect(SCENARIOS.map((s) => s.id)).toEqual([
+    'scen-positioning',
+    'scen-fasting-prep',
+    'scen-pediatric-team',
+  ]);
+  expect(SCENARIOS.flatMap((s) => s.options.map((o) => o.id))).toEqual(Object.keys(papers));
+  for (const scenario of SCENARIOS) {
+    expect(scenario.options).toHaveLength(3);
+    for (const answer of scenario.options) {
+      const article = getCandidate(answer.candidateId);
+      expect(article.pmid).toBe(papers[answer.id]);
+      expect(article.pubmedUrl).toBe('https://pubmed.ncbi.nlm.nih.gov/' + papers[answer.id] + '/');
+      expect(article.swedishSummary.trim()).not.toBe('');
+      expect(article.discussionPrompt.trim()).not.toBe('');
+      expect(answer.evidenceNote.trim()).not.toBe('');
+    }
   }
 });
 

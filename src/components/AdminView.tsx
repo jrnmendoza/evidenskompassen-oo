@@ -3,6 +3,8 @@ import { ArrowLeft, ArrowRight, KeyRound, LockKeyhole, RefreshCw, ShieldCheck } 
 import { DEFAULT_TOPICS } from '../data/topics';
 import { ROLES } from '../data/roles';
 import { SCENARIOS } from '../data/scenarios';
+import { getCandidate } from '../data/candidates';
+import { Reference } from './ArticleLinks';
 import { amount, fetchAdminReport, type AdminReport, type Scope } from '../lib/admin';
 import { useStep } from '../lib/useStep';
 import { TopicArt } from './TopicGraphic';
@@ -141,7 +143,7 @@ function Results({ report }: { report: AdminReport }) {
               <summary>{s.title}</summary>
               {s.options.map((option) => (
                 <div key={option.id}>
-                  <span>{option.label}</span>
+                  <Reference label={option.label} study={getCandidate(option.candidateId)} />
                   <strong>
                     {report.angles[s.id]?.[option.id] ?? 0} av {report.direct}
                   </strong>
