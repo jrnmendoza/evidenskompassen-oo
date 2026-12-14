@@ -10,15 +10,19 @@ import '../styles/archive.css';
 const topicById = new Map(DEFAULT_TOPICS.map((topic) => [topic.id, topic]));
 type Article = CandidateArticle | PastArticle;
 
-function Paper({ article }: { article: Article }) {
+function Paper({ article, featured = false }: { article: Article; featured?: boolean }) {
   const candidate = 'pmid' in article;
   return (
-    <article className="paper card">
+    <article className="paper card" data-featured={featured || undefined}>
       <div className="paper-info">
         <div className="article-topic">
           {candidate ? (
             <>
-              {LEADS[article.topicId] === article.pmid ? 'Läs först · ' : ''}
+              {featured
+                ? 'Från ditt vägval · '
+                : LEADS[article.topicId] === article.pmid
+                  ? 'Läs först · '
+                  : ''}
               {article.focus ?? topicById.get(article.topicId)?.title}
             </>
           ) : (
@@ -87,7 +91,13 @@ function Paper({ article }: { article: Article }) {
   );
 }
 
-export default function ArchiveView({ initialTopicId }: { initialTopicId: string }) {
+export default function ArchiveView({
+  initialTopicId,
+  initialPmid,
+}: {
+  initialTopicId: string;
+  initialPmid?: string;
+}) {
   const [past, setPast] = useState(false);
   const [topic, setTopic] = useState(initialTopicId);
   const [pillar, setPillar] = useState('all');
@@ -123,6 +133,11 @@ export default function ArchiveView({ initialTopicId }: { initialTopicId: string
     }
     return terms.join(' ').toLocaleLowerCase('sv').includes(search);
   });
+  // Keep the story paper within the same filters and totals as the rest of the bank.
+  const featured =
+    !past && topic === initialTopicId && initialPmid
+      ? visible.find((article) => 'pmid' in article && article.pmid === initialPmid)
+      : undefined;
   return (
     <section className="library stack enter">
       <div className="row page-title">
@@ -146,6 +161,7 @@ export default function ArchiveView({ initialTopicId }: { initialTopicId: string
         ”Läs först” markerar en artikel som passar den avgränsade frågan. Övriga artiklar ger andra
         perspektiv. Urvalet är ett diskussionsunderlag, inte en systematisk genomgång eller ett kliniskt PM.
       </p>
+      {featured && <Paper article={featured} featured />}
       <div className="panel filters">
         <label>
           Sök i artikelbanken
@@ -216,9 +232,11 @@ export default function ArchiveView({ initialTopicId }: { initialTopicId: string
         <p className="panel">Inga artiklar matchar ditt urval. Ändra sökningen eller återställ filtren.</p>
       )}
       {!past && topicById.has(topic) && <p className="panel">{topicById.get(topic)?.subtitle}</p>}
-      {visible.map((article) => (
-        <Paper key={article.id} article={article} />
-      ))}
+      {visible
+        .filter((article) => article !== featured)
+        .map((article) => (
+          <Paper key={article.id} article={article} />
+        ))}
       {!past && (
         <p className="small">
           Artikeluppgifterna är kontrollerade mot PubMed. Tillgång till fulltext kan kräva sjukhusets

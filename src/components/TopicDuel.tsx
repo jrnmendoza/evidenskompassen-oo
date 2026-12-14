@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { RotateCcw } from 'lucide-react';
+import { ArrowRight, BookOpen, RotateCcw } from 'lucide-react';
+import { LEADS } from '../data/candidates';
 import { DEFAULT_TOPICS } from '../data/topics';
 import { playChoose, playTap, prefersReducedMotion } from '../lib/sound';
 import type { TopicCard } from '../types';
@@ -50,15 +51,38 @@ export default function TopicDuel(props: RoundProps) {
     revise(winners.slice(0, -1));
   }
 
-  if (receipt) return <PlaySummary {...props} receipt={receipt} />;
+  const reading = (
+    <ol className="duel-reading">
+      {winners.map((topic, i) => (
+        <li key={i}>
+          <button
+            type="button"
+            className="text-button"
+            onClick={() => props.onArticles(topic.id, LEADS[topic.id])}
+          >
+            <BookOpen size={16} aria-hidden />
+            <span className="sr">Visa i artikelbanken </span>
+            {topic.title}
+            <ArrowRight size={16} aria-hidden />
+          </button>
+        </li>
+      ))}
+    </ol>
+  );
+  if (receipt)
+    return (
+      <PlaySummary {...props} receipt={receipt}>
+        <details className="panel round-history">
+          <summary>Artiklar från dina åtta dueller</summary>
+          {reading}
+        </details>
+      </PlaySummary>
+    );
   if (round === total)
     return (
       <FinalBallot round={ballot} role={props.role} bar={bar}>
-        <ol>
-          {winners.map((t, i) => (
-            <li key={i}>{t.title}</li>
-          ))}
-        </ol>
+        <p>Välj ett ämne för att se artikeln i artikelbanken.</p>
+        {reading}
         <button className="text-button" onClick={undo}>
           <RotateCcw size={16} aria-hidden />
           Gör om sista duellen

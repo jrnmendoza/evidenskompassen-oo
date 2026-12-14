@@ -18,7 +18,7 @@ export const LEADS: Record<string, string> = {
   'recovery-oncall': '38581363',
   'geriatric-delirium': '34663229',
 };
-export const CANDIDATE_ARTICLES: CandidateArticle[] = [
+const articles = [
   {
     id: 'cand-41257406',
     pmid: '41257406',
@@ -50,6 +50,7 @@ export const CANDIDATE_ARTICLES: CandidateArticle[] = [
     pubmedUrl: 'https://pubmed.ncbi.nlm.nih.gov/38741693/',
     studyType: 'Översiktsartikel',
     topicId: 'fasting-thirst-prep',
+    focus: 'Långa fastetider före operation',
     primaryRoles: ['an_ssk', 'op_ssk', 'usk'],
     swedishSummary:
       'Författarna beskriver långa fastetider och organisatoriska hinder. De efterlyser studier av säkerheten vid kortare vätskefasta.',
@@ -67,6 +68,7 @@ export const CANDIDATE_ARTICLES: CandidateArticle[] = [
     pubmedUrl: 'https://pubmed.ncbi.nlm.nih.gov/38187936/',
     studyType: 'Kvalitetsprojekt',
     topicId: 'fasting-thirst-prep',
+    focus: 'Patienters erfarenheter av vätskefasta',
     primaryRoles: ['an_ssk', 'usk', 'op_ssk'],
     swedishSummary:
       'Patienterna var redan mycket nöjda. Efter införandet av Sip til Send förbättrades fördelningen av svar, medan medianen låg kvar på 4 av 4.',
@@ -193,6 +195,7 @@ export const CANDIDATE_ARTICLES: CandidateArticle[] = [
     pubmedUrl: 'https://pubmed.ncbi.nlm.nih.gov/39884798/',
     studyType: 'Översiktsartikel',
     topicId: 'positioning-safety',
+    focus: 'Tryckskador under operation',
     primaryRoles: ['op_ssk', 'usk', 'an_ssk'],
     swedishSummary:
       'Översikten beskriver hur patientens förutsättningar, ingreppets längd och förhållanden på sal kan påverka risken för tryckskada.',
@@ -228,6 +231,7 @@ export const CANDIDATE_ARTICLES: CandidateArticle[] = [
     pubmedUrl: 'https://pubmed.ncbi.nlm.nih.gov/41089633/',
     studyType: 'Systematisk översikt & metaanalys',
     topicId: 'amputation-gabapentin',
+    focus: 'Förebyggande av långvarig fantomsmärta',
     primaryRoles: ['an_ssk', 'op_ssk'],
     swedishSummary:
       'Översikten omfattar flera förebyggande behandlingar. Underlaget ger inget tydligt stöd för att gabapentin förebygger långvarig fantomsmärta. Studierna är små och resultaten osäkra.',
@@ -245,6 +249,7 @@ export const CANDIDATE_ARTICLES: CandidateArticle[] = [
     pubmedUrl: 'https://pubmed.ncbi.nlm.nih.gov/41041431/',
     studyType: 'Systematisk översikt',
     topicId: 'amputation-gabapentin',
+    focus: 'Fantomsmärta efter benamputation',
     primaryRoles: ['an_ssk', 'op_ssk', 'usk'],
     swedishSummary:
       'Översikten beskriver flera kirurgiska och andra insatser. För gabapentin behöver vi granska vilka patienter som studerats och när smärtan mättes.',
@@ -498,6 +503,7 @@ export const CANDIDATE_ARTICLES: CandidateArticle[] = [
     pubmedUrl: 'https://pubmed.ncbi.nlm.nih.gov/35075716/',
     studyType: 'Systematisk översikt & metaanalys',
     topicId: 'pediatric-ortho',
+    focus: 'Lek som avledning vid sövning',
     primaryRoles: ['an_ssk', 'usk', 'op_ssk'],
     swedishSummary:
       'I en översikt av 26 studier med totalt 2 525 barn var lekbaserad avledning förknippad med lägre skattad oro hos barn vid anestesiinduktion.',
@@ -569,6 +575,7 @@ export const CANDIDATE_ARTICLES: CandidateArticle[] = [
     pubmedUrl: 'https://pubmed.ncbi.nlm.nih.gov/40503604/',
     studyType: 'IPD-metaanalys',
     topicId: 'infection-implants',
+    focus: 'Dörröppningar och infektion',
     primaryRoles: ['op_ssk', 'usk', 'an_ssk'],
     swedishSummary:
       'En sammanvägning av observationsdata från 4 412 patienter fann ett svagt samband mellan fler dörröppningar och infektion (OR 1,012 per extra öppning per timme). Tillförlitligheten var mycket låg.',
@@ -731,6 +738,7 @@ export const CANDIDATE_ARTICLES: CandidateArticle[] = [
     pubmedUrl: 'https://pubmed.ncbi.nlm.nih.gov/39189845/',
     studyType: 'Klinisk översikt',
     topicId: 'psych-safety',
+    focus: 'Att våga säga till på sal',
     primaryRoles: ['op_ssk', 'an_ssk', 'usk'],
     swedishSummary:
       'Artikeln diskuterar hur bristande teamkännedom och invanda avsteg kan göra det svårt att säga ifrån, samt hur teamet kan träna på att lyfta risker.',
@@ -808,6 +816,25 @@ export const CANDIDATE_ARTICLES: CandidateArticle[] = [
       'Vid handkirurgi jämfördes avfall och kostnad för olika materialset och arbetssätt. Ett mindre grundset gav mindre avfall. Skillnader i anestesi och ingrepp behöver beaktas.',
     discussionPrompt:
       'Hur skulle vi följa både kasserat material och extra hämtningar vid jämförbara ingrepp?',
+  },
+  {
+    id: 'cand-40767307',
+    pmid: '40767307',
+    title:
+      'Quantifying Solid Waste Production and Sustainability Barriers in Pediatric Orthopaedic Surgery: A Mixed-methods Study',
+    authors: 'Nosrat C, Swarup I',
+    journal: 'J Pediatr Orthop',
+    year: 2026,
+    doi: '10.1097/BPO.0000000000003076',
+    pubmedUrl: 'https://pubmed.ncbi.nlm.nih.gov/40767307/',
+    studyType: 'Avfallsmätning och personalenkät',
+    topicId: 'green-or-materials',
+    focus: 'Materialsvinn vid barnortopedi',
+    primaryRoles: ['op_ssk', 'usk', 'an_ssk'],
+    swedishSummary:
+      'Forskarna vägde avfall vid 20 barnortopediska ingrepp på två sjukhus. I en enkät med 13 svar lyfte personalen fram att material ibland öppnades i onödan.',
+    discussionPrompt:
+      'Vilket material öppnar vi ofta utan att använda det? Hur kan vi mäta både svinn och väntetid om vi ändrar våra förberedelser?',
   },
   {
     id: 'cand-35487421',
@@ -907,6 +934,7 @@ export const CANDIDATE_ARTICLES: CandidateArticle[] = [
     pubmedUrl: 'https://pubmed.ncbi.nlm.nih.gov/33049927/',
     studyType: 'Klinisk interventionsstudie',
     topicId: 'ergonomics-radiation',
+    focus: 'Ergonomiutbildning för operationspersonal',
     primaryRoles: ['op_ssk', 'usk', 'an_ssk'],
     swedishSummary:
       'I en studie av 74 medarbetare vid två sjukhus rapporterades skillnader i belastningsbesvär efter ergonomiutbildning. Resultaten behöver tolkas med hänsyn till att sjukhusen skilde sig åt.',
@@ -977,6 +1005,7 @@ export const CANDIDATE_ARTICLES: CandidateArticle[] = [
     pubmedUrl: 'https://pubmed.ncbi.nlm.nih.gov/38187220/',
     studyType: 'Scoping review',
     topicId: 'supervision-rotation',
+    focus: 'Stöd till nya kollegor på operation',
     primaryRoles: ['op_ssk', 'an_ssk', 'usk'],
     swedishSummary:
       'Översikten beskriver introduktionsprogram för nya kollegor på operation. Av 25 publikationer var två originalstudier och 23 diskussionsartiklar. Effekterna är otillräckligt undersökta.',
@@ -1014,6 +1043,7 @@ export const CANDIDATE_ARTICLES: CandidateArticle[] = [
     studyType: 'Svensk enkätstudie',
     isSwedish: true,
     topicId: 'recovery-oncall',
+    focus: 'Kort vila mellan arbetspass',
     primaryRoles: ['op_ssk', 'an_ssk', 'usk'],
     swedishSummary:
       'I den svenska enkäten uppgav 80 procent att de sov för lite vid kort dygnsvila och 72 procent att de var trötta på dagen. Vissa arbetsmoment upplevdes som enklare. Risken för misstag var självskattad.',
@@ -1149,7 +1179,15 @@ export const CANDIDATE_ARTICLES: CandidateArticle[] = [
     discussionPrompt: 'Hur tar vi upp oro för ett barn enligt våra lokala rutiner?',
     focus: 'Barn som far illa',
   },
-];
+] as const satisfies CandidateArticle[];
+
+// Derive the permitted story references from the bank itself.
+export type CandidateId = (typeof articles)[number]['id'];
+export const CANDIDATE_ARTICLES: CandidateArticle[] = articles;
+const byId = new Map(articles.map((article) => [article.id, article]));
+export function getCandidate(id: CandidateId): CandidateArticle {
+  return byId.get(id)!;
+}
 
 export function getCandidatesForTopic(topicId: string): CandidateArticle[] {
   return CANDIDATE_ARTICLES.filter((c) => c.topicId === topicId);

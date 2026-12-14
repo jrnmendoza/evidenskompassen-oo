@@ -14,7 +14,6 @@ export function startDay(role: RoleId): DialogueState {
     role,
     balance: INITIAL_WORKDAY_BALANCE,
     flags: {},
-    sceneCandidates: {},
     sceneOutcomes: {},
   };
 }
@@ -33,7 +32,6 @@ export function applyChoice(
   for (const flag of choice.setFlags ?? []) flags[flag] = true;
   const next = { ...previous, balance, flags };
   if ('closingReply' in choice) {
-    next.sceneCandidates = { ...previous.sceneCandidates, [scene.id]: choice.candidateId };
     next.sceneOutcomes = { ...previous.sceneOutcomes, [scene.id]: choice };
   }
   return next;

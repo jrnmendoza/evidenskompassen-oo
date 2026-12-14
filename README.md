@@ -6,17 +6,19 @@ En mobilanpassad app för att välja ämnen till två Journal Club-träffar per 
 
 - **Spela**. Välj yrkesroll och följ fyra vägval i En dag på OO · Dialog, eller jämför alla 15 ämnen i åtta dueller. Båda sätten börjar med noll valda ämnen och ger upp till tre röster. Båda visar samma lista med 15 ämnen och tre frågor om kliniska vinklar. Endast dina uttryckliga val i slutet räknas. Granska svaren innan du sparar.
 - **Insikter**. Se antal röster och andelar per yrkesgrupp, hitta diskussionsfrågor och öppna artiklar i PubMed. Exempeldata visas separat och ingår aldrig i exporterna.
-- **Artiklar**. Sök lokalt bland 63 kandidatartiklar och åtta tidigare diskuterade artiklar. Du kan öppna fliken under en runda och sedan återgå via Spela. En omladdning avslutar den pågående rundan.
+- **Artiklar**. Sök lokalt bland 64 kandidatartiklar och åtta tidigare diskuterade artiklar. Du kan öppna fliken under en runda och sedan återgå via Spela. En omladdning avslutar den pågående rundan.
 
 ## En dag på OO · Dialog
 
 I varje scen möter du patienten eller kollegorna och gör två val. Tryck i textrutan för nästa replik. Med tangentbordet fungerar även högerpil, Enter och mellanslag när repliken är i fokus. Vänsterpil går bakåt i samtalet. Öppna **Samtal** för att läsa om situationen och de repliker du har sett. **Ångra val** tar tillbaka det senaste beslutet och återställer balansen. När du går till nästa scen ligger dina tidigare vägval fast.
 
+Efter varje scen visas forskning om en fråga i ditt vägval. **Visa i artikelbanken** öppnar den aktuella artikeln med svensk sammanfattning och diskussionsfråga. **Läs också** ger ett kompletterande perspektiv när det finns. Du hittar samma artiklar i sammanfattningen både före och efter röstningen. Berättelsen är fiktiv. Texten vid varje artikel förklarar vad studien kan säga om situationen.
+
 Rörelser och gradvis visning av repliker följer enhetens inställning för minskad rörelse. Ljud är avstängt från början.
 
 ## Snabbduellen
 
-Välj ett av två illustrerade ämnen genom att trycka på kortet eller använda vänsterpil och högerpil. Under de åtta duellerna kan du trycka på en liten bild för att ändra ett tidigare val. Under **Om ämnena** finns hela beskrivningarna. I sista duellen möter ämne 15 ditt val från första duellen. Du röstar först efter duellerna. Inga ämnen är förvalda.
+Välj ett av två illustrerade ämnen genom att trycka på kortet eller använda vänsterpil och högerpil. Under de åtta duellerna kan du trycka på en liten bild för att ändra ett tidigare val. Under **Om ämnena** finns hela beskrivningarna. I sista duellen möter ämne 15 ditt val från första duellen. Öppna sammanfattningen för att läsa en artikel om varje valt ämne. Du röstar först efter duellerna. Inga ämnen är förvalda.
 
 ## Tolkning av svaren
 

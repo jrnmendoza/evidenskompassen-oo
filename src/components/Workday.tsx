@@ -1,5 +1,6 @@
-import { ArrowRight, BookOpen, ExternalLink, Gauge, HeartPulse, Leaf, Scale, Shield } from 'lucide-react';
-import { CANDIDATE_ARTICLES } from '../data/candidates';
+import { ArrowRight, BookOpen, ExternalLink, Gauge, HeartPulse, Leaf, Shield } from 'lucide-react';
+import { getCandidate } from '../data/candidates';
+import type { RoundProps } from './PlayView';
 import {
   buildWorkdayConsequences,
   type DialogueState,
@@ -86,8 +87,7 @@ export function Choices<T extends Choice>({
   );
 }
 
-const candidates = new Map(CANDIDATE_ARTICLES.map((c) => [c.id, c]));
-const reflection = 'Klinisk reflektion · inget enkelt forskningsfacit';
+type ReadingProps = Pick<RoundProps, 'onArticles'> & { choice: DialogueTurn2Choice };
 
 function Reference({ study }: { study: CandidateArticle }) {
   return (
@@ -98,15 +98,42 @@ function Reference({ study }: { study: CandidateArticle }) {
   );
 }
 
-export function Outcome({
-  choice,
-  onArticles,
-}: {
-  choice: DialogueTurn2Choice;
-  onArticles: (id: string) => void;
-}) {
-  const study = candidates.get(choice.candidateId ?? '');
-  const companion = candidates.get(choice.companionId ?? '');
+function Reading({ choice, onArticles, recap }: ReadingProps & { recap?: boolean }) {
+  const study = getCandidate(choice.candidateId);
+  const companion = choice.companionId && getCandidate(choice.companionId);
+  return (
+    <div className="evidence">
+      <h3>
+        <BookOpen size={18} aria-hidden />
+        <span>Relaterad forskning · {study.focus ?? study.studyType}</span>
+      </h3>
+      {!recap && <p>{study.swedishSummary}</p>}
+      <p>{choice.evidenceNote}</p>
+      <div className="row">
+        <Reference study={study} />
+        <button type="button" className="text-button" onClick={() => onArticles(study.topicId, study.pmid)}>
+          Visa i artikelbanken <ArrowRight size={15} aria-hidden />
+          <span className="sr"> {study.title}</span>
+        </button>
+      </div>
+      {companion && (
+        <div className="companion">
+          <button
+            type="button"
+            className="text-button"
+            onClick={() => onArticles(companion.topicId, companion.pmid)}
+          >
+            <span>Läs också · {companion.focus ?? companion.studyType}</span>
+            <ArrowRight size={15} aria-hidden />
+          </button>
+          <Reference study={companion} />
+        </div>
+      )}
+    </div>
+  );
+}
+
+export function Outcome({ choice, onArticles }: ReadingProps) {
   return (
     <section className="outcome enter">
       <h2 id="outcome-title" tabIndex={-1}>
@@ -122,46 +149,26 @@ export function Outcome({
           <p>{choice.tradeoffNote}</p>
         </div>
       </div>
-      <div className="evidence">
-        <h3>
-          {study ? <BookOpen size={18} aria-hidden /> : <Scale size={18} aria-hidden />}
-          {study ? 'Relaterad forskning' : reflection}
-        </h3>
-        {study && <p>{study.swedishSummary}</p>}
-        <p>{choice.evidenceNote}</p>
-        {study && (
-          <div className="row">
-            <Reference study={study} />
-            {companion && (
-              <span>
-                Jämför med <Reference study={companion} />
-              </span>
-            )}
-            <button className="text-button" onClick={() => onArticles(study.topicId)}>
-              Fler artiklar <ArrowRight size={15} aria-hidden />
-            </button>
-          </div>
-        )}
-      </div>
+      <Reading choice={choice} onArticles={onArticles} />
     </section>
   );
 }
 
-export function Chronicle({ day }: { day: DialogueState }) {
+export function Chronicle({ day, onArticles }: Pick<RoundProps, 'onArticles'> & { day: DialogueState }) {
   return (
     <details className="panel chronicle">
-      <summary>Dagens fyra vägval och reflektioner</summary>
+      <summary>Dagens fyra vägval och relaterad forskning</summary>
       <Balance balance={day.balance} />
-      {buildWorkdayConsequences(day).map((item) => {
-        const study = candidates.get(item.candidateId ?? '');
-        return (
-          <div key={item.title}>
-            <h2>{item.title}</h2>
-            <p>{item.text}</p>
-            {study ? <Reference study={study} /> : <strong>{reflection}</strong>}
-          </div>
-        );
-      })}
+      {buildWorkdayConsequences(day).map(({ title, choice }) => (
+        <div key={choice.id}>
+          <h2>{title}</h2>
+          <strong>{choice.label}</strong>
+          <p>
+            {choice.protectedNote} {choice.tradeoffNote}
+          </p>
+          <Reading choice={choice} onArticles={onArticles} recap />
+        </div>
+      ))}
     </details>
   );
 }

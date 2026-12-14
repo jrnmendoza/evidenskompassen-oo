@@ -1,7 +1,7 @@
 import { DUEL_CARDS } from '../src/data/duelCards';
 import { test, expect } from '@playwright/test';
 import { WORKDAY_SCENES, buildWorkdayConsequences } from '../src/data/dialogueCampaign';
-import { CANDIDATE_ARTICLES, LEADS } from '../src/data/candidates';
+import { CANDIDATE_ARTICLES, getCandidate, LEADS } from '../src/data/candidates';
 import { DEFAULT_TOPICS } from '../src/data/topics';
 import { SAMPLE_REPORT } from '../src/data/sampleResponses';
 import {
@@ -14,26 +14,29 @@ import { startDay, applyChoice } from '../src/lib/workday';
 import { toggleVote, completeVotes } from '../src/lib/voting';
 import type { GameSubmission, RoleId } from '../src/types';
 
-test('each of the 24 branches carries its own outcome, reference or reflection, without inferring answers', () => {
+test('all 24 endings preserve their own matching research and scope notes without inferring answers', () => {
   const topics = new Set(DEFAULT_TOPICS.map((t) => t.id));
   const studies = new Set(CANDIDATE_ARTICLES.map((c) => c.id));
   expect(topics.size).toBe(15);
-  expect(studies.size).toBe(63);
-  expect(new Set(CANDIDATE_ARTICLES.map((c) => c.pmid)).size).toBe(63);
+  expect(studies.size).toBe(64);
+  expect(new Set(CANDIDATE_ARTICLES.map((c) => c.pmid)).size).toBe(64);
   for (const article of CANDIDATE_ARTICLES) {
+    expect(article.id).toBe('cand-' + article.pmid);
     expect(article.pubmedUrl).toBe('https://pubmed.ncbi.nlm.nih.gov/' + article.pmid + '/');
     expect(topics.has(article.topicId) || article.topicId === 'safeguarding').toBe(true);
   }
   expect(WORKDAY_SCENES.map((s) => s.time)).toEqual(['07:40', '10:15', '12:15', '15:35']);
   const visited = new Set<string>();
-  const reflections: string[] = [];
   let previous = startDay('usk');
   for (const scene of WORKDAY_SCENES) {
     const choices = scene.getTurn1Choices(previous);
+    expect(choices).toHaveLength(3);
     let next = previous;
     for (const first of choices) {
       const afterFirst = applyChoice(previous, scene, first);
-      for (const second of first.followUpChoices()) {
+      const endings = first.followUpChoices();
+      expect(endings).toHaveLength(2);
+      for (const second of endings) {
         visited.add(second.id);
         for (const id of [...first.topicIds, ...second.topicIds]) expect(topics.has(id)).toBe(true);
         if (scene.id === 'scene-dusk')
@@ -42,15 +45,17 @@ test('each of the 24 branches carries its own outcome, reference or reflection, 
         const summary = buildWorkdayConsequences(next);
         expect(summary).toHaveLength(scene.stepNumber);
         expect(summary.slice(0, -1)).toEqual(buildWorkdayConsequences(previous));
-        expect(summary.at(-1)?.candidateId).toBe(second.candidateId);
-        expect(summary.at(-1)?.text).toContain(second.tradeoffNote);
-        if (second.companionId) expect(studies.has(second.companionId)).toBe(true);
-        if (second.candidateId) expect(studies.has(second.candidateId)).toBe(true);
-        else {
-          reflections.push(second.id);
-          expect(second.evidenceNote).toBeTruthy();
+        expect(summary.at(-1)?.choice).toEqual(second);
+        expect(second.evidenceNote.trim()).not.toBe('');
+        for (const id of [second.candidateId, ...(second.companionId ? [second.companionId] : [])]) {
+          expect(studies.has(id), second.id).toBe(true);
+          const article = getCandidate(id);
+          expect(second.topicIds, second.id).toContain(article.topicId);
+          expect(article.focus).toBeTruthy();
+          expect(article.swedishSummary.trim()).not.toBe('');
+          expect(article.discussionPrompt.trim()).not.toBe('');
         }
-        expect(second.evidenceNote).toBeTruthy();
+        expect(second.companionId).not.toBe(second.candidateId);
         expect(second).not.toHaveProperty('scenarioVote');
         expect(next).not.toHaveProperty('scenarioSignal');
       }
@@ -58,12 +63,25 @@ test('each of the 24 branches carries its own outcome, reference or reflection, 
     previous = next;
   }
   expect(visited.size).toBe(24);
-  expect(reflections).toEqual([
-    's2-t2-green-keep-closed',
-    's3-t2-structured-pair',
-    's3-t2-repair-tone',
-    's4-t2-pilot-follow',
-  ]);
+});
+
+test('each possible four-scene route keeps the articles from the chosen branches, in order', () => {
+  let routes = [{ day: startDay('an_ssk'), selected: [] as string[] }];
+  for (const scene of WORKDAY_SCENES) {
+    routes = routes.flatMap(({ day, selected }) =>
+      scene.getTurn1Choices(day).flatMap((first) => {
+        const afterFirst = applyChoice(day, scene, first);
+        return first.followUpChoices().map((second) => ({
+          day: applyChoice(afterFirst, scene, second),
+          selected: [...selected, second.candidateId],
+        }));
+      }),
+    );
+  }
+  expect(routes).toHaveLength(1296);
+  for (const { day, selected } of routes) {
+    expect(buildWorkdayConsequences(day).map(({ choice }) => choice.candidateId)).toEqual(selected);
+  }
 });
 
 test('one topic can change scope at the cap, unchosen topics serialize to skip', () => {

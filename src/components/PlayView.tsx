@@ -42,7 +42,7 @@ const modes = [
 interface PlayProps {
   submit: (ballot: Ballot, retryId?: string) => Promise<Receipt>;
   onInsights: () => void;
-  onArticles: (topicId: string) => void;
+  onArticles: (topicId: string, pmid?: string) => void;
 }
 
 export interface RoundProps extends PlayProps {

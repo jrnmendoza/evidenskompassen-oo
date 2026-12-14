@@ -59,6 +59,10 @@
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: var(--space);
 }
+.paper[data-featured] {
+  border-color: var(--teal);
+  box-shadow: inset 4px 0 var(--teal);
+}
 .article-topic {
   color: var(--teal);
   font-weight: 670;

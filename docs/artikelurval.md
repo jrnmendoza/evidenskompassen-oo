@@ -1,6 +1,6 @@
 # Läs först · Operation Ortopedi
 
-Redaktionellt urval för Journal Club, granskat 13 december 2026. Totalt 63 PubMed-poster, varav 27 nya. Åtta tidigare diskussioner ligger i ett separat arkiv. Krupic med flera förekommer också som tidigare diskuterad bakgrund i artikelbanken. Artiklar om våldsutsatthet kan sökas separat.
+Redaktionellt urval för Journal Club, granskat 13 december 2026 och kompletterat 14 december. Totalt 64 PubMed-poster. Åtta tidigare diskussioner ligger i ett separat arkiv. Krupic med flera förekommer också som tidigare diskuterad bakgrund i artikelbanken. Artiklar om våldsutsatthet kan sökas separat.
 
 Urvalet utgår från frågans patientgrupp, insats, jämförelse, utfall och vårdmiljö. En närliggande intervju eller en mätstudie kan passa bättre för en arbetsfråga än en bred översikt. Bedömningen bygger på bibliografiska poster och tillgängliga abstract. Den är ingen systematisk översikt eller fullständig kvalitetsgranskning. Läs fulltexten före träffen och kontrollera bortfall, effektstorlek och överförbarhet. Följ gällande PM i det kliniska arbetet.
 
@@ -135,6 +135,10 @@ Vid handkirurgi jämfördes avfall och kostnad för olika materialset och arbets
 **Diskutera**
 
 Hur skulle vi följa både kasserat material och extra hämtningar vid jämförbara ingrepp?
+
+**Fördjupning från barnortopedin**
+
+[Nosrat och Swarup, J Pediatr Orthop 2026](https://pubmed.ncbi.nlm.nih.gov/40767307/) mätte avfall vid 20 barnortopediska ingrepp. Personal beskrev i en enkät att material öppnades i onödan. Studien jämförde inte olika sätt att förvara reservset. Diskutera hur vi kan följa upp både materialsvinn och väntan på reservmaterial.
 
 ## Ergonomi vid instrumentbordet
 

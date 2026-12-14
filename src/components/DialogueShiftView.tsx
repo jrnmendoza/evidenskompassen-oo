@@ -21,7 +21,7 @@ export default function DialogueShiftView(props: RoundProps) {
   if (receipt)
     return (
       <PlaySummary {...props} receipt={receipt}>
-        <Chronicle day={day} />
+        <Chronicle day={day} onArticles={onArticles} />
       </PlaySummary>
     );
 
@@ -50,7 +50,7 @@ export default function DialogueShiftView(props: RoundProps) {
     >
       <h2>{recap.title}</h2>
       <p>{recap.summary}</p>
-      <Chronicle day={day} />
+      <Chronicle day={day} onArticles={onArticles} />
     </FinalBallot>
   );
 }

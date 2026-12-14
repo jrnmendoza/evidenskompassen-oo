@@ -17,17 +17,19 @@ const pages = [
 
 export default function App() {
   const [tab, setTab] = useState<AppTab>(() => (location.hash === '#admin' ? 'admin' : 'play'));
-  const [topic, setTopic] = useState('all');
+  const [archive, setArchive] = useState<{ initialTopicId: string; initialPmid?: string }>({
+    initialTopicId: 'all',
+  });
   const [sound, setSound] = useState(isSoundEnabled);
   const main = useRef<HTMLElement>(null);
   const playPosition = useRef(0);
   const { submit, ...insights } = useResponses();
 
-  function go(next: AppTab, topicId = 'all') {
+  function go(next: AppTab, initialTopicId = 'all', initialPmid?: string) {
     if (tab === 'admin' && next !== 'admin' && location.hash === '#admin')
       history.replaceState(null, '', location.pathname + location.search);
     if (tab === 'play') playPosition.current = window.scrollY;
-    if (next === 'archive') setTopic(topicId);
+    if (next === 'archive') setArchive({ initialTopicId, initialPmid });
     if (next !== tab) setTab(next);
     else main.current?.focus();
   }
@@ -55,7 +57,7 @@ export default function App() {
     if (!sound) playTap();
   }
 
-  const openArticles = (id: string) => go('archive', id);
+  const openArticles = (topicId: string, pmid?: string) => go('archive', topicId, pmid);
   return (
     <>
       <a className="skip" href="#content">
@@ -106,7 +108,7 @@ export default function App() {
             <InsightsView {...insights} onArticles={openArticles} onPlay={() => go('play')} />
           )}
           {tab === 'admin' && <AdminView onExit={() => go('insights')} />}
-          {tab === 'archive' && <ArchiveView initialTopicId={topic} />}
+          {tab === 'archive' && <ArchiveView {...archive} />}
         </Suspense>
       </main>
     </>
