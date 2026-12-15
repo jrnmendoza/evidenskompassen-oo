@@ -1,8 +1,8 @@
+import { useState } from 'react';
 import { ArrowLeft, BookOpen, Check } from 'lucide-react';
 import { TopicArt } from './TopicGraphic';
 import { SCENARIOS } from '../data/scenarios';
 import { getCandidate } from '../data/candidates';
-import { ROLE_MAP } from '../data/roles';
 import { ArticleLinks, RelatedReading } from './ArticleLinks';
 import type { RoundProps } from './PlayView';
 import { DEFAULT_TOPICS } from '../data/topics';
@@ -55,10 +55,11 @@ export function ScenarioRound({
   onSubmit,
   onArticles,
 }: ScenarioProps) {
+  const [showExamples, setShowExamples] = useState(false);
   const title = useStep(index);
   const scenario = SCENARIOS[index];
   return (
-    <div key={index} className="panel stack enter scenario">
+    <div className="panel stack enter scenario">
       {scenario ? (
         <>
           <div className="angle-heading">
@@ -75,6 +76,14 @@ export function ScenarioRound({
           </div>
           <p>{scenario.situation}</p>
           <h2>{scenario.question}</h2>
+          <button
+            type="button"
+            className="text-button"
+            aria-expanded={showExamples}
+            onClick={() => setShowExamples(!showExamples)}
+          >
+            {showExamples ? 'Dölj exempel' : 'Visa exempel för alla alternativ'}
+          </button>
           {scenario.options.map((opt, i) => {
             const selected = answers[scenario.id] === opt.id;
             const study = getCandidate(opt.candidateId);
@@ -87,9 +96,11 @@ export function ScenarioRound({
                   <span>
                     <strong>{opt.label}</strong>
                     <span>{opt.detail}</span>
-                    <span className="role-example">
-                      <b>{ROLE_MAP[role].shortLabel}</b> {opt.examples[role]}
-                    </span>
+                    {showExamples && (
+                      <span className="role-example">
+                        <b>Exempel</b> {opt.examples[role]}
+                      </span>
+                    )}
                   </span>
                 </button>
                 <button

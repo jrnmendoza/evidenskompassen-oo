@@ -159,12 +159,14 @@ html:has(.ballot:not([hidden] *)) {
   margin: 4px 0 10px;
 }
 @media (hover: hover) {
-  .vote-options button:not(:disabled, [aria-pressed='true']):hover,
-  .choice:hover,
-  .scenario-choice:hover {
+  .vote-options button:not(:disabled, [aria-pressed='true']):hover {
     background: #f0faf6;
     border-color: var(--teal);
   }
+}
+.scenario-choice:active {
+  background: #f0faf6;
+  border-color: var(--teal);
 }
 @media (max-width: 720px) {
   .vote-row {

@@ -747,10 +747,10 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
         label: 'Prioritera lunchavlösningen',
         action: {
           op_ssk:
-            'Rapportera operationssteg, instrument och kontrollräkning till avlösaren. Följ upp kollegans frågor efter ingreppet.',
+            'Håll rastplanen. Rapportera operationssteg, instrument och kontrollräkning till avlösaren.',
           an_ssk:
-            'Rapportera patientläge, övervakning och nästa kritiska moment till avlösaren innan du lämnar över.',
-          usk: 'Visa avlösaren var stöd och material finns och vilka önskemål från teamet som återstår.',
+            'Håll rastplanen. Rapportera patientläge, övervakning och nästa kritiska moment till avlösaren.',
+          usk: 'Håll rastplanen. Visa avlösaren var stöd och material finns och vilka önskemål från teamet som återstår.',
         }[role],
         topicIds: ['workflow-roles', 'safe-surgery-handover'],
         deltas: { flow: 8, teamWellbeing: 8, sustainability: -4 },

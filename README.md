@@ -22,11 +22,11 @@ Välj ett av två illustrerade ämnen genom att trycka på kortet eller använda
 
 ## Kliniska vinklar
 
-Vid de tre avslutande frågorna får du ett exempel för din yrkesroll vid varje svar. Det finns en **Artikel**-knapp bredvid varje svar. Knappen öppnar en artikel i artikelbanken. Välj **Spela** för att gå tillbaka till samma fråga. För att välja ett svar trycker du på själva alternativet. Läsförslagen för dina tre svar finns också på granskningssidan och i bekräftelsen efter att du har sparat.
+Alla ser samma tre avslutande frågor och svarsalternativ. Välj **Visa exempel för alla alternativ** om du vill se ett exempel per svar utifrån din yrkesroll. Det finns en **Artikel**-knapp bredvid varje svar. Knappen öppnar en artikel i artikelbanken. Välj **Spela** för att gå tillbaka till samma fråga. För att välja ett svar trycker du på själva alternativet. Läsförslagen för dina tre svar finns också på granskningssidan och i bekräftelsen efter att du har sparat.
 
 ## Uppdatering 15 december 2026
 
-De 36 gemensamma handlingarna och de nio kliniska exemplen har anpassats till tre yrkesroller. Vid morgonstarten och lunchavlösningen tillkommer ett D-alternativ per yrkesroll med två egna fortsättningar. Endast det val som hör till din yrkesroll visas. Varken vägval eller lästa artiklar skickas med rösten.
+De 36 gemensamma handlingarna och de nio kliniska exemplen har anpassats till tre yrkesroller. Vid morgonstarten och lunchavlösningen får du tre gemensamma alternativ och ett för din yrkesroll med två egna fortsättningar. Alla alternativ visas på samma sätt utan yrkesetiketter. Spelet blandar ordningen vid första vägvalet i varje scen och behåller den när du ångrar dig. Varken vägval eller lästa artiklar skickas med rösten.
 
 | Yrkesroll | Morgonstart | Lunchavlösning |
 | --- | --- | --- |

@@ -175,7 +175,7 @@ const branches: Record<'morning' | 'lunch', Record<RoleId, Branch>> = {
       id: 'op-sterile',
       label: 'Lämna över det sterila instrumentbordet',
       action:
-        'Gå igenom pågående operationssteg, kontrollräkning och instrument med den operationssjuksköterska som löser av dig.',
+        'Gå igenom instrumentbordet med avlösaren och stäm av vilka instrument som tillkommit under ingreppet.',
       firstArticleId: 'cand-38922824',
       topicIds: ['workflow-roles'],
       deltas: { patientCare: 5, flow: -3 },
@@ -232,7 +232,7 @@ const branches: Record<'morning' | 'lunch', Record<RoleId, Branch>> = {
       id: 'an-monitor',
       label: 'Samordna bytet vid anestesiarbetsplatsen',
       action:
-        'Samla den avlösande anestesisjuksköterskan vid monitorn och gå igenom vad som har ändrats under ingreppet.',
+        'Gå med avlösaren igenom vad som har ändrats under ingreppet. Avsätt tid för frågor vid monitorn.',
       firstArticleId: 'cand-28437261',
       topicIds: ['workflow-roles'],
       deltas: { patientCare: 4, flow: -2 },
@@ -289,7 +289,7 @@ const branches: Record<'morning' | 'lunch', Record<RoleId, Branch>> = {
       id: 'usk-supplies',
       label: 'Samordna materialärenden inför avlösningen',
       action:
-        'Samla önskemålen från sal och ute-team. Gå med avlösaren igenom vad som finns på plats och vad som återstår att hämta.',
+        'Gå igenom beställningarna med avlösaren och ute-teamet. Stäm av vilka ärenden som väntar på besked.',
       firstArticleId: 'cand-21098628',
       topicIds: ['workflow-roles'],
       deltas: { flow: 4, teamWellbeing: -2 },

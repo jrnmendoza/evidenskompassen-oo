@@ -97,6 +97,11 @@ async function checkPage(page: Page) {
     .toEqual([]);
 }
 
+function openingButton(page: Page, scene: number, role: (typeof ROLES)[number]['id'], index: number) {
+  const opening = WORKDAY_SCENES[scene].getTurn1Choices(startDay(role))[index];
+  return page.locator('.choice').getByText(opening.label, { exact: true });
+}
+
 async function ballot(page: Page) {
   const count = page.locator('.vote-actions');
   await expect(count).toContainText('0 / 3 valda');
@@ -167,12 +172,12 @@ test('dialogue, branch references, undo, article return, direct questions and ma
     await expect(page.locator('#speaker')).toHaveText('Kollega i salsteamet');
     await proceed.click();
     await expect(page.locator('.choice')).toHaveCount(i === 0 || i === 2 ? 4 : 3);
-    await page.locator('.choice').nth(first).click();
+    await openingButton(page, i, 'op_ssk', first).click();
     await expect(page.locator('#last-action strong')).toHaveText('Ditt val · Operationssjuksköterska');
     if (i === 0) {
       await page.getByText('Ångra val').click();
       await expect(page.getByRole('meter').first()).toHaveAttribute('aria-valuenow', '60');
-      await page.locator('.choice').nth(first).click();
+      await openingButton(page, i, 'op_ssk', first).click();
       await expect(page.getByRole('meter').first()).toHaveAttribute('aria-valuenow', '70');
       await proceed.click();
       await page.locator('.next-turn').getByText('Tillbaka').click();
@@ -265,7 +270,7 @@ test('each scene in the material, supervision and follow-up route opens its own 
     for (let n = 0; n < 3; n++) await proceed.click();
     if (i === 2) {
       // The other previously uncited branch is a private conversation after speaking up.
-      await choices.nth(2).click();
+      await openingButton(page, i, 'an_ssk', 2).click();
       await proceed.click();
       await proceed.click();
       await choices.first().click();
@@ -274,7 +279,7 @@ test('each scene in the material, supervision and follow-up route opens its own 
       await page.getByText('Ångra val').click();
       await page.getByText('Ångra val').click();
     }
-    await choices.nth(first).click();
+    await openingButton(page, i, 'an_ssk', first).click();
     await proceed.click();
     await proceed.click();
     await choices.nth(second).click();
@@ -405,6 +410,13 @@ test('all nine clinical article buttons open the right paper without picking an 
   const backToGame = () => page.getByText('Spela', { exact: true }).click();
   for (const [index, question] of SCENARIOS.entries()) {
     await expect(options).toHaveCount(3);
+    await expect(options.locator('.role-example')).toHaveCount(0);
+    const examples = page.getByRole('button', { name: 'Visa exempel för alla alternativ' });
+    await examples.click();
+    await expect(options.locator('.role-example')).toHaveCount(3);
+    await page.getByRole('button', { name: 'Dölj exempel' }).click();
+    await expect(options.locator('.role-example')).toHaveCount(0);
+    await examples.click();
     for (const [j, option] of question.options.entries()) {
       const card = options.nth(j);
       const study = getCandidate(option.candidateId);
@@ -553,11 +565,12 @@ test('keyboard focus and storage fallback when the network is unavailable', asyn
     await expect(page.locator('#prompt')).toBeFocused();
     await page.keyboard.press(tab);
     await expect(page.locator('.choice').first()).toBeFocused();
+    const label = await page.locator('.choice strong').first().textContent();
+    const opening = WORKDAY_SCENES[i].getTurn1Choices(startDay('usk')).find((o) => o.label === label)!;
     await page.keyboard.press('Enter');
     await expect(page.locator('#speaker')).toBeFocused();
     await expect(page.locator('#speaker')).toHaveAccessibleDescription(/^Ditt val · Undersköterska.*”/);
-    await page.keyboard.press('Enter');
-    await page.keyboard.press('Enter');
+    for (const _reaction of opening.characterReactions) await page.keyboard.press('Enter');
     await page.keyboard.press(tab);
     await expect(page.locator('.choice').first()).toBeFocused();
     await page.keyboard.press('Enter');
@@ -594,7 +607,7 @@ test('compact scene, changing a decision, and the shorter final conversation', a
     if (i === 1) expect(cast[2].x + cast[2].width / 2).toBeLessThan(183);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     for (let n = 0; n < 3; n++) await next.click();
-    await choose.nth(1).click();
+    await openingButton(page, i, 'usk', 1).click();
     await next.click();
     if (i < 3) await next.click();
     await expect(choose).toHaveCount(2);
@@ -843,19 +856,31 @@ for (const role of ROLES) {
       const options = scene.getTurn1Choices(startDay(role.id));
       for (let j = 0; j < 3; j++) await step.click();
       const special = i === 0 || i === 2;
-      await expect(choices.locator('strong')).toHaveText(options.map((o) => o.label));
-      await expect(page.locator('.profession-label')).toHaveCount(special ? 1 : 0);
+      await expect(choices).toHaveCount(options.length);
+      const order = await choices.locator('strong').allTextContents();
+      expect([...order].sort()).toEqual(options.map((o) => o.label).sort());
+      await expect(page.locator('#prompt')).toHaveText('Vad vill du prioritera här?');
+      await expect(page.locator('.choices')).not.toContainText('Endast för');
+      await expect(page.locator('.profession-label')).toHaveCount(0);
       if (special) {
-        await expect(choices.last().locator('.letter')).toHaveText('D');
-        await expect(choices.last().locator('.profession-label')).toContainText(role.shortLabel);
+        const colors = await choices.evaluateAll((buttons) =>
+          buttons.map((el) => getComputedStyle(el).backgroundColor),
+        );
+        expect(new Set(colors).size).toBe(1);
       }
-      const idx = special ? 3 : 0;
-      const opening = options[idx];
-      await choices.nth(idx).click();
+      const opening = special ? options.find((o) => o.exclusiveRole === role.id)! : options[0];
+      const button = choices.getByText(opening.label, { exact: true });
+      await button.click();
+      if (special) {
+        await page.getByText('Ångra val', { exact: true }).click();
+        await expect(choices.locator('strong')).toHaveText(order);
+        await button.click();
+      }
       for (let n = 0; n < opening.characterReactions.length; n++) {
         await expect(page.locator('#speaker')).toBeVisible();
         await step.click();
       }
+      await expect(page.locator('#prompt')).toHaveText('Vad gör du härnäst?');
       const endings = opening.followUpChoices();
       for (const j of special ? [0, 1] : [0]) {
         const end = endings[j];

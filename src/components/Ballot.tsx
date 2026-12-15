@@ -1,22 +1,20 @@
 import { useRef } from 'react';
 import { ArrowRight, Check, X } from 'lucide-react';
 import { DEFAULT_TOPICS } from '../data/topics';
-import { ROLE_MAP } from '../data/roles';
 import { playTap } from '../lib/sound';
 import { MAX_TOKENS, toggleVote, type Selection } from '../lib/voting';
-import type { RoleId, TopicCard } from '../types';
+import type { TopicCard } from '../types';
 import { TopicArt } from './TopicGraphic';
 import '../styles/round.css';
 
 interface BallotProps {
-  role: RoleId;
   picks: Selection;
   setPicks: (picks: Selection) => void;
   busy?: boolean;
   onContinue: () => void;
 }
 
-export function Ballot({ role, picks, setPicks, busy, onContinue }: BallotProps) {
+export function Ballot({ picks, setPicks, busy, onContinue }: BallotProps) {
   const review = useRef<HTMLDialogElement>(null);
   const count = Object.keys(picks).length;
   const full = count === MAX_TOKENS;
@@ -54,7 +52,8 @@ export function Ballot({ role, picks, setPicks, busy, onContinue }: BallotProps)
     <section className="panel ballot" aria-labelledby="vote-heading">
       <h2 id="vote-heading">Vilka ämnen vill du diskutera?</h2>
       <p>
-        Välj 1–3 ämnen för din roll ({ROLE_MAP[role].shortLabel}) eller hela teamet. Tryck igen för att ångra.
+        Välj 1–3 ämnen. Ange för varje ämne om det gäller din roll eller hela teamet. Tryck igen för att
+        ångra.
       </p>
       {DEFAULT_TOPICS.map(row)}
       <dialog ref={review} aria-labelledby="review-heading" className="review">

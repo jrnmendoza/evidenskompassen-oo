@@ -12,6 +12,7 @@ import {
 } from '../data/dialogueCampaign';
 import { ROLE_MAP } from '../data/roles';
 import { playChoose, playTap } from '../lib/sound';
+import { shuffled } from '../lib/shuffle';
 import { applyChoice } from '../lib/workday';
 import { RoundBar } from './Round';
 import { Balance, Choices, Outcome } from './Workday';
@@ -118,6 +119,8 @@ function Speech({ text }: { text: string }) {
 }
 
 export function VisualNovel({ scene, day, onArticles, onFinish, onExit }: StoryProps) {
+  // This component is keyed by scene. Undo and rereading keep the same order.
+  const [openingChoices] = useState(() => shuffled(scene.getTurn1Choices(day)));
   const [first, setFirst] = useState<DialogueTurn1Choice>();
   const [second, setSecond] = useState<DialogueTurn2Choice>();
   // -1 opens the room. Each turn ends with a choice or the reflection.
@@ -269,8 +272,8 @@ export function VisualNovel({ scene, day, onArticles, onFinish, onExit }: StoryP
             </div>
           ) : !first ? (
             <Choices
-              prompt={`Hur prioriterar du som ${who.label.toLocaleLowerCase('sv')}?`}
-              choices={scene.getTurn1Choices(day)}
+              prompt="Vad vill du prioritera här?"
+              choices={openingChoices}
               choose={(c) => {
                 playChoose();
                 setFirst(c);
@@ -279,7 +282,7 @@ export function VisualNovel({ scene, day, onArticles, onFinish, onExit }: StoryP
             />
           ) : !second ? (
             <Choices
-              prompt={`Vad gör du nu som ${who.label.toLocaleLowerCase('sv')}?`}
+              prompt="Vad gör du härnäst?"
               choices={first.followUpChoices()}
               choose={(c) => {
                 playChoose();

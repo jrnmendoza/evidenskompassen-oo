@@ -3,6 +3,7 @@ import { ArrowRight, BookOpen, RotateCcw } from 'lucide-react';
 import { LEADS } from '../data/candidates';
 import { DEFAULT_TOPICS } from '../data/topics';
 import { playChoose, playTap, prefersReducedMotion } from '../lib/sound';
+import { shuffled } from '../lib/shuffle';
 import type { TopicCard } from '../types';
 import { FinalBallot } from './FinalBallot';
 import type { RoundProps } from './PlayView';
@@ -11,17 +12,8 @@ import { RoundBar, useRound } from './Round';
 import { DuelTable } from './DuelTable';
 import '../styles/duel.css';
 
-function shuffledTopics() {
-  const shuffled = [...DEFAULT_TOPICS];
-  for (let i = shuffled.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
-  }
-  return shuffled;
-}
-
 export default function TopicDuel(props: RoundProps) {
-  const [deck] = useState(shuffledTopics);
+  const [deck] = useState(() => shuffled(DEFAULT_TOPICS));
   const [winners, setWinners] = useState<typeof deck>([]);
   const [chosen, setChosen] = useState<TopicCard>();
   const ballot = useRound(props);

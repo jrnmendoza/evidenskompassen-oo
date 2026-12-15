@@ -1,5 +1,4 @@
 import { BookOpen, Gauge, HeartPulse, Leaf, Shield } from 'lucide-react';
-import { ROLE_MAP } from '../data/roles';
 import { getCandidate } from '../data/candidates';
 import type { RoundProps } from './PlayView';
 import {
@@ -69,7 +68,7 @@ export function Choices<T extends Choice>({
   choose: (choice: T) => void;
 }) {
   return (
-    <section className="choices enter" aria-labelledby="prompt">
+    <section className="choices enter" data-count={choices.length} aria-labelledby="prompt">
       <h2 id="prompt" tabIndex={-1}>
         {prompt}
       </h2>
@@ -79,9 +78,6 @@ export function Choices<T extends Choice>({
             {String.fromCharCode(65 + i)}
           </span>
           <span>
-            {'exclusiveRole' in choice && choice.exclusiveRole && (
-              <span className="profession-label">Endast för {ROLE_MAP[choice.exclusiveRole].shortLabel}</span>
-            )}
             <strong>{choice.label}</strong>
             <span>{choice.action}</span>
           </span>

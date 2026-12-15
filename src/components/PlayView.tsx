@@ -28,15 +28,14 @@ const modes = [
     title: 'En dag på OO · Dialog',
     time: '8–12 min',
     detail:
-      'Vid morgonstarten och lunchavlösningen finns ett fjärde val bara för din yrkesroll. Mätarna visar fiktiva avvägningar.',
+      'Följ ett arbetspass i fyra scener. Välj vad du vill prioritera i varje situation. Mätarna visar spelets avvägningar.',
     image: './scenes/act1-morning-or.jpg',
   },
   {
     id: 'duel',
     title: 'Snabbduellen',
     time: '3–5 min',
-    detail:
-      'Jämför ämnen i åtta dueller, välj dina toppval och svara på tre frågor med exempel från din yrkesroll.',
+    detail: 'Jämför ämnen i åtta dueller, välj dina toppval och svara på tre frågor.',
   },
 ] as const;
 
@@ -109,7 +108,6 @@ function RolePicker({ onChoose }: { onChoose: (id: RoleId) => void }) {
               <span className="role-abbr">{r.shortLabel}</span>
               <span className="role-copy">
                 <strong>{r.label}</strong>
-                <span>{r.summary}</span>
               </span>
               <span className="forward">
                 <ArrowRight size={21} aria-hidden />

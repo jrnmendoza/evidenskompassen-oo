@@ -32,22 +32,17 @@ export function FinalBallot({
           </h1>
           <p>
             Alla yrkesgrupper röstar på samma 15 ämnen. Dina val i spelet ger inga röster. Sedan får du tre
-            frågor med exempel från din yrkesroll.
+            frågor om vad du vill fördjupa dig i.
           </p>
           <details className="round-history">
             <summary>Se dina vägval i spelet</summary>
             {children}
           </details>
-          <Ballot
-            role={role}
-            picks={picks}
-            setPicks={setPicks}
-            busy={saving}
-            onContinue={() => setQuestion(0)}
-          />
+          <Ballot picks={picks} setPicks={setPicks} busy={saving} onContinue={() => setQuestion(0)} />
         </>
       ) : (
         <ScenarioRound
+          key={question}
           role={role}
           onArticles={onArticles}
           index={question}

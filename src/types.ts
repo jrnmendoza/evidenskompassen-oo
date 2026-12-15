@@ -16,7 +16,6 @@ export interface RoleMeta {
   id: RoleId;
   label: string;
   shortLabel: string;
-  summary: string;
   color: string;
   tint: string;
   border: string;

@@ -1,3 +1,4 @@
+import { shuffled } from '../src/lib/shuffle';
 import { DUEL_CARDS } from '../src/data/duelCards';
 import { test, expect } from '@playwright/test';
 import { WORKDAY_SCENES, buildWorkdayConsequences } from '../src/data/dialogueCampaign';
@@ -305,4 +306,19 @@ test('role-specific decisions are disjoint and keep the right primary paper and 
   }
   expect(ids.size).toBe(18);
   expect(papers.size).toBe(12);
+});
+
+test('each profession-specific option can appear in any position without changing the source order', () => {
+  for (const role of ['op_ssk', 'an_ssk', 'usk'] as const) {
+    for (const scene of [WORKDAY_SCENES[0], WORKDAY_SCENES[2]]) {
+      const options = scene.getTurn1Choices(startDay(role));
+      const original = [...options];
+      for (let position = 0; position < options.length; position++) {
+        const draws = [position / options.length];
+        const order = shuffled(options, () => draws.shift() ?? 0.99);
+        expect(order[position].exclusiveRole).toBe(role);
+        expect(options).toEqual(original);
+      }
+    }
+  }
 });
