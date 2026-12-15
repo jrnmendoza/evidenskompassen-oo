@@ -159,6 +159,7 @@ test('dialogue, branch references, undo, article return, direct questions and ma
     if (!i) {
       await expect(page.locator('#speaker')).toHaveText('Astrid, 83 år');
       await expect(page.locator('.portrait.speaking')).toHaveAttribute('data-person', 'astrid');
+      await expect(page.locator('.portrait.speaking')).toHaveAttribute('data-expression', 'concerned');
       await checkPage(page);
       await page.locator('.log-button').click();
       const log = page.getByRole('dialog');
@@ -182,12 +183,26 @@ test('dialogue, branch references, undo, article return, direct questions and ma
       await proceed.click();
       await page.locator('.next-turn').getByText('Tillbaka').click();
       await expect(page.locator('#speaker')).toHaveText('Astrid, 83 år');
+      await expect(page.locator('.portrait.speaking')).toHaveAttribute('data-expression', 'warm');
       await expect(page.getByRole('meter').first()).toHaveAttribute('aria-valuenow', '70');
     }
     await proceed.click();
     await proceed.click();
     await expect(page.locator('.choice')).toHaveCount(2);
     await page.locator('.choice').nth(second).click();
+    if (i === 1) {
+      await expect(page.locator('.portrait[data-person="leo"]')).toHaveAttribute(
+        'data-expression',
+        'speaking',
+      );
+      await expect(page.locator('.portrait.listening[data-expression="warm"]')).toHaveCount(2);
+      const face = page.locator('.portrait.speaking .portrait-art');
+      if (await page.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+        await expect(face).toHaveCSS('animation-name', 'none');
+      } else {
+        await expect(face).toHaveCSS('background-position', '100% 100%');
+      }
+    }
     await proceed.click();
     if (i === 0) {
       await expect(page.locator('.evidence .row a')).toHaveAttribute('href', /39164036/);
@@ -860,6 +875,7 @@ for (const role of ROLES) {
       const order = await choices.locator('strong').allTextContents();
       expect([...order].sort()).toEqual(options.map((o) => o.label).sort());
       await expect(page.locator('#prompt')).toHaveText('Vad vill du prioritera här?');
+      await expect(page.locator('.portrait:not([data-expression="focused"])')).toHaveCount(0);
       await expect(page.locator('.choices')).not.toContainText('Endast för');
       await expect(page.locator('.profession-label')).toHaveCount(0);
       if (special) {
@@ -876,8 +892,11 @@ for (const role of ROLES) {
         await expect(choices.locator('strong')).toHaveText(order);
         await button.click();
       }
-      for (let n = 0; n < opening.characterReactions.length; n++) {
+      for (const reaction of opening.characterReactions) {
         await expect(page.locator('#speaker')).toBeVisible();
+        const speaker = page.locator('.portrait.speaking');
+        await expect(speaker).toHaveAttribute('data-person', reaction.speaker);
+        await expect(speaker).toHaveAttribute('data-expression', reaction.expression);
         await step.click();
       }
       await expect(page.locator('#prompt')).toHaveText('Vad gör du härnäst?');
@@ -886,6 +905,10 @@ for (const role of ROLES) {
         const end = endings[j];
         await expect(choices.locator('strong')).toHaveText(endings.map((e) => e.label));
         await choices.nth(j).click();
+        await expect(page.locator('.portrait.speaking')).toHaveAttribute(
+          'data-expression',
+          end.closingReply.expression,
+        );
         await step.click();
         const paper = getCandidate(end.candidateId);
         await expect(page.locator('.evidence .row a')).toHaveAttribute('href', paper.pubmedUrl);

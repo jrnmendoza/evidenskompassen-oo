@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { ArrowRight, BookOpenText, ChevronLeft, ChevronRight, RotateCcw, X } from 'lucide-react';
 import {
   CHARACTERS,
@@ -6,6 +6,7 @@ import {
   type CharacterId,
   type DialogueLine,
   type DialogueState,
+  type Expression,
   type DialogueTurn1Choice,
   type DialogueTurn2Choice,
   type WorkdayScene,
@@ -25,15 +26,46 @@ type StoryProps = Pick<RoundProps, 'onArticles' | 'onExit'> & {
   onFinish: (day: DialogueState) => void;
 };
 
-function Portrait({ character, active }: { character: CharacterId; active: boolean }) {
-  const [col, row] = CHARACTERS[character].portrait;
+// All four expressions share one sheet per costume, so a line change needs no fetch.
+const frames: Record<Expression, string> = {
+  focused: '0% 0%',
+  speaking: '100% 0%',
+  concerned: '0% 100%',
+  warm: '100% 100%',
+};
+
+function Portrait({
+  character,
+  line,
+  apron = false,
+}: {
+  character: CharacterId;
+  line?: DialogueLine;
+  apron?: boolean;
+}) {
+  const active = !line || line.speaker === character;
+  const expression =
+    line?.speaker === character ? line.expression : (line?.listeners?.[character] ?? 'focused');
+  const sheet = apron ? 'team-apron' : character;
   return (
     <div
       aria-hidden
       className={'portrait ' + (active ? 'speaking' : 'listening')}
       data-person={character}
-      style={{ backgroundPosition: col * 50 + '% ' + row * 100 + '%' }}
-    />
+      data-expression={expression}
+    >
+      <div
+        key={line?.text}
+        className="portrait-art"
+        style={
+          {
+            backgroundImage: `url("./characters/expressions/${sheet}.webp")`,
+            '--face': frames[expression],
+            '--resting-face': frames[line?.settlesTo ?? 'focused'],
+          } as CSSProperties
+        }
+      />
+    </div>
   );
 }
 
@@ -219,9 +251,9 @@ export function VisualNovel({ scene, day, onArticles, onFinish, onExit }: StoryP
         <Transcript day={day} scene={scene} lines={history} />
       </div>
       <div className="cast" data-lead={lead} data-scene={scene.id} aria-hidden>
-        <Portrait character={lead} active={!line || line.speaker === lead} />
-        <Portrait character="colleague_team" active={!line || line.speaker === 'colleague_team'} />
-        {lead === 'leo_parent' && <Portrait character="leo" active={!line || line.speaker === 'leo'} />}
+        <Portrait character={lead} line={line} />
+        <Portrait character="colleague_team" line={line} apron={scene.id === 'scene-midday'} />
+        {lead === 'leo_parent' && <Portrait character="leo" line={line} />}
       </div>
       <div className="story-box">
         <div key={position} className="story-content">

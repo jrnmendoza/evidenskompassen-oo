@@ -18,21 +18,24 @@ export type CharacterId = 'astrid' | 'leo' | 'leo_parent' | 'colleague_team' | '
 export interface CharacterProfile {
   id: CharacterId;
   name: string;
-  portrait: [column: number, row: number];
 }
 
-// Positions on the transparent three-column, two-row cast sheet.
 export const CHARACTERS: Record<CharacterId, CharacterProfile> = {
-  astrid: { id: 'astrid', name: 'Astrid, 83 år', portrait: [0, 0] },
-  colleague_team: { id: 'colleague_team', name: 'Kollega i salsteamet', portrait: [1, 0] },
-  colleague_new: { id: 'colleague_new', name: 'Ny kollega', portrait: [2, 0] },
-  leo_parent: { id: 'leo_parent', name: 'Leos pappa', portrait: [0, 1] },
-  leo: { id: 'leo', name: 'Leo, 7 år', portrait: [1, 1] },
-  surgeon: { id: 'surgeon', name: 'Ortopedjouren', portrait: [2, 1] },
+  astrid: { id: 'astrid', name: 'Astrid, 83 år' },
+  colleague_team: { id: 'colleague_team', name: 'Kollega i salsteamet' },
+  colleague_new: { id: 'colleague_new', name: 'Ny kollega' },
+  leo_parent: { id: 'leo_parent', name: 'Leos pappa' },
+  leo: { id: 'leo', name: 'Leo, 7 år' },
+  surgeon: { id: 'surgeon', name: 'Ortopedjouren' },
 };
+
+export type Expression = 'focused' | 'speaking' | 'concerned' | 'warm';
 
 export interface DialogueLine {
   speaker: CharacterId;
+  expression: Exclude<Expression, 'focused'>;
+  settlesTo?: 'warm' | 'concerned';
+  listeners?: Partial<Record<CharacterId, Exclude<Expression, 'speaking'>>>;
   text: string;
 }
 
@@ -120,10 +123,12 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
     getOpeningLines: () => [
       {
         speaker: 'astrid',
+        expression: 'concerned',
         text: 'Ursäkta… jag är så torr i munnen och lite rädd för det här smala bordet. Kan vi ta det lite lugnt?',
       },
       {
         speaker: 'colleague_team',
+        expression: 'concerned',
         text: 'Vi ligger en halvtimme efter. Tar starten längre tid nu kanske 88-åringen som är planerad till kl. 14 får vänta till i morgon. Hur gör vi?',
       },
     ],
@@ -144,10 +149,13 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
         characterReactions: [
           {
             speaker: 'astrid',
+            expression: 'warm',
             text: 'Tack, nu känns det lite lugnare.',
           },
           {
             speaker: 'colleague_team',
+            expression: 'concerned',
+            listeners: { astrid: 'warm' },
             text: 'Hon blev mycket lugnare — men nu ligger vi redan över 35 minuter efter inför nästa byte, och draglakanet på bordet känns skört för sidoförflyttning. Vad gör vi?',
           },
         ],
@@ -165,6 +173,7 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
             topicIds: ['positioning-safety', 'catheter-bladder-safety', 'green-or-materials'],
             closingReply: {
               speaker: 'colleague_team',
+              expression: 'speaking',
               text: 'Jag ringer koordinatorn så vi kan se över eftermiddagens program medan ni byter lakan.',
             },
             takeawayHeading: 'Mer tid för Astrid och mindre marginal i eftermiddag',
@@ -192,6 +201,7 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
             topicIds: ['positioning-safety', 'workflow-roles'],
             closingReply: {
               speaker: 'colleague_team',
+              expression: 'speaking',
               text: 'Rimlig kompromiss — vi tar de största riskpunkterna snabbt och försöker rädda eftermiddagens program.',
             },
             takeawayHeading: 'Balansgång mellan trygg start och dagens akutflöde',
@@ -222,10 +232,13 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
         characterReactions: [
           {
             speaker: 'astrid',
+            expression: 'concerned',
             text: 'Oj, det händer så mycket runt omkring mig samtidigt… vem ska jag lyssna på?',
           },
           {
             speaker: 'colleague_team',
+            expression: 'concerned',
+            listeners: { astrid: 'concerned' },
             text: 'Nu hämtar vi in lite tid, men Astrid blir spänd av allt ljud. Grannsalen behöver narkosläkaren så fort vi har sövt. Hur gör vi?',
           },
         ],
@@ -243,6 +256,8 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
             topicIds: ['catheter-bladder-safety', 'geriatric-delirium', 'positioning-safety'],
             closingReply: {
               speaker: 'colleague_team',
+              expression: 'warm',
+              listeners: { astrid: 'warm' },
               text: 'Hon lugnade ner sig direkt när rummet blev tyst och allt ligger fritt — nu ringer jag grannsalen att vi blir några minuter sena.',
             },
             takeawayHeading: 'En lugn stund för Astrid mitt i morgonens förberedelser',
@@ -269,6 +284,8 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
             topicIds: ['workflow-roles', 'geriatric-delirium'],
             closingReply: {
               speaker: 'colleague_team',
+              expression: 'speaking',
+              settlesTo: 'concerned',
               text: 'Nu är vi i gång och läkaren kan gå vidare. Det blev rätt intensivt här inne.',
             },
             takeawayHeading: 'Tid för grannsalen och delad uppmärksamhet på sal',
@@ -301,10 +318,13 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
         characterReactions: [
           {
             speaker: 'colleague_team',
+            expression: 'concerned',
+            listeners: { astrid: 'concerned' },
             text: 'Förstår frustrationen, men just nu blir det lätt försvarsställning på telefon när båda avdelningarna är stressade. Och Astrid ligger ju redan här och fryser lite.',
           },
           {
             speaker: 'astrid',
+            expression: 'concerned',
             text: 'Pratar ni om mig? Gjorde jag något fel igår kväll?',
           },
         ],
@@ -322,6 +342,8 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
             topicIds: ['fasting-thirst-prep', 'psych-safety'],
             closingReply: {
               speaker: 'colleague_team',
+              expression: 'speaking',
+              settlesTo: 'warm',
               text: 'Då tar vi det med avdelningen senare. Jag stannar hos Astrid under tiden.',
             },
             takeawayHeading: 'Tid för Astrid nu och uppföljning senare',
@@ -348,6 +370,7 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
             topicIds: ['fasting-thirst-prep', 'safe-surgery-handover'],
             closingReply: {
               speaker: 'colleague_team',
+              expression: 'speaking',
               text: 'De har fullt upp på avdelningen, men nu ska de se över fastan för nästa patient.',
             },
             takeawayHeading: 'Direkt effekt för dagens övriga patienter, men viss friktion',
@@ -392,10 +415,14 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
     getOpeningLines: () => [
       {
         speaker: 'leo_parent',
+        expression: 'concerned',
+        listeners: { leo: 'concerned' },
         text: 'Han skakar lite, dels för att han fryser och dels för masken. Får jag vara kvar bredvid honom — och är ni tillräckligt många här inne?',
       },
       {
         speaker: 'colleague_team',
+        expression: 'speaking',
+        listeners: { leo_parent: 'concerned' },
         text: 'Ute-teamet behövs snart vid bytet på Sal 18. Ska vi kalla in en kollega utifrån eller lösa starten med oss tre på sal?',
       },
     ],
@@ -416,10 +443,12 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
         characterReactions: [
           {
             speaker: 'leo_parent',
+            expression: 'warm',
             text: 'Skönt att se att ni tar gott om tid och är flera hos honom.',
           },
           {
             speaker: 'colleague_team',
+            expression: 'concerned',
             text: 'Ute-teamet ställer upp, men nu blir Sal 18 stående i sitt byte i tio minuter. Nu märker jag också att salen är sval och att vi saknar rätt storlek på värmemössa — kör vi igång nu eller väntar på förvärmning?',
           },
         ],
@@ -437,6 +466,9 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
             topicIds: ['perioperative-hypothermia', 'positioning-safety'],
             closingReply: {
               speaker: 'leo',
+              expression: 'speaking',
+              settlesTo: 'warm',
+              listeners: { leo_parent: 'warm', colleague_team: 'warm' },
               text: 'Åh, täcket är varmt!',
             },
             takeawayHeading: 'Mer tid för Leo och ett senare byte på Sal 18',
@@ -461,6 +493,8 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
             topicIds: ['pediatric-ortho', 'workflow-roles'],
             closingReply: {
               speaker: 'colleague_team',
+              expression: 'warm',
+              listeners: { leo_parent: 'warm' },
               text: 'Leo somnade lugnt och ute-teamet hann tillbaka precis när Sal 18 behövde hjälp.',
             },
             takeawayHeading: 'Stöd vid sövningen och tid för grannsalen',
@@ -492,10 +526,15 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
         characterReactions: [
           {
             speaker: 'colleague_team',
+            expression: 'concerned',
+            listeners: { leo_parent: 'concerned' },
             text: 'Vem av oss följer ut pappan när Leo sover? Jag är lite orolig för hur vi ska hinna om det blir problem med luftvägen.',
           },
           {
             speaker: 'leo_parent',
+            expression: 'speaking',
+            settlesTo: 'concerned',
+            listeners: { leo: 'concerned' },
             text: 'Går allt bra? Vem visar mig vägen ut när han somnat?',
           },
         ],
@@ -513,6 +552,8 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
             topicIds: ['pediatric-ortho', 'workflow-roles'],
             closingReply: {
               speaker: 'leo_parent',
+              expression: 'warm',
+              listeners: { leo: 'warm' },
               text: 'Tack, det kändes mycket tryggare när jag hörde er plan tydligt!',
             },
             takeawayHeading: 'En gemensam plan med förstärkning utanför salen',
@@ -540,6 +581,7 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
             topicIds: ['psych-safety', 'pediatric-ortho'],
             closingReply: {
               speaker: 'colleague_team',
+              expression: 'speaking',
               text: 'Då kan vi få hjälp med starten. Vem meddelar Sal 18?',
             },
             takeawayHeading: 'Teamet tog upp oron inför sövningen',
@@ -571,10 +613,13 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
         characterReactions: [
           {
             speaker: 'leo_parent',
+            expression: 'warm',
+            listeners: { leo: 'warm' },
             text: 'Så skönt att han får bli varm och hinna vänja sig vid rummet först.',
           },
           {
             speaker: 'colleague_team',
+            expression: 'speaking',
             text: 'Ska vi öppna reservmaterialet direkt? Ligger det kvar utanför blir det en extra dörröppning om ingreppet ändras.',
           },
         ],
@@ -592,6 +637,7 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
             topicIds: ['green-or-materials', 'infection-implants'],
             closingReply: {
               speaker: 'colleague_team',
+              expression: 'speaking',
               text: 'Den här gången behövde vi aldrig hämta reservsetet.',
             },
             takeawayHeading: 'Mindre svinn och beredskap vid ändrad plan',
@@ -618,6 +664,7 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
             topicIds: ['green-or-materials', 'safe-surgery-handover'],
             closingReply: {
               speaker: 'colleague_team',
+              expression: 'speaking',
               text: 'Då har vi det vi behöver. Till nästa gång kanske vi kan ändra vad som ingår i setet?',
             },
             takeawayHeading: 'Ett mindre grundset och beredskap för komplettering',
@@ -656,10 +703,14 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
     getOpeningLines: () => [
       {
         speaker: 'colleague_new',
+        expression: 'concerned',
         text: 'Jag känner att axlarna och ryggen redan tar stryk i den här arbetshöjden, och jag tappar lite överblicken… och nyss klev någon in genom dörren igen. Borde jag ha sagt ifrån?',
       },
       {
         speaker: 'colleague_team',
+        expression: 'speaking',
+        settlesTo: 'concerned',
+        listeners: { colleague_new: 'concerned' },
         text: 'Jag står redo att lösa dig på lunch nu, men jag måste lösa Sal 18 och Sal 19 direkt efter. Om vi inte växlar snabbt nu hinner kollegorna där inne inte äta förrän halv två.',
       },
     ],
@@ -679,10 +730,12 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
         characterReactions: [
           {
             speaker: 'colleague_new',
+            expression: 'warm',
             text: 'Vilken skillnad när vi fick ordning på arbetshöjden och överblicken — axlarna slappnade av direkt! Men förlåt att du tappade tid på din egen lunch…',
           },
           {
             speaker: 'colleague_team',
+            expression: 'concerned',
             text: 'Du har själv stått på sal hela förmiddagen utan paus. Och dörren då — tar vi upp det nu under pågående protes eller efteråt?',
           },
         ],
@@ -700,6 +753,7 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
             topicIds: ['psych-safety', 'infection-implants'],
             closingReply: {
               speaker: 'colleague_new',
+              expression: 'speaking',
               text: 'Det blev lite tyst ett ögonblick, men dörren hölls faktiskt stängd resten av operationen.',
             },
             takeawayHeading: 'Stark handledning och tydlig gräns — på bekostnad av egen vila',
@@ -726,6 +780,7 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
             topicIds: ['psych-safety', 'supervision-rotation', 'infection-implants'],
             closingReply: {
               speaker: 'colleague_team',
+              expression: 'speaking',
               text: 'Vi tar det efteråt. Jag vill gärna höra hur ni andra tänker om dörren.',
             },
             takeawayHeading: 'Konstruktiv tajming, men trafiken pågår under ingreppet',
@@ -758,10 +813,12 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
         characterReactions: [
           {
             speaker: 'colleague_team',
+            expression: 'warm',
             text: 'Tack! Nu hinner jag lösa både Sal 18 och Sal 19 innan kl. 13.',
           },
           {
             speaker: 'colleague_new',
+            expression: 'concerned',
             text: 'Okej, jag förstår att alla måste hinna äta… men jag känner mig fortfarande lite ensam här inne när det är så tungt.',
           },
         ],
@@ -779,6 +836,7 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
             topicIds: ['supervision-rotation', 'workflow-roles'],
             closingReply: {
               speaker: 'colleague_new',
+              expression: 'warm',
               text: 'Tack — bara att veta att någon kollar in och att det blir tid för frågor senare hjälper mycket.',
             },
             takeawayHeading: 'Tid för både rast och handledning',
@@ -805,6 +863,7 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
             topicIds: ['safe-surgery-handover', 'workflow-roles'],
             closingReply: {
               speaker: 'colleague_team',
+              expression: 'warm',
               text: 'Skönt — då har vi exakt samma bild av läget om något oväntat händer under din lunch.',
             },
             takeawayHeading: 'En gemensam kontroll före lunchbytet',
@@ -836,10 +895,12 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
         characterReactions: [
           {
             speaker: 'colleague_team',
+            expression: 'concerned',
             text: 'Det blev lite tvär ton mot kollegan som bara skulle lämna en grej, men dörren hölls stängd. Nu behöver vi ändå lösa lunchen och kollegans tunga arbetsställning.',
           },
           {
             speaker: 'colleague_new',
+            expression: 'speaking',
             text: 'Skönt att någon sa det högt… jag kände mig osäker på om man får säga till när någon bara sticker in huvudet.',
           },
         ],
@@ -857,6 +918,8 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
             topicIds: ['psych-safety', 'infection-implants'],
             closingReply: {
               speaker: 'colleague_team',
+              expression: 'speaking',
+              settlesTo: 'warm',
               text: 'Jag hörde hur ni pratade efteråt. Nu vet jag hur jag kan ta upp det nästa gång.',
             },
             takeawayHeading: 'Dörrtrafik och samarbete',
@@ -882,6 +945,7 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
             topicIds: ['ergonomics-radiation', 'supervision-rotation'],
             closingReply: {
               speaker: 'colleague_new',
+              expression: 'warm',
               text: 'Tack! Det känns verkligen som att arbetsmiljön tas på allvar här.',
             },
             takeawayHeading: 'Både hygienfokus och fysisk avlastning prioriterades',
@@ -925,10 +989,12 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
     getOpeningLines: () => [
       {
         speaker: 'surgeon',
+        expression: 'concerned',
         text: 'Jag vet att klockan drar iväg, men den här äldre patienten har legat med höftfraktur sedan igår kväll. Väntar vi till imorgon bitti får hon ligga ytterligare en natt med smärta och deliriumrisk. Kan vi köra henne ikväll?',
       },
       {
         speaker: 'colleague_team',
+        expression: 'concerned',
         text: 'Två i kvällsteamet har dagpass kl. 07:30 imorgon — går fallet sent spricker 11-timmarsvilan eller så saknas personal imorgon bitti. Och förresten: borde vi införa preoperativ gabapentin till morgondagens amputation redan nu?',
       },
     ],
@@ -949,10 +1015,12 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
         characterReactions: [
           {
             speaker: 'surgeon',
+            expression: 'warm',
             text: 'Tack — för just den här patienten gör det stor skillnad att slippa vänta till imorgon.',
           },
           {
             speaker: 'colleague_team',
+            expression: 'concerned',
             text: 'Vi ställer självklart upp för patienten, men nu måste någon stanna hemma imorgon bitti enligt 11-timmarsregeln och då blir dagpasset underbemannat. Och hur tänker du om gabapentin inför amputationen imorgon?',
           },
         ],
@@ -970,6 +1038,7 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
             topicIds: ['amputation-gabapentin', 'recovery-oncall'],
             closingReply: {
               speaker: 'colleague_team',
+              expression: 'speaking',
               text: 'Då följer vi nuvarande PM i morgon. Jag tar med frågan till Omvårdnadsrådet.',
             },
             takeawayHeading: 'Kvällens patient först — gemensam utvärdering före ny rutin',
@@ -996,6 +1065,7 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
             topicIds: ['amputation-gabapentin', 'safe-surgery-handover'],
             closingReply: {
               speaker: 'surgeon',
+              expression: 'speaking',
               text: 'Då pratar jag med anestesiläkaren om patienten i morgon. Rutinen får vi gå igenom tillsammans senare.',
             },
             takeawayHeading: 'Pragmatisk linje här och nu, tyngre belastning på bemanningen',
@@ -1027,6 +1097,7 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
         characterReactions: [
           {
             speaker: 'surgeon',
+            expression: 'concerned',
             text: 'Jag hör er om dygnsvilan — men det är jag som bär det medicinska beslutet och ansvarar om hon får delirium eller komplikationer av att ligga en natt till. Hur tryggar vi henne i natt i så fall?',
           },
         ],
@@ -1044,6 +1115,8 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
             topicIds: ['recovery-oncall', 'psych-safety'],
             closingReply: {
               speaker: 'surgeon',
+              expression: 'speaking',
+              settlesTo: 'warm',
               text: 'Uppskattar att vi kan prata så rakt. Hon har bra smärtlindring och stabila värden, så vi sätter henne först kl. 08 imorgon och säkrar smärt- och vätskeplan på avdelningen ikväll.',
             },
             takeawayHeading: 'Tydlig rollgräns och hållbar vila — med ansvar för nattens omvårdnad',
@@ -1071,6 +1144,7 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
             topicIds: ['amputation-gabapentin', 'recovery-oncall'],
             closingReply: {
               speaker: 'colleague_team',
+              expression: 'speaking',
               text: 'Det vore skönt att veta hur vi ska göra när vi står här nästa gång vid halv fyra.',
             },
             takeawayHeading: 'Klart besked ikväll och strukturerad uppföljning i verksamheten',
@@ -1103,10 +1177,13 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
         characterReactions: [
           {
             speaker: 'colleague_team',
+            expression: 'speaking',
+            settlesTo: 'concerned',
             text: 'Precis det är knäckfrågan i Omvårdnadsrådet: väntar vi alltid på perfekta studier händer ingenting, men inför vi något utan starkt stöd kan vi ge sköra patienter onödig sedation och fallrisk.',
           },
           {
             speaker: 'surgeon',
+            expression: 'concerned',
             text: 'Håller med om att det är svårt — men jag behöver också ert besked om höftfrakturen ikväll inom tio minuter.',
           },
         ],
@@ -1124,6 +1201,7 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
             topicIds: ['amputation-gabapentin', 'recovery-oncall'],
             closingReply: {
               speaker: 'surgeon',
+              expression: 'warm',
               text: 'Bra struktur — då vet alla vem som beslutar vad, så ringer jag koordinatorn direkt så löser vi kvällsplanen.',
             },
             takeawayHeading: 'Avvaktande kring nytt PM och tydlig dialog med driften',
@@ -1151,6 +1229,7 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
             topicIds: ['amputation-gabapentin', 'safe-surgery-handover'],
             closingReply: {
               speaker: 'colleague_team',
+              expression: 'speaking',
               text: 'Då behöver vi också bestämma vem som ska följa upp och när vi ska stämma av.',
             },
             takeawayHeading: 'Ett lokalt förslag kräver tid för uppföljning',

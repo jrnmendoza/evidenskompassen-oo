@@ -175,9 +175,6 @@
   aspect-ratio: 1;
   left: 26%;
   bottom: -6%;
-  background-image: url('/characters/ensemble.webp');
-  background-size: 300% 200%;
-  background-repeat: no-repeat;
   transform-origin: 50% 98%;
   transform: translateX(-50%);
   transition:
@@ -190,17 +187,36 @@
 .portrait:nth-child(2) {
   left: 74%;
 }
-/* The recurring nurse joins the new colleague in a protective apron in Sal 23. */
-.cast[data-scene='scene-midday'] .portrait[data-person='colleague_team'] {
-  background-image: url('/characters/team-apron.webp');
-  background-size: 100% 100%;
+.portrait-art {
+  position: absolute;
+  inset: 0;
+  background-position: var(--face);
+  background-size: 200% 200%;
+  background-repeat: no-repeat;
+}
+/* A short spoken phrase settles into a listening pose. Step once, never pan across the sheet. */
+@media (prefers-reduced-motion: no-preference) {
+  .portrait[data-expression='speaking'] .portrait-art {
+    background-position: var(--resting-face);
+    animation: speak-line 1.6s;
+  }
+}
+@keyframes speak-line {
+  from,
+  to {
+    background-position: 100% 0%;
+  }
+}
+/* The nurse on the right faces her colleague in Sal 23. */
+.cast[data-scene='scene-midday'] .portrait[data-person='colleague_team'] .portrait-art {
+  transform: scaleX(-1);
 }
 .portrait.speaking {
   z-index: 1;
 }
 .portrait.listening {
   transform: translateX(-50%) scale(0.87);
-  filter: brightness(0.63) saturate(0.72) blur(1.1px);
+  filter: brightness(0.82) saturate(0.88);
 }
 
 .cast[data-lead='leo_parent'] .portrait:first-child {

@@ -20,9 +20,11 @@ const branches: Record<'morning' | 'lunch', Record<RoleId, Branch>> = {
       topicIds: ['workflow-roles'],
       deltas: { patientCare: 5, flow: -3 },
       characterReactions: [
-        { speaker: 'astrid', text: 'Det känns bättre när jag vet vad ni håller på med.' },
+        { speaker: 'astrid', expression: 'warm', text: 'Det känns bättre när jag vet vad ni håller på med.' },
         {
           speaker: 'colleague_team',
+          expression: 'speaking',
+          listeners: { astrid: 'warm' },
           text: 'Jag är med och räknar. Vi väntar på besked om ett extra instrument och de ringer från Sal 18. Hur får vi arbetsro?',
         },
       ],
@@ -34,6 +36,7 @@ const branches: Record<'morning' | 'lunch', Record<RoleId, Branch>> = {
           topicIds: ['workflow-roles'],
           closingReply: {
             speaker: 'colleague_team',
+            expression: 'speaking',
             text: 'Då har vi materiallistan klar när vi börjar räkna.',
           },
           takeawayHeading: 'Färre frågor vid bordet',
@@ -52,6 +55,7 @@ const branches: Record<'morning' | 'lunch', Record<RoleId, Branch>> = {
           topicIds: ['workflow-roles'],
           closingReply: {
             speaker: 'colleague_team',
+            expression: 'speaking',
             text: 'Jag tar frågorna om material innan vi börjar. Sedan räknar vi tillsammans.',
           },
           takeawayHeading: 'Tydliga roller vid räkningen',
@@ -73,9 +77,15 @@ const branches: Record<'morning' | 'lunch', Record<RoleId, Branch>> = {
       topicIds: ['geriatric-delirium'],
       deltas: { patientCare: 6, flow: -4 },
       characterReactions: [
-        { speaker: 'astrid', text: 'Jag blir rädd när jag inte vet vad som ska hända. Kan du stanna här?' },
+        {
+          speaker: 'astrid',
+          expression: 'concerned',
+          text: 'Jag blir rädd när jag inte vet vad som ska hända. Kan du stanna här?',
+        },
         {
           speaker: 'colleague_team',
+          expression: 'speaking',
+          listeners: { astrid: 'concerned' },
           text: 'Anestesiläkaren vill stämma av med dig. Jag kan vara kvar här eller hjälpa till med förberedelserna. Hur gör vi?',
         },
       ],
@@ -86,7 +96,11 @@ const branches: Record<'morning' | 'lunch', Record<RoleId, Branch>> = {
           action:
             'Behåll kontakten med Astrid. Be läkaren komma till er och ge Astrid tid att svara mellan momenten.',
           topicIds: ['geriatric-delirium'],
-          closingReply: { speaker: 'astrid', text: 'Nu vet jag vad den där klämman är till för.' },
+          closingReply: {
+            speaker: 'astrid',
+            expression: 'warm',
+            text: 'Nu vet jag vad den där klämman är till för.',
+          },
           takeawayHeading: 'En röst nära Astrid',
           protectedNote: 'Astrid fick tid att ställa frågor till samma person.',
           tradeoffNote: 'Avstämningen med läkaren fick anpassas till samtalet vid bordet.',
@@ -103,6 +117,7 @@ const branches: Record<'morning' | 'lunch', Record<RoleId, Branch>> = {
           topicIds: ['geriatric-delirium'],
           closingReply: {
             speaker: 'colleague_team',
+            expression: 'speaking',
             text: 'Jag sitter kvar här. Ni har kommit överens om ett tecken för paus, eller hur?',
           },
           takeawayHeading: 'Samma överenskommelse vid bytet',
@@ -124,9 +139,14 @@ const branches: Record<'morning' | 'lunch', Record<RoleId, Branch>> = {
       topicIds: ['safe-surgery-handover'],
       deltas: { teamWellbeing: 4, flow: -3 },
       characterReactions: [
-        { speaker: 'astrid', text: 'Det trycker under foten när jag ligger så här.' },
+        {
+          speaker: 'astrid',
+          expression: 'concerned',
+          text: 'Det trycker under foten när jag ligger så här.',
+        },
         {
           speaker: 'colleague_team',
+          expression: 'speaking',
           text: 'Vi justerar stödet tillsammans nu. Avdelningen ska komplettera rapporten. Vad vill du själv följa upp inför nästa kontroll?',
         },
       ],
@@ -139,6 +159,7 @@ const branches: Record<'morning' | 'lunch', Record<RoleId, Branch>> = {
           topicIds: ['safe-surgery-handover'],
           closingReply: {
             speaker: 'colleague_team',
+            expression: 'speaking',
             text: 'Jag tar emot samtalet och återkopplar till er innan vi går vidare.',
           },
           takeawayHeading: 'En tydlig mottagare',
@@ -157,6 +178,7 @@ const branches: Record<'morning' | 'lunch', Record<RoleId, Branch>> = {
           topicIds: ['safe-surgery-handover'],
           closingReply: {
             speaker: 'colleague_team',
+            expression: 'speaking',
             text: 'Då tar vi med den nya placeringen när vi går igenom patientläget.',
           },
           takeawayHeading: 'Ändringen blev känd i hela teamet',
@@ -182,10 +204,12 @@ const branches: Record<'morning' | 'lunch', Record<RoleId, Branch>> = {
       characterReactions: [
         {
           speaker: 'colleague_new',
+          expression: 'speaking',
           text: 'Det kom in ett extra instrument efter att vi började. Hur får vi med det i rapporten?',
         },
         {
           speaker: 'colleague_team',
+          expression: 'speaking',
           text: 'Jag tar över bordet. Vi har vår vanliga rapport klar, men jag vill gärna dubbelkolla tillägget. Hur gör vi?',
         },
       ],
@@ -198,6 +222,7 @@ const branches: Record<'morning' | 'lunch', Record<RoleId, Branch>> = {
           topicIds: ['workflow-roles'],
           closingReply: {
             speaker: 'colleague_team',
+            expression: 'warm',
             text: 'Nu vet jag var instrumentet ligger och vad som tillkommit.',
           },
           takeawayHeading: 'Frågor fick plats vid bordet',
@@ -216,6 +241,7 @@ const branches: Record<'morning' | 'lunch', Record<RoleId, Branch>> = {
           topicIds: ['workflow-roles'],
           closingReply: {
             speaker: 'colleague_team',
+            expression: 'speaking',
             text: 'Vi har samma uppgift om tillägget på båda håll.',
           },
           takeawayHeading: 'En gemensam bild av tillägget',
@@ -239,10 +265,12 @@ const branches: Record<'morning' | 'lunch', Record<RoleId, Branch>> = {
       characterReactions: [
         {
           speaker: 'colleague_new',
+          expression: 'speaking',
           text: 'Sal 18 undrar var de kan hitta en reservkabel. Jag kan hjälpa dem om jag vet vem jag ska fråga.',
         },
         {
           speaker: 'colleague_team',
+          expression: 'concerned',
           text: 'Jag har hört rapporten fram till avbrottet. Vi behöver fortfarande stämma av övervakningen. Hur tar vi upp tråden?',
         },
       ],
@@ -255,6 +283,7 @@ const branches: Record<'morning' | 'lunch', Record<RoleId, Branch>> = {
           topicIds: ['workflow-roles'],
           closingReply: {
             speaker: 'colleague_team',
+            expression: 'speaking',
             text: 'Jag ser var vi blev avbrutna. Nu går vi igenom det som återstår.',
           },
           takeawayHeading: 'Rapporten fick en tydlig fortsättning',
@@ -273,6 +302,7 @@ const branches: Record<'morning' | 'lunch', Record<RoleId, Branch>> = {
           topicIds: ['workflow-roles'],
           closingReply: {
             speaker: 'colleague_team',
+            expression: 'speaking',
             text: 'Jag tar kabeln med Sal 18 så att ni får avsluta rapporten.',
           },
           takeawayHeading: 'Två uppgifter fick var sin mottagare',
@@ -296,10 +326,12 @@ const branches: Record<'morning' | 'lunch', Record<RoleId, Branch>> = {
       characterReactions: [
         {
           speaker: 'colleague_new',
+          expression: 'concerned',
           text: 'Jag bad om ett nytt stöd till nästa lägesändring. Jag vet inte om någon tog emot frågan.',
         },
         {
           speaker: 'colleague_team',
+          expression: 'speaking',
           text: 'Jag kan hjälpa till här inne och ute-teamet är på väg till förrådet. Hur ser vi till att stödet kommer hit?',
         },
       ],
@@ -312,6 +344,7 @@ const branches: Record<'morning' | 'lunch', Record<RoleId, Branch>> = {
           topicIds: ['workflow-roles'],
           closingReply: {
             speaker: 'colleague_team',
+            expression: 'speaking',
             text: 'De hämtar stödet. Jag går med dig och tittar på resten.',
           },
           takeawayHeading: 'Två uppgifter kunde göras samtidigt',
@@ -330,6 +363,7 @@ const branches: Record<'morning' | 'lunch', Record<RoleId, Branch>> = {
           topicIds: ['psych-safety', 'workflow-roles'],
           closingReply: {
             speaker: 'colleague_new',
+            expression: 'warm',
             text: 'Nu ser jag var stödet finns och behöver inte be någon mer att hämta det.',
           },
           takeawayHeading: 'Ett tydligt avslut på ärendet',
