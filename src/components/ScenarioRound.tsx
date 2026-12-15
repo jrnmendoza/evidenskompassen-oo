@@ -2,17 +2,18 @@ import { ArrowLeft, BookOpen, Check } from 'lucide-react';
 import { TopicArt } from './TopicGraphic';
 import { SCENARIOS } from '../data/scenarios';
 import { getCandidate } from '../data/candidates';
-import { ArticleLinks } from './ArticleLinks';
+import { ROLE_MAP } from '../data/roles';
+import { ArticleLinks, RelatedReading } from './ArticleLinks';
 import type { RoundProps } from './PlayView';
 import { DEFAULT_TOPICS } from '../data/topics';
 import { useStep } from '../lib/useStep';
 import type { Selection } from '../lib/voting';
 
-interface ReadingProps extends Pick<RoundProps, 'onArticles'> {
+interface ReadingProps extends Pick<RoundProps, 'onArticles' | 'role'> {
   answers: Record<string, string>;
 }
 
-export function ScenarioReadings({ answers, onArticles }: ReadingProps) {
+export function ScenarioReadings({ answers, onArticles, role }: ReadingProps) {
   return (
     <ol className="scenario-readings">
       {SCENARIOS.map((s) => {
@@ -21,8 +22,12 @@ export function ScenarioReadings({ answers, onArticles }: ReadingProps) {
         return (
           <li key={s.id}>
             <strong>{option.label}</strong>
+            <p>{option.examples[role]}</p>
             <p>{option.evidenceNote}</p>
             <ArticleLinks study={getCandidate(option.candidateId)} onArticles={onArticles} />
+            {option.companionId && (
+              <RelatedReading study={getCandidate(option.companionId)} onArticles={onArticles} />
+            )}
           </li>
         );
       })}
@@ -40,6 +45,7 @@ interface ScenarioProps extends ReadingProps {
 }
 
 export function ScenarioRound({
+  role,
   index,
   answers,
   picks,
@@ -81,6 +87,9 @@ export function ScenarioRound({
                   <span>
                     <strong>{opt.label}</strong>
                     <span>{opt.detail}</span>
+                    <span className="role-example">
+                      <b>{ROLE_MAP[role].shortLabel}</b> {opt.examples[role]}
+                    </span>
                   </span>
                 </button>
                 <button
@@ -112,7 +121,7 @@ export function ScenarioRound({
             </div>
           ))}
           <h2>Kliniska vinklar och relaterad forskning</h2>
-          <ScenarioReadings answers={answers} onArticles={onArticles} />
+          <ScenarioReadings role={role} answers={answers} onArticles={onArticles} />
           <p>
             När du sparar skickas din roll, dina ämnesval och tre svar med ett slumpat id och en tidpunkt till
             Supabase. Spelvägen skickas inte. Administratören kan se röstetal även för små yrkesgrupper. Om

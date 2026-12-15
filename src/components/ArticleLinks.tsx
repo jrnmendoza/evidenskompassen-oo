@@ -26,3 +26,21 @@ export function ArticleLinks({
     </div>
   );
 }
+
+export function RelatedReading({
+  study,
+  onArticles,
+  label = 'Läs också',
+}: Pick<RoundProps, 'onArticles'> & { study: CandidateArticle; label?: string }) {
+  return (
+    <div className="companion">
+      <button type="button" className="text-button" onClick={() => onArticles(study.topicId, study.pmid)}>
+        <span>
+          {label} · {study.focus ?? study.studyType}
+        </span>
+        <ArrowRight size={15} aria-hidden />
+      </button>
+      <Reference study={study} />
+    </div>
+  );
+}

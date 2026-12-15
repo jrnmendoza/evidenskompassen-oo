@@ -7,20 +7,19 @@ import type { RoleId } from '../types';
 import { RoleBars } from './RoleBars';
 
 const comparison: Record<string, [string, string]> = {
-  'fasting-thirst-prep': ['36598762', 'En större observationsstudie av vätskefasta'],
+  'fasting-thirst-prep': ['34106289', 'Individuella fastebesked på avdelningen'],
   'positioning-safety': ['42870350', 'Förebyggande insatser i flera vårdfaser'],
   'amputation-gabapentin': ['17065896', 'Vuxna med behandlingsstart efter ingreppet'],
   'perioperative-hypothermia': ['39001782', 'Aktiv värmning hos förskolebarn'],
   'catheter-bladder-safety': ['37437464', 'Hur patienterna upplever blåskontroller'],
-  'safe-surgery-handover': ['39425685', 'Märkning av infarter i simulering'],
-  'pediatric-ortho': ['41731413', 'Föräldranärvaro vid induktion'],
+  'pediatric-ortho': ['41612559', 'Barnets, förälderns och personalens perspektiv'],
   'workflow-roles': ['28437261', 'Observerad rapport inom anestesi'],
   'psych-safety': ['42788934', 'Intervjuer med operationssjuksköterskor och kirurger'],
-  'green-or-materials': ['29881195', 'Kunskapsluckor om operationsdukar'],
+  'green-or-materials': ['37058987', 'Mindre engångsset på ett barnsjukhus'],
   'ergonomics-radiation': ['33049927', 'Ergonomiutbildning som komplement'],
-  'supervision-rotation': ['38187220', 'Kunskapsläget om introduktionsprogram'],
+  'supervision-rotation': ['40013687', 'Hur nya sjuksköterskor utvecklar sin kompetens'],
   'recovery-oncall': ['35896350', 'Svensk enkät om kort dygnsvila'],
-  'geriatric-delirium': ['17607084', 'Vårdprogram vid höftfraktur'],
+  'geriatric-delirium': ['34663229', 'Svenska 4AT i en bredare patientgrupp'],
 };
 type ReportProps = {
   rows: TopicAggregate[];

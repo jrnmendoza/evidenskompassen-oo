@@ -365,3 +365,28 @@ html:has(.ballot:not([hidden] *)) {
     height: 46px;
   }
 }
+
+.companion {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 8px;
+  margin-top: 6px;
+  border-top: 1px solid var(--line);
+  justify-content: space-between;
+}
+.companion button {
+  text-align: left;
+}
+.scenario-choice .role-example {
+  margin-top: 7px;
+  padding-left: 10px;
+  border-left: 2px solid #93b7b2;
+  color: #295350;
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
+.role-example b {
+  margin-right: 4px;
+  color: var(--teal);
+}

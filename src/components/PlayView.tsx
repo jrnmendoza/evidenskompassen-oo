@@ -28,14 +28,15 @@ const modes = [
     title: 'En dag på OO · Dialog',
     time: '8–12 min',
     detail:
-      'Följ ett arbetspass i fyra fiktiva scener. Mätarna visar spelets avvägningar. De bedömer inte din yrkesskicklighet.',
+      'Gör val i din yrkesroll under fyra fiktiva scener. Mätarna visar spelets avvägningar och bedömer inte din yrkesskicklighet.',
     image: './scenes/act1-morning-or.jpg',
   },
   {
     id: 'duel',
     title: 'Snabbduellen',
     time: '3–5 min',
-    detail: 'Jämför ämnen i åtta dueller, välj dina toppval och svara på tre korta frågor.',
+    detail:
+      'Jämför ämnen i åtta dueller, välj dina toppval och svara på tre frågor med exempel från din yrkesroll.',
   },
 ] as const;
 

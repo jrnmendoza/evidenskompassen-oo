@@ -49,7 +49,13 @@ export interface DialogueTurn2Choice {
   setFlags?: string[];
   candidateId: CandidateId;
   companionId?: CandidateId;
+  firstArticleId: CandidateId;
   evidenceNote: string;
+}
+
+// Both follow-ups retain the first decision's reading, even if the topic changes.
+function followUps(firstArticleId: CandidateId, choices: Omit<DialogueTurn2Choice, 'firstArticleId'>[]) {
+  return () => choices.map((choice) => ({ ...choice, firstArticleId }));
 }
 
 export interface DialogueTurn1Choice {
@@ -119,13 +125,18 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
         text: 'Vi ligger en halvtimme efter. Tar starten längre tid nu kanske 88-åringen som är planerad till kl. 14 får vänta till i morgon. Hur gör vi?',
       },
     ],
-    getTurn1Choices: () => [
+    getTurn1Choices: ({ role }) => [
       {
         id: 's1-t1-astrid-first',
         label: 'Ge Astrid mer tid vid sträckbordet',
-        action:
-          'Gå igenom uppläggning, KAD och klämmor i lugn takt med Astrid och teamet. Ta schemat efteråt.',
-        topicIds: ['positioning-safety', 'geriatric-delirium'],
+        action: {
+          op_ssk:
+            'Gå igenom stöden vid sträckbordet med Astrid och kontrollera var det kan uppstå tryck innan du tar upp förseningen.',
+          an_ssk:
+            'Berätta för Astrid vad du gör och gå i lugn takt igenom övervakning och slangar inför lägesändringen.',
+          usk: 'Gör i ordning stöd och förflyttningshjälpmedel. Fråga Astrid var det skaver och för det vidare till teamet.',
+        }[role],
+        topicIds: ['positioning-safety', 'geriatric-delirium', 'ergonomics-radiation'],
         deltas: { patientCare: 10, teamWellbeing: 4, flow: -9 },
         setFlags: ['prioritized_astrid'],
         characterReactions: [
@@ -138,33 +149,44 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
             text: 'Hon blev mycket lugnare — men nu ligger vi redan över 35 minuter efter inför nästa byte, och draglakanet på bordet känns skört för sidoförflyttning. Vad gör vi?',
           },
         ],
-        followUpChoices: () => [
+        followUpChoices: followUps('cand-32501251', [
           {
             id: 's1-t2-swap-linen',
             label: 'Byt till flergångslakan och kontrollera tryckpunkter',
-            action:
-              'Byt draglakanet nu och gör en full kontroll av hälar, saturationsklämma och KAD — och meddela koordinatorn direkt att salen blir minst 30 minuter försenad.',
+            action: {
+              op_ssk:
+                'Föreslå byte av draglakan, kontrollera hälarnas läge och flagga för minst 30 minuters försening.',
+              an_ssk:
+                'Samordna lakanbytet med teamet, kontrollera klämma och slangar efteråt och flagga för minst 30 minuters försening.',
+              usk: 'Hämta flergångslakan och hjälp till vid bytet. Visa var stöd behöver flyttas och uppmärksamma teamet på minst 30 minuters försening.',
+            }[role],
             topicIds: ['positioning-safety', 'catheter-bladder-safety', 'green-or-materials'],
             closingReply: {
               speaker: 'colleague_team',
               text: 'Jag ringer koordinatorn så vi kan se över eftermiddagens program medan ni byter lakan.',
             },
-            takeawayHeading: 'Hög säkerhet för Astrid, hårdare press på eftermiddagen',
+            takeawayHeading: 'Mer tid för Astrid och mindre marginal i eftermiddag',
             protectedNote:
-              'Astrids lugn, tryckavlastning, säkrad KAD-slang och skonsam förflyttning prioriterades fullt ut.',
+              'Teamet bytte lakan, såg över hälstöden och kontrollerade hur klämma och kateterslang låg.',
             tradeoffNote:
               'Förseningen krymper marginalerna för eftermiddagens sköra akutpatienter och lunchavlösningarna.',
             deltas: { patientCare: 8, sustainability: 6, flow: -8 },
             setFlags: ['strict_positioning', 'tight_schedule'],
             candidateId: 'cand-39164036',
+            companionId: 'cand-33314605',
             evidenceNote:
-              'Studien gäller utrustningstryck hos vuxna. Val av draglakan, KAD och förseningen är separata frågor.',
+              'Översikten gäller tryck från utrustning och hälstudien jämför förband. Förflyttningsstudien gäller hjälpmedel. Ingen av dem avgör vilket lakan som ska användas här.',
           },
           {
             id: 's1-t2-keep-moving',
             label: 'Behåll bäddningen och gör en riktad kontroll',
-            action:
-              'Behåll bäddningen nu när Astrid är lugn, gör en snabb riktad kontroll av KAD-slang och saturationsklämma och rulla igång för att rädda eftermiddagens program.',
+            action: {
+              op_ssk:
+                'Behåll bäddningen och kontrollera tillsammans med teamet var utrustningen ligger mot huden.',
+              an_ssk:
+                'Behåll bäddningen och kontrollera hur saturationsklämman och slangarna ligger innan ni går vidare.',
+              usk: 'Behåll bäddningen och hjälp till att hitta veck eller klämda slangar. Visa vad du ser för ansvarig kollega.',
+            }[role],
             topicIds: ['positioning-safety', 'workflow-roles'],
             closingReply: {
               speaker: 'colleague_team',
@@ -177,15 +199,21 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
               'Snabbare kontroll ger mindre utrymme att åtgärda skavande engångsmaterial och kräver hög vaksamhet under hela ingreppet.',
             deltas: { flow: 6, patientCare: 2, teamWellbeing: -2 },
             setFlags: ['balanced_morning'],
-            candidateId: 'cand-39884798',
-            evidenceNote: 'Översikten säger inte om en kortare kontroll ger samma skydd.',
+            candidateId: 'cand-39164036',
+            evidenceNote:
+              'Var kan utrustningen trycka mot huden? Studierna jämför inte en riktad kontroll med en fullständig genomgång.',
           },
-        ],
+        ]),
       },
       {
         id: 's1-t1-parallel-flow',
         label: 'Fördela förberedelserna parallellt',
-        action: 'Låt en i teamet prata med Astrid medan övriga förbereder bord, övervakning och utrustning.',
+        action: {
+          op_ssk: 'Förbered bordsstöd och instrument medan en kollega håller kontakten med Astrid.',
+          an_ssk:
+            'Håll kontakten med Astrid medan du kopplar övervakningen och kollegorna gör i ordning bordet.',
+          usk: 'Ta fram avlastning och glidhjälpmedel medan en kollega berättar för Astrid vad som händer.',
+        }[role],
         topicIds: ['workflow-roles', 'geriatric-delirium'],
         deltas: { flow: 9, patientCare: -3, teamWellbeing: -4 },
         setFlags: ['protected_flow'],
@@ -199,18 +227,23 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
             text: 'Nu hämtar vi in lite tid, men Astrid blir spänd av allt ljud. Grannsalen behöver narkosläkaren så fort vi har sövt. Hur gör vi?',
           },
         ],
-        followUpChoices: () => [
+        followUpChoices: followUps('cand-31097486', [
           {
             id: 's1-t2-pause-kink',
             label: 'Pausa för en gemensam kontroll',
-            action:
-              'Ta två helt lugna minuter med en enda röst till Astrid och dubbelkolla tryckpunkter och kateterslang gemensamt, även om grannsalen får vänta en kort stund.',
+            action: {
+              op_ssk:
+                'Be om två lugna minuter och kontrollera stöd och tryckpunkter medan en person pratar med Astrid.',
+              an_ssk:
+                'Be om två lugna minuter. Håll kontakten med Astrid och gå gemensamt igenom slangar och tryckpunkter.',
+              usk: 'Pausa förberedelserna i två minuter och hjälp teamet att se var stöden ligger an. Låt en person prata med Astrid.',
+            }[role],
             topicIds: ['catheter-bladder-safety', 'geriatric-delirium', 'positioning-safety'],
             closingReply: {
               speaker: 'colleague_team',
               text: 'Hon lugnade ner sig direkt när rummet blev tyst och allt ligger fritt — nu ringer jag grannsalen att vi blir några minuter sena.',
             },
-            takeawayHeading: 'Riktad lugnpaus mitt i ett pressat morgonschema',
+            takeawayHeading: 'En lugn stund för Astrid mitt i morgonens förberedelser',
             protectedNote:
               'Astrids lugn och en gemensam kontroll av positionering och kateterslang säkrades utan brådska.',
             tradeoffNote: 'Förskjuter narkosläkarens nästa start och krymper tidsmarginalen på grannsalen.',
@@ -219,36 +252,47 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
             candidateId: 'cand-25867040',
             companionId: 'cand-39164036',
             evidenceNote:
-              'Intervjuerna gäller kommunikation vid demens. Översikten belyser tryck från utrustning. Ingen av artiklarna prövar en två minuter lång paus.',
+              'Intervjuerna belyser kommunikation vid demens. Översikten gäller tryck från utrustning. Två minuter är ett exempel i berättelsen.',
           },
           {
             id: 's1-t2-delegate-finish',
-            label: 'Sänk ljudnivån och fortsätt parallellt',
-            action:
-              'Dämpa ljudnivån i salen så bara en person pratar med Astrid, medan övriga fortsätter kontrollen parallellt så att induktionen inte försenar grannsalen.',
+            label: 'Minska avbrotten och fortsätt parallellt',
+            action: {
+              op_ssk:
+                'Flytta undan bullrigt materialarbete och fortsätt förbereda bordet medan en kollega pratar med Astrid.',
+              an_ssk:
+                'Fortsätt med övervakningen och förklara ett moment i taget för Astrid medan övriga arbetar tyst.',
+              usk: 'Dämpa ljud från vagnar och förpackningar och fortsätt med stöden medan en kollega pratar med Astrid.',
+            }[role],
             topicIds: ['workflow-roles', 'geriatric-delirium'],
             closingReply: {
               speaker: 'colleague_team',
               text: 'Nu är vi i gång och läkaren kan gå vidare. Det blev rätt intensivt här inne.',
             },
-            takeawayHeading: 'Hög kapacitet för hela golvet med delad uppmärksamhet på sal',
+            takeawayHeading: 'Tid för grannsalen och delad uppmärksamhet på sal',
             protectedNote:
               'Dagens akutlista och grannsalens start hölls intakta samtidigt som ljudmiljön dämpades.',
             tradeoffNote:
               'Parallella kontroller ställer högre kognitiva krav på laget och ger mindre utrymme för en skör patient med demens att hinna landa.',
             deltas: { flow: 8, patientCare: -2, teamWellbeing: -4 },
             setFlags: ['fast_paced_morning'],
-            candidateId: 'cand-25867040',
+            candidateId: 'cand-21633269',
+            companionId: 'cand-25867040',
             evidenceNote:
-              'Tidigare diskuterad på OO. Intervjuerna belyser bemötande vid demens. Effekten av lägre ljudnivå och parallella förberedelser prövades inte.',
+              'Vilka ljud och samtal går att flytta? Pilotstudien beskriver avbrott vid induktion och intervjuerna gäller bemötande vid demens. Effekten av parallellt arbete är oklar.',
           },
-        ],
+        ]),
       },
       {
         id: 's1-t1-ward-fasting',
         label: 'Kontakta vårdavdelningen direkt',
-        action:
-          'Ring vårdavdelningen direkt medan förberedelserna pågår för att stämma av fastan och checklistan inför nästa patient.',
+        action: {
+          op_ssk:
+            'Stäm av vilka uppgifter som saknas i checklistan och be avdelningen bekräfta förberedelserna för nästa patient.',
+          an_ssk:
+            'Stäm av uppgifterna om fasta med avdelningen och lyft eventuella oklarheter till ansvarig läkare.',
+          usk: 'Kontakta avdelningen om det som saknas på checklistan och förmedla uppgifterna om fasta till anestesisjuksköterskan.',
+        }[role],
         topicIds: ['fasting-thirst-prep', 'safe-surgery-handover'],
         deltas: { sustainability: 9, patientCare: 4, flow: -6, teamWellbeing: -2 },
         setFlags: ['challenged_fasting'],
@@ -262,33 +306,43 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
             text: 'Pratar ni om mig? Gjorde jag något fel igår kväll?',
           },
         ],
-        followUpChoices: () => [
+        followUpChoices: followUps('cand-34106289', [
           {
             id: 's1-t2-sbar-later',
-            label: 'Ta upp fastan efter morgonstarten',
-            action:
-              'Lugna Astrid direkt och lägg fullt fokus på henne på sal — och lyft skillnaden i fastarutiner via Omvårdnadsrådet i stället för mitt i morgonstressen.',
+            label: 'Följ upp fastebeskeden efter morgonstarten',
+            action: {
+              op_ssk:
+                'Fokusera på uppläggningen nu. Ta senare upp var checklistan brast med Omvårdnadsrådet.',
+              an_ssk:
+                'Stanna hos Astrid. Ta efter starten upp hur olika fastebesked upptäcks och följs upp med Omvårdnadsrådet.',
+              usk: 'Hjälp Astrid till rätta nu. Beskriv efter starten för Omvårdnadsrådet när uppgifterna saknades i förberedelserna.',
+            }[role],
             topicIds: ['fasting-thirst-prep', 'psych-safety'],
             closingReply: {
               speaker: 'colleague_team',
               text: 'Då tar vi det med avdelningen senare. Jag stannar hos Astrid under tiden.',
             },
-            takeawayHeading: 'Systemfråga fångad utan att spilla stress på patienten',
+            takeawayHeading: 'Tid för Astrid nu och uppföljning senare',
             protectedNote:
               'Skillnaden mellan avdelningens och OP:s fastarutiner (och muntorrhet i PPM) adresseras systematiskt.',
             tradeoffNote:
               'En formell SBAR-process tar månader innan den märks i vardagen — nästa veckas patienter kan ändå komma lika torra i munnen.',
             deltas: { sustainability: 8, patientCare: 6, flow: -2 },
             setFlags: ['sbar_fasting'],
-            candidateId: 'cand-38187936',
+            candidateId: 'cand-40159991',
             evidenceNote:
-              'Studien gäller en vätskerutin vid planerad kirurgi. När en fråga ska lyftas på en akut sal avgörs lokalt.',
+              'Hur följer vi upp motstridiga fastebesked? Mätningarna gäller förbättringsarbete över tid. När frågan ska tas upp avgörs lokalt.',
           },
           {
             id: 's1-t2-call-now',
             label: 'Stäm av fastan för nästa patient nu',
-            action:
-              'Ta ett kort, sakligt samtal med samordnaren på avdelningen direkt så att dagens två övriga patienter faktiskt får klara drycker enligt rutin.',
+            action: {
+              op_ssk:
+                'Kontakta avdelningen nu och stäm av vem som uppdaterar checklistan när tiderna flyttas.',
+              an_ssk:
+                'Kontrollera med avdelningen att nästa patient fått aktuellt fastebesked enligt gällande PM och individuell plan.',
+              usk: 'Be avdelningen bekräfta att nästa patient fått besked. Förmedla frågor om fastan till ansvarig sjuksköterska direkt.',
+            }[role],
             topicIds: ['fasting-thirst-prep', 'safe-surgery-handover'],
             closingReply: {
               speaker: 'colleague_team',
@@ -301,11 +355,12 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
               'Kostar tid mitt i morgonstarten och riskerar spänd ton mellan enheter när bägge sidor har hög arbetsbelastning.',
             deltas: { patientCare: 6, sustainability: 4, flow: -6, teamWellbeing: -3 },
             setFlags: ['sbar_fasting', 'tight_schedule'],
-            candidateId: 'cand-38741693',
+            candidateId: 'cand-34106289',
+            companionId: 'cand-29112028',
             evidenceNote:
-              'Översikten ger bakgrund till väntetider. Följ gällande PM och stäm av patientens instruktioner med ansvarig kliniker.',
+              'Hur syns ett ändrat besked för patienten och nästa team? Studierna gäller skriftlig information och checklistor. Följ aktuell individuell plan och gällande PM.',
           },
-        ],
+        ]),
       },
     ],
   },
@@ -341,12 +396,17 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
         text: 'Ute-teamet behövs snart vid bytet på Sal 18. Ska vi kalla in en kollega utifrån eller lösa starten med oss tre på sal?',
       },
     ],
-    getTurn1Choices: () => [
+    getTurn1Choices: ({ role }) => [
       {
         id: 's2-t1-call-backup',
         label: 'Kalla in stöd under induktionen',
-        action:
-          'Be ute-teamet komma in under induktionen för extra marginal vid maskinduktion, läkemedel och föräldranärvaro — även om grannsalarnas byten får vänta.',
+        action: {
+          op_ssk:
+            'Be ute-teamet hjälpa till med utrustningen under sövningen så att du kan hålla ordning på det sterila materialet.',
+          an_ssk:
+            'Be om en extra kollega vid sövningen och stäm av med anestesiteamet vilket stöd som behövs.',
+          usk: 'Be ute-teamet komma in med material så att du kan stanna hos Leo och stötta anestesiteamet.',
+        }[role],
         topicIds: ['pediatric-ortho', 'workflow-roles'],
         deltas: { patientCare: 10, teamWellbeing: 4, flow: -9 },
         setFlags: ['called_pediatric_backup'],
@@ -360,12 +420,17 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
             text: 'Ute-teamet ställer upp, men nu blir Sal 18 stående i sitt byte i tio minuter. Nu märker jag också att salen är sval och att vi saknar rätt storlek på värmemössa — kör vi igång nu eller väntar på förvärmning?',
           },
         ],
-        followUpChoices: () => [
+        followUpChoices: followUps('cand-35876723', [
           {
             id: 's2-t2-prewarm-now',
             label: 'Ta fem minuter för förvärmning',
-            action:
-              'Använd tiden med förstärkning inne till aktiv förvärmning och extra hälavlastning på vuxenbordet innan induktionen startar.',
+            action: {
+              op_ssk:
+                'Använd de fem minuterna till att samordna värmningen med teamet och kontrollera Leos hälar på vuxenbordet.',
+              an_ssk:
+                'Föreslå fem minuters förvärmning före sövningen och stäm av hur ni följer Leos temperatur.',
+              usk: 'Ta fram värmetäcke och hälstöd. Hjälp till under de fem minuter som teamet avsatt för förvärmning.',
+            }[role],
             topicIds: ['perioperative-hypothermia', 'positioning-safety'],
             closingReply: {
               speaker: 'leo',
@@ -378,19 +443,24 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
             setFlags: ['prewarmed_child', 'pediatric_safe'],
             candidateId: 'cand-34299991',
             evidenceNote:
-              'Fem minuter och hälkontrollen hör till fallet. Översikten anger ingen sådan tidsgräns.',
+              'Översikten gäller temperatur hos barn. Fem minuter och hälavlastningen hör till berättelsen. Bemanningen behöver bedömas lokalt.',
           },
           {
             id: 's2-t2-start-release-float',
-            label: 'Ge kort stöd och släpp tillbaka kollegan',
-            action:
-              'Lägg värmetäcke direkt och gör en smidig induktion med lekfull avledning så att kollegan från ute-teamet kan återgå till grannsalen inom sju minuter.',
+            label: 'Avled Leo med lek och stäm av när stödet kan avslutas',
+            action: {
+              op_ssk:
+                'Skapa arbetsro medan Leo får leka. Stäm av med anestesiteamet när kollegan kan återgå till Sal 18.',
+              an_ssk:
+                'Använd lek för att avleda Leo vid sövningen. Stäm av med teamet när det extra stödet kan släppas.',
+              usk: 'Hjälp Leo med en lek som han valt och ta fram täcket. Meddela ute-teamet när ni inte längre behöver hjälp.',
+            }[role],
             topicIds: ['pediatric-ortho', 'workflow-roles'],
             closingReply: {
               speaker: 'colleague_team',
               text: 'Leo somnade lugnt och ute-teamet hann tillbaka precis när Sal 18 behövde hjälp.',
             },
-            takeawayHeading: 'Riktat stöd i den kritiska fasen utan att låsa hela golvet',
+            takeawayHeading: 'Stöd vid sövningen och tid för grannsalen',
             protectedNote:
               'Både Leos induktion och grannsalens flöde hölls ihop genom tydlig tidsram för förstärkningen.',
             tradeoffNote:
@@ -398,16 +468,21 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
             deltas: { patientCare: 4, flow: 6, teamWellbeing: 2 },
             setFlags: ['pediatric_safe'],
             candidateId: 'cand-35075716',
+            companionId: 'cand-40319229',
             evidenceNote:
-              'Studierna gäller avledning vid induktion. Tidsåtgången och konsekvensen för nästa sal är antaganden i berättelsen.',
+              'Hur samspelar lek och föräldranärvaro vid sövningen? Studierna om oro avgör inte när en extra kollega kan lämna salen.',
           },
-        ],
+        ]),
       },
       {
         id: 's2-t1-keep-trio',
         label: 'Fördela uppgifterna inom salsteamet',
-        action:
-          'Behåll 1+1+1 på sal för att inte dra bort ute-teamet från grannsalarna, och fördela rollerna tydligt mellan er tre inne i rummet.',
+        action: {
+          op_ssk:
+            'Planera med salsteamet hur sterila förberedelser och materialhämtning ska fungera utan extra kollega.',
+          an_ssk: 'Gå igenom med salsteamet hur ni hjälps åt vid sövningen och vem som följer pappan ut.',
+          usk: 'Stäm av vilka saker som ska finnas inom räckhåll och hur du kan hjälpa till vid sövningen utan ute-teamet på sal.',
+        }[role],
         topicIds: ['workflow-roles', 'pediatric-ortho'],
         deltas: { flow: 8, sustainability: 6, patientCare: -4, teamWellbeing: -3 },
         setFlags: ['kept_trio_pediatric'],
@@ -421,56 +496,72 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
             text: 'Går allt bra? Vem visar mig vägen ut när han somnat?',
           },
         ],
-        followUpChoices: () => [
+        followUpChoices: followUps('cand-35876723', [
           {
             id: 's2-t2-trio-roles',
-            label: 'Gå igenom planen tillsammans på sal',
-            action:
-              'Fördela uppgifterna öppet framför pappan (luftväg, läkemedel/värme och att följa pappan ut) och ha en kollega på beredskap precis utanför dörren.',
+            label: 'Gör en gemensam genomgång inför sövningen',
+            action: {
+              op_ssk:
+                'Bekräfta vem som sköter materialet och hur ni når kollegan utanför medan anestesiteamet går igenom sin plan.',
+              an_ssk:
+                'Gå igenom luftväg och övervakning med anestesiteamet inför pappan. Bekräfta vem som följer honom ut och vem som finns i beredskap.',
+              usk: 'Visa var utrustningen finns, kom överens om vem som följer pappan och kontrollera hur ni tillkallar kollegan utanför.',
+            }[role],
             topicIds: ['pediatric-ortho', 'workflow-roles'],
             closingReply: {
               speaker: 'leo_parent',
               text: 'Tack, det kändes mycket tryggare när jag hörde er plan tydligt!',
             },
-            takeawayHeading: 'Rolltydlighet gjorde 1+1+1 på sal hållbart — men synliggjorde sårbarhet',
+            takeawayHeading: 'En gemensam plan med förstärkning utanför salen',
             protectedNote:
               'Övriga salar behöll sitt stöd från ute-teamet och salsteamet övade på tydlig ansvarsfördelning vid barnfall.',
             tradeoffNote:
               'Mindre säkerhetsmarginal vid oväntad luftvägskomplikation eller om en ovan narkosläkare söver.',
             deltas: { patientCare: 6, teamWellbeing: 4, flow: 4 },
             setFlags: ['pediatric_safe'],
-            candidateId: 'cand-39556153',
+            candidateId: 'cand-35876723',
+            companionId: 'cand-41612559',
             evidenceNote:
-              'Riktlinjen i artikeln gäller främst de yngsta barnen. Den avgör inte bemanningen kring en sjuåring.',
+              'Vilka förberedelser kan teamet kontrollera tillsammans? Förälderns upplevelse belyses separat. Vem som följer med ut bestäms på sal.',
           },
           {
             id: 's2-t2-trio-reconsider',
-            label: 'Be om stöd de första fem minuterna',
-            action:
-              'Ta kollegans oro kring luftvägen på allvar och kalla in fem minuters uppbackning just under induktionen, och lös resten av fallet inom salsteamet.',
+            label: 'Stäm av oron och be om stöd de första fem minuterna',
+            action: {
+              op_ssk:
+                'Be om förstärkning de första fem minuterna och fördela om materialuppgifterna tills teamet stämt av läget.',
+              an_ssk:
+                'Lyft oron för luftvägen med ansvarig anestesiläkare och be om förstärkning under de första fem minuterna.',
+              usk: 'Be ute-teamet komma in och hjälp till med utrustningen under de första fem minuterna. Stäm av behovet av fortsatt stöd.',
+            }[role],
             topicIds: ['psych-safety', 'pediatric-ortho'],
             closingReply: {
               speaker: 'colleague_team',
               text: 'Då kan vi få hjälp med starten. Vem meddelar Sal 18?',
             },
-            takeawayHeading: 'Psykologisk trygghet fick styra bemanningen i stunden',
+            takeawayHeading: 'Teamet tog upp oron inför sövningen',
             protectedNote:
               'Kollegans uttryckta oro respekterades, vilket sänkte stressen och stärkte tilliten i laget.',
             tradeoffNote:
               'Gör bemanningen mindre förutsägbar för driften och kräver tydliga kriterier för när extra kompetens ska kallas in.',
             deltas: { teamWellbeing: 8, patientCare: 6, flow: -4 },
             setFlags: ['pediatric_safe'],
-            candidateId: 'cand-39189845',
+            candidateId: 'cand-35876723',
+            companionId: 'cand-39189845',
             evidenceNote:
-              'Artikeln gäller att våga lyfta behov. Hur länge förstärkningen behövs är en lokal bedömning.',
+              'Vad behöver bekräftas när någon lyfter en oro före sövning? Varken antal medarbetare eller fem minuters stöd prövades i studien.',
           },
-        ],
+        ]),
       },
       {
         id: 's2-t1-material-green',
         label: 'Skjut upp starten i tio minuter',
-        action:
-          'Låt ute-teamet stanna vid grannsalarna, men ta tio lugna minuter inne på sal för förvärmning, hälavlastning och tydlig plan före start.',
+        action: {
+          op_ssk: 'Be om tio minuter för att förbereda bord, hälstöd och material medan teamet värmer Leo.',
+          an_ssk:
+            'Använd tio minuter till att planera sövning och temperaturkontroll med teamet innan ni börjar.',
+          usk: 'Ta tio minuter till att förbereda värmetäcke, stöd och reservmaterial medan ute-teamet hjälper grannsalarna.',
+        }[role],
         topicIds: ['perioperative-hypothermia', 'green-or-materials', 'pediatric-ortho'],
         deltas: { sustainability: 8, patientCare: 6, flow: -7 },
         setFlags: ['green_action', 'prewarmed_child'],
@@ -484,12 +575,17 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
             text: 'Ska vi öppna reservmaterialet direkt? Ligger det kvar utanför blir det en extra dörröppning om ingreppet ändras.',
           },
         ],
-        followUpChoices: () => [
+        followUpChoices: followUps('cand-34299991', [
           {
             id: 's2-t2-green-keep-closed',
             label: 'Låt reservsetet ligga kvar i förrådet',
-            action:
-              'Håll reservsetet oöppnat i närförrådet för att undvika onödigt svinn, och hämta bara in det om ingreppet faktiskt ändras.',
+            action: {
+              op_ssk:
+                'Identifiera reservsetet men låt det ligga oöppnat. Bestäm hur du signalerar om det behövs.',
+              an_ssk:
+                'Stäm av hur teamet kan hämta reservsetet vid behov utan att avbryta övervakningen av Leo.',
+              usk: 'Kontrollera var reservsetet finns i förrådet och vem som hämtar det om planen ändras.',
+            }[role],
             topicIds: ['green-or-materials', 'infection-implants'],
             closingReply: {
               speaker: 'colleague_team',
@@ -504,29 +600,35 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
             candidateId: 'cand-40767307',
             companionId: 'cand-40503604',
             evidenceNote:
-              'Studien visar hur svinn kan undersökas. Den prövade inte var reservsetet ska förvaras. Hur håller vi det tillgängligt utan extra dörröppningar?',
+              'Vilket material öppnas i onödan och hur ofta behöver något hämtas? Studierna avgör inte var reservsetet ska ligga.',
           },
           {
             id: 's2-t2-open-backup',
             label: 'Förbered ett mindre grundset',
-            action:
-              'Öppna ett litet standardiserat grundset direkt för noll avbrott under barnoperationen, och lyft hellre innehållet i kundanpassade set långsiktigt.',
+            action: {
+              op_ssk:
+                'Gå igenom vilka instrument som behövs direkt och öppna det mindre grundsetet när teamet är överens.',
+              an_ssk:
+                'Stäm av med operationssjuksköterskan när grundsetet kan öppnas utan att störa sövningen.',
+              usk: 'Ta fram det mindre grundsetet och hjälp operationssjuksköterskan att hålla reservmaterialet åtskilt.',
+            }[role],
             topicIds: ['green-or-materials', 'safe-surgery-handover'],
             closingReply: {
               speaker: 'colleague_team',
               text: 'Då har vi det vi behöver. Till nästa gång kanske vi kan ändra vad som ingår i setet?',
             },
-            takeawayHeading: 'Smidigt flöde idag, långsiktig miljöförbättring via set-översyn',
+            takeawayHeading: 'Ett mindre grundset och beredskap för komplettering',
             protectedNote: 'Inga oväntade avbrott eller dörröppningar under barnoperationen.',
             tradeoffNote:
               'Mer oanvänt engångsmaterial går i soporna här och nu tills de kundanpassade seten uppdateras.',
             deltas: { flow: 6, patientCare: 4, sustainability: -3 },
             setFlags: ['pediatric_safe'],
-            candidateId: 'cand-29183168',
+            candidateId: 'cand-37058987',
+            companionId: 'cand-32473730',
             evidenceNote:
-              'Resultat från handkirurgi ger en jämförelse. Vilket reservmaterial som behöver finnas framme vid barnortopedi måste bedömas separat.',
+              'Vilket material i engångssetet används sällan? Översikten tar även upp instrumentgaller. Ett mindre set garanterar inte färre avbrott.',
           },
-        ],
+        ]),
       },
     ],
   },
@@ -558,11 +660,16 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
         text: 'Jag står redo att lösa dig på lunch nu, men jag måste lösa Sal 18 och Sal 19 direkt efter. Om vi inte växlar snabbt nu hinner kollegorna där inne inte äta förrän halv två.',
       },
     ],
-    getTurn1Choices: () => [
+    getTurn1Choices: ({ role }) => [
       {
         id: 's3-t1-coach-colleague',
-        label: 'Stanna fem minuter av din rast',
-        action: 'Justera arbetshöjd och hjälpmedel med kollegan. Avlösaren hinner då vidare till nästa sal.',
+        label: 'Hjälp kollegan med arbetsställningen före rasten',
+        action: {
+          op_ssk: 'Stanna fem minuter och se tillsammans över hur kollegan når instrumenten vid bordet.',
+          an_ssk:
+            'Stanna fem minuter och hjälp kollegan att placera utrustningen så att monitorn syns utan att kollegan behöver vrida sig.',
+          usk: 'Stanna fem minuter och hjälp kollegan att flytta en vagn och få fram avlastningshjälpmedel.',
+        }[role],
         topicIds: ['supervision-rotation', 'ergonomics-radiation'],
         deltas: { sustainability: 8, patientCare: 6, teamWellbeing: -6, flow: -2 },
         setFlags: ['mentored_novice', 'ergo_champion'],
@@ -576,12 +683,17 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
             text: 'Du har själv stått på sal hela förmiddagen utan paus. Och dörren då — tar vi upp det nu under pågående protes eller efteråt?',
           },
         ],
-        followUpChoices: () => [
+        followUpChoices: followUps('cand-35777184', [
           {
             id: 's3-t2-speak-now',
             label: 'Ta upp dörröppningarna direkt',
-            action:
-              'Säg ifrån kort och sakligt om att hålla dörren stängd under pågående protes och ta ärenden via telefon, innan du går på din kvarvarande lunch.',
+            action: {
+              op_ssk:
+                'Lyft dörrtrafiken direkt och stäm av vilka materialönskemål som kan samlas i ett samtal.',
+              an_ssk:
+                'Påpeka avbrotten direkt och föreslå att frågor utifrån samlas hos en kontaktperson under det känsliga momentet.',
+              usk: 'Erbjud dig att samla materialönskemålen och ringa ut dem så att onödiga passager kan undvikas.',
+            }[role],
             topicIds: ['psych-safety', 'infection-implants'],
             closingReply: {
               speaker: 'colleague_new',
@@ -597,14 +709,18 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
             candidateId: 'cand-40503604',
             companionId: 'cand-39189845',
             evidenceNote:
-              'Sambandet med infektion är osäkert. Hur och när vi säger till är en teamfråga. Se även artikeln om att våga säga till.',
+              'Sambandet med infektion är osäkert. Att lyfta en risk är en separat teamfråga. Ingen av artiklarna jämför telefon med dörrpassager.',
           },
           {
             id: 's3-t2-debrief-after',
-            label: 'Vänta till genomgången efteråt',
-            action:
-              'Undvik att bryta fokus mitt i ett känsligt moment av protesen och ta upp dörrtrafiken lugnt i en kort debriefing direkt efteråt.',
-            topicIds: ['psych-safety', 'supervision-rotation'],
+            label: 'Följ upp återkommande dörrpassager efteråt',
+            action: {
+              op_ssk:
+                'Föreslå en genomgång efteråt av vilka instrumentärenden som orsakade onödig dörrtrafik.',
+              an_ssk: 'Ta upp efteråt vilka avbrott som störde kommunikationen vid övervakningen.',
+              usk: 'Gå efteråt igenom vad som behövde hämtas och vad som hade kunnat finnas på sal från början.',
+            }[role],
+            topicIds: ['psych-safety', 'supervision-rotation', 'infection-implants'],
             closingReply: {
               speaker: 'colleague_team',
               text: 'Vi tar det efteråt. Jag vill gärna höra hur ni andra tänker om dörren.',
@@ -617,16 +733,22 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
             deltas: { teamWellbeing: 4, sustainability: 6, patientCare: -2 },
             setFlags: ['mentored_novice'],
             candidateId: 'cand-37452720',
+            companionId: 'cand-40503604',
             evidenceNote:
-              'Ett eftersamtal kan stödja lärandet. En pågående säkerhetsrisk behöver lyftas direkt enligt lokal rutin.',
+              'Vad kan vi lära oss av återkommande dörrpassager? Eftersamtalet gäller lärande. En pågående säkerhetsrisk behöver lyftas direkt enligt lokal rutin.',
           },
-        ],
+        ]),
       },
       {
         id: 's3-t1-protect-lunch-chain',
         label: 'Prioritera lunchavlösningen',
-        action:
-          'Ge en rak 60-sekunders rapport om patientläge, kritiska punkter och operationssteg så alla salars raster håller, och ta kollegans frågor lugnt efter operationen.',
+        action: {
+          op_ssk:
+            'Rapportera operationssteg, instrument och kontrollräkning till avlösaren. Följ upp kollegans frågor efter ingreppet.',
+          an_ssk:
+            'Rapportera patientläge, övervakning och nästa kritiska moment till avlösaren innan du lämnar över.',
+          usk: 'Visa avlösaren var stöd och material finns och vilka önskemål från teamet som återstår.',
+        }[role],
         topicIds: ['workflow-roles', 'safe-surgery-handover'],
         deltas: { flow: 8, teamWellbeing: 8, sustainability: -4 },
         setFlags: ['structured_handoff'],
@@ -640,12 +762,17 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
             text: 'Okej, jag förstår att alla måste hinna äta… men jag känner mig fortfarande lite ensam här inne när det är så tungt.',
           },
         ],
-        followUpChoices: () => [
+        followUpChoices: followUps('cand-28437261', [
           {
             id: 's3-t2-structured-pair',
             label: 'Planera en avstämning om tio minuter',
-            action:
-              'Be avlösaren titta in till kollegan så snart rundan är klar, och lyft behovet av schemalagd reflektionstid för nya kollegor den här veckan.',
+            action: {
+              op_ssk:
+                'Be avlösaren återkomma om tio minuter och följ senare upp vilka instrumentmoment kollegan vill öva på.',
+              an_ssk:
+                'Planera en avstämning om tio minuter och följ upp vilket stöd kollegan behöver vid övervakningen.',
+              usk: 'Be avlösaren titta in om tio minuter. Följ upp vilka moment i materialhanteringen som kollegan vill gå igenom.',
+            }[role],
             topicIds: ['supervision-rotation', 'workflow-roles'],
             closingReply: {
               speaker: 'colleague_new',
@@ -658,39 +785,48 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
             deltas: { teamWellbeing: 6, flow: 4, sustainability: 4 },
             setFlags: ['structured_handoff'],
             candidateId: 'cand-38187220',
-            companionId: 'cand-38922824',
+            companionId: 'cand-34275484',
             evidenceNote:
-              'Översikten belyser handledning av nya kollegor. Den prövar ingen tiominutersgräns. Vem kan ge stöd direkt om det behövs under avlösningen?',
+              'Hur ordnas stöd för nya kollegor under en avlösning? Översikten gäller sjuksköterskor. Tio minuter är ett exempel i berättelsen.',
           },
           {
             id: 's3-t2-check-lines',
             label: 'Kontrollera läget tillsammans före bytet',
-            action:
-              'Lägg en extra halvminut före avlösningen på gemensam koll av märkta infarter, patientläge och kommande steg i operationen för att minska risken för missförstånd.',
+            action: {
+              op_ssk:
+                'Gå igenom operationssteget och instrumentkontrollen med avlösaren och be om bekräftelse före bytet.',
+              an_ssk:
+                'Gå tillsammans med avlösaren igenom märkta infarter, övervakning och vad ni väntar er härnäst.',
+              usk: 'Gå tillsammans med avlösaren igenom hur stöden ligger och vilket reservmaterial som finns på sal.',
+            }[role],
             topicIds: ['safe-surgery-handover', 'workflow-roles'],
             closingReply: {
               speaker: 'colleague_team',
               text: 'Skönt — då har vi exakt samma bild av läget om något oväntat händer under din lunch.',
             },
-            takeawayHeading: 'Fokus på kärnsäkerhet vid avlösning och lunchflöde',
+            takeawayHeading: 'En gemensam kontroll före lunchbytet',
             protectedNote:
               'Tydlig gemensam lägesbild vid överlämningen och säker lunchkedja för hela golvet.',
             tradeoffNote:
               'Både kollegans ergonomiska belastning och frågan om dörrtrafiken lämnades olösta i detta fall.',
             deltas: { patientCare: 8, flow: 4, sustainability: -3 },
             setFlags: ['structured_handoff'],
-            candidateId: 'cand-38922824',
-            companionId: 'cand-28437261',
+            candidateId: 'cand-34275484',
+            companionId: 'cand-38922824',
             evidenceNote:
-              'SWITCH prövades mellan operationssjuksköterskor. Effekten på avvikelser vid korta lunchbyten är oklar.',
+              'Vid personalbyten observerades vad som föll bort i rapporten. SWITCH-studien mätte självskattningar. Ingen studie prövade en extra halvminut vid lunch.',
           },
-        ],
+        ]),
       },
       {
         id: 's3-t1-address-door-first',
         label: 'Ta upp avbrotten med hela salsteamet',
-        action:
-          'Markera direkt kring dörröppningarna inför hela salen för att skydda den sterila miljön under protesen och visa kollegan att man får säga ifrån.',
+        action: {
+          op_ssk:
+            'Lyft dörrtrafiken med hela teamet. Stäm av vilka ärenden nära det sterila fältet som kan samordnas.',
+          an_ssk: 'Lyft inför hela teamet hur in- och utpassager påverkar arbetsron vid övervakningen.',
+          usk: 'Berätta för salsteamet vilka materialärenden som orsakar extra passager och föreslå en gemensam kontaktväg.',
+        }[role],
         topicIds: ['infection-implants', 'psych-safety'],
         deltas: { patientCare: 8, teamWellbeing: -3, flow: -4 },
         setFlags: ['spoke_up'],
@@ -704,12 +840,17 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
             text: 'Skönt att någon sa det högt… jag kände mig osäker på om man får säga till när någon bara sticker in huvudet.',
           },
         ],
-        followUpChoices: () => [
+        followUpChoices: followUps('cand-40503604', [
           {
             id: 's3-t2-repair-tone',
-            label: 'Följ upp enskilt på väg till lunchen',
-            action:
-              'Följ upp vänligt med kollegan i korridoren på väg till lunchen så ingen tar tillsägelsen personligt — fokus ligger på rutinen.',
+            label: 'Följ upp enskilt hur det kändes att säga till',
+            action: {
+              op_ssk:
+                'Stäm av enskilt hur kollegan upplevde att du sa till. Fråga vad som skulle göra det lättare att lyfta risker för det sterila fältet.',
+              an_ssk:
+                'Fråga enskilt hur kollegan upplevde tillsägelsen och hur ni kan säga till när avbrott stör övervakningen.',
+              usk: 'Stäm av enskilt hur det kändes när du sa till. Fråga hur ni kan lyfta problem vid materialhämtning nästa gång.',
+            }[role],
             topicIds: ['psych-safety', 'infection-implants'],
             closingReply: {
               speaker: 'colleague_team',
@@ -721,15 +862,20 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
               'Samtalet tog tid från avlösningen och kollegan behövde fortfarande hjälp med arbetsställningen.',
             deltas: { teamWellbeing: 6, patientCare: 4 },
             setFlags: ['spoke_up'],
-            candidateId: 'cand-42788934',
+            candidateId: 'cand-39189845',
+            companionId: 'cand-42788934',
             evidenceNote:
-              'Intervjuerna belyser respekt i teamet. De jämför inte enskild återkoppling med samtal i grupp. Hur kan vi säga ifrån och samtidigt behålla förtroendet?',
+              'Hur kan vi bemöta en kollega som lyfter en risk? Intervjuerna belyser respekt i teamet. Enskild återkoppling jämfördes inte med samtal i grupp.',
           },
           {
             id: 's3-t2-fix-ergo-now',
             label: 'Justera arbetsställningen före bytet',
-            action:
-              'Använd växlingen till att justera arbetshöjd och avlastningshjälpmedel direkt så att kollegan orkar resten av passet.',
+            action: {
+              op_ssk: 'Se över höjd och räckavstånd vid instrumentbordet med kollegan innan du går på rast.',
+              an_ssk:
+                'Gå igenom räckavstånden vid arbetsbordet med kollegan och flytta utrustning som är svår att nå.',
+              usk: 'Flytta vagnen tillsammans med kollegan så att materialet går att nå utan att sträcka sig över bordet.',
+            }[role],
             topicIds: ['ergonomics-radiation', 'supervision-rotation'],
             closingReply: {
               speaker: 'colleague_new',
@@ -741,11 +887,11 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
             tradeoffNote: 'Förlängde lunchväxlingen med flera minuter, vilket kändes av på de andra salarna.',
             deltas: { teamWellbeing: 6, sustainability: 6, flow: -5 },
             setFlags: ['ergo_champion', 'mentored_novice'],
-            candidateId: 'cand-33049927',
+            candidateId: 'cand-35777184',
             evidenceNote:
-              'Studien gäller ett utbildningsprogram över tid. Effekten av en enskild justering mättes inte.',
+              'Vilka lyft och räckavstånd går att påverka? Försöket jämförde instrumentbord. Det anger ingen individuell arbetshöjd och gäller inte alla arbetsstationer på sal.',
           },
-        ],
+        ]),
       },
     ],
   },
@@ -782,12 +928,17 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
         text: 'Två i kvällsteamet har dagpass kl. 07:30 imorgon — går fallet sent spricker 11-timmarsvilan eller så saknas personal imorgon bitti. Och förresten: borde vi införa preoperativ gabapentin till morgondagens amputation redan nu?',
       },
     ],
-    getTurn1Choices: () => [
+    getTurn1Choices: ({ role }) => [
       {
         id: 's4-t1-operate-tonight',
         label: 'Föreslå operation i kväll',
-        action:
-          'Prioritera patienten ikväll för att undvika ännu en natt med smärta, fasta och deliriumrisk — och flagga dygnsvilan skriftligt till driften så morgondagens lucka löses formellt.',
+        action: {
+          op_ssk:
+            'Beskriv för jouren vad som krävs för att ha sal och instrument klara i kväll. Flagga för avlösningsbehovet i morgon.',
+          an_ssk:
+            'Lyft patientens väntan och smärta med jouren inför bedömning av kvällsstart. Meddela driften hur vilan påverkas.',
+          usk: 'Lyft möjligheten till kvällsstart med jouren. Beskriv när sal och utrustning kan vara klara och vilket stöd som behövs nästa pass.',
+        }[role],
         topicIds: ['recovery-oncall', 'geriatric-delirium'],
         deltas: { patientCare: 10, flow: 6, teamWellbeing: -10 },
         setFlags: ['operated_tonight'],
@@ -801,12 +952,17 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
             text: 'Vi ställer självklart upp för patienten, men nu måste någon stanna hemma imorgon bitti enligt 11-timmarsregeln och då blir dagpasset underbemannat. Och hur tänker du om gabapentin inför amputationen imorgon?',
           },
         ],
-        followUpChoices: () => [
+        followUpChoices: followUps('cand-33648740', [
           {
             id: 's4-t2-gaba-wait-evidence',
             label: 'Behåll nuvarande PM under granskningen',
-            action:
-              'Följ nuvarande PM för morgondagens amputation och invänta att Omvårdnadsrådet ihop med anestesi och ortopedi har gått igenom underlaget innan rutinerna ändras.',
+            action: {
+              op_ssk:
+                'Följ nuvarande PM och ta upp med Omvårdnadsrådet hur frågor om smärtplanen fångas vid operationsförberedelserna.',
+              an_ssk:
+                'Följ nuvarande PM. Be Omvårdnadsrådet och medicinskt ansvariga granska studiernas behandlingsstart och uppföljning.',
+              usk: 'Följ nuvarande PM och förmedla patientens frågor till ansvarig sjuksköterska inför genomgången med Omvårdnadsrådet.',
+            }[role],
             topicIds: ['amputation-gabapentin', 'recovery-oncall'],
             closingReply: {
               speaker: 'colleague_team',
@@ -820,15 +976,19 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
             deltas: { sustainability: 8, patientCare: 4, teamWellbeing: -4 },
             setFlags: ['evidence_gabapentin', 'dialogue_oncall'],
             candidateId: 'cand-41089633',
-            companionId: 'cand-33648740',
             evidenceNote:
-              'Översikten gäller långvarig fantomsmärta. Tidpunkten för höftkirurgi kräver en separat medicinsk bedömning.',
+              'Vilka studier gäller vuxna med behandlingsstart före amputation? Översikten om höftkirurgi gäller tid på dygnet. Ansvarig läkare bedömer patienten.',
           },
           {
             id: 's4-t2-gaba-discuss-anesthesia',
             label: 'Be om en individuell bedömning',
-            action:
-              'Be anestesiläkare och operatör göra en individuell bedömning för morgondagens patient, och låt Omvårdnadsrådet samla in erfarenheterna framåt.',
+            action: {
+              op_ssk:
+                'Förmedla frågor om ingreppet och smärtplanen till operatör och anestesiläkare inför deras bedömning.',
+              an_ssk:
+                'Sammanställ uppgifter om tidigare smärta och be anestesiläkare och operatör bedöma patientens plan.',
+              usk: 'Lyssna på patientens frågor om smärta och be ansvarig sjuksköterska ta dem vidare till läkarna för en individuell bedömning.',
+            }[role],
             topicIds: ['amputation-gabapentin', 'safe-surgery-handover'],
             closingReply: {
               speaker: 'surgeon',
@@ -841,18 +1001,22 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
               'Hög kvällsbelastning sliter på personalen, och individuella upplägg utan gemensam rutin skapar ojämlik vård mellan olika team.',
             deltas: { patientCare: 6, flow: 4, teamWellbeing: -6 },
             setFlags: ['dialogue_oncall'],
-            candidateId: 'cand-41041431',
-            companionId: 'cand-41089633',
+            candidateId: 'cand-41089633',
+            companionId: 'cand-41041431',
             evidenceNote:
-              'Jämför med översikten om långvarig fantomsmärta. Studierna skiljer sig i ålder och behandlingsstart. Ansvarig läkare bedömer patienten.',
+              'Jämför deltagarnas ålder, behandlingsstart och uppföljning. Ingen översikt avgör en enskild patients behandling. Ansvarig läkare gör bedömningen.',
           },
-        ],
+        ]),
       },
       {
         id: 's4-t1-protect-rest',
         label: 'Föreslå första start i morgon',
-        action:
-          'Förorda första start kl. 08 imorgon bitti om patienten är medicinskt stabil ikväll, för att skydda 11-timmarsvilan och undvika strykningar imorgon.',
+        action: {
+          op_ssk:
+            'Ta fram en plan för sal och instrument till första start i morgon, förutsatt att jouren bedömer att patienten kan vänta.',
+          an_ssk: 'Be jouren bedöma om patienten kan vänta till första start och klargöra planen för natten.',
+          usk: 'Förbered en lista över bord och hjälpmedel för första start i morgon om jouren bedömer att det går att vänta.',
+        }[role],
         topicIds: ['recovery-oncall', 'psych-safety'],
         deltas: { teamWellbeing: 10, sustainability: 6, patientCare: -6, flow: -4 },
         setFlags: ['protected_rest', 'dialogue_oncall'],
@@ -862,12 +1026,17 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
             text: 'Jag hör er om dygnsvilan — men det är jag som bär det medicinska beslutet och ansvarar om hon får delirium eller komplikationer av att ligga en natt till. Hur tryggar vi henne i natt i så fall?',
           },
         ],
-        followUpChoices: () => [
+        followUpChoices: followUps('cand-33648740', [
           {
             id: 's4-t2-confirm-medical-call',
-            label: 'Be om en bemanningsplan för kvällen',
-            action:
-              'Låt jouren äga det medicinska beslutet — men kräv att driften löser morgondagens bemanning öppet om fallet körs ikväll så ingen hamnar i otillåten kort vila.',
+            label: 'Be om en bemanningsplan vid kvällsstart',
+            action: {
+              op_ssk:
+                'Be driften klargöra vem som kan avlösa vid instrumentbordet i morgon om det blir operation i kväll.',
+              an_ssk:
+                'Be driften se över tillgången på anestesipersonal nästa pass om teamet behöver arbeta sent.',
+              usk: 'Be samordnaren ordna avlösning för återställning av salen i kväll och förberedelser i morgon.',
+            }[role],
             topicIds: ['recovery-oncall', 'psych-safety'],
             closingReply: {
               speaker: 'surgeon',
@@ -881,14 +1050,20 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
             deltas: { teamWellbeing: 8, sustainability: 4, patientCare: -2 },
             setFlags: ['dialogue_oncall', 'protected_rest'],
             candidateId: 'cand-35896350',
+            companionId: 'cand-38581363',
             evidenceNote:
-              'Enkäten beskriver erfarenheter av kort vila. Bemanning och gällande regler behöver bedömas lokalt.',
+              'Enkäten omfattar även undersköterskor. Schemaläggningsstudien mäter bland annat sömn. Studier om operation utanför ordinarie tid kan inte avgöra om en patient kan vänta.',
           },
           {
             id: 's4-t2-link-gaba-sbar',
             label: 'Lyft båda frågorna till ansvariga',
-            action:
-              'Säkra god smärtlindring ikväll och start kl. 08 imorgon — och skicka vidare både sena akutstarter och gabapentin vid amputation till Omvårdnadsrådet och medicinskt ansvariga.',
+            action: {
+              op_ssk:
+                'Förmedla salens förutsättningar till jouren och be Omvårdnadsrådet ta frågor om smärtplanen till medicinskt ansvariga.',
+              an_ssk:
+                'Be jouren klargöra nattens smärtplan. Lyft underlaget om fantomsmärta separat till Omvårdnadsrådet och medicinskt ansvariga.',
+              usk: 'Förmedla patientens oro till sjuksköterskan. Lyft morgonens förberedelser med samordnaren och be att PM-frågan går vidare till ansvariga.',
+            }[role],
             topicIds: ['amputation-gabapentin', 'recovery-oncall'],
             closingReply: {
               speaker: 'colleague_team',
@@ -902,18 +1077,23 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
             deltas: { teamWellbeing: 6, sustainability: 8, patientCare: -3 },
             setFlags: ['evidence_gabapentin', 'dialogue_oncall'],
             candidateId: 'cand-41089633',
-            companionId: 'cand-33648740',
+            companionId: 'cand-35896350',
             evidenceNote:
-              'Underlaget gäller fantomsmärta. Vem samordnar beslut om kvällens höftoperation och bemanning?',
+              'Tre skilda frågor behöver hållas isär. Underlaget gäller långvarig fantomsmärta, kort vila och operation utanför ordinarie tid. Jouren bedömer om patienten kan vänta.',
           },
-        ],
+        ]),
       },
       {
         id: 's4-t1-evidence-first',
         label: 'Stäm av bemanningen innan ni ger besked',
-        action:
-          'Stäm av om driften kan täcka morgondagens bemanningslucka innan besked om ikväll — och lyft frågan om gabapentin med medicinskt ansvariga.',
-        topicIds: ['amputation-gabapentin', 'psych-safety'],
+        action: {
+          op_ssk:
+            'Stäm av instrumentberedskap och avlösning med koordinatorn. Lyft frågan om smärtplanen separat till ansvariga.',
+          an_ssk:
+            'Kontrollera bemanningen för anestesi med driften och be ansvarig läkare bedöma frågan om smärtbehandling.',
+          usk: 'Kartlägg vem som kan hjälpa till vid uppläggning och återställning och förmedla frågor om läkemedel till ansvarig sjuksköterska.',
+        }[role],
+        topicIds: ['amputation-gabapentin', 'psych-safety', 'recovery-oncall'],
         deltas: { sustainability: 8, patientCare: 4, flow: -4 },
         setFlags: ['evidence_gabapentin'],
         characterReactions: [
@@ -926,12 +1106,17 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
             text: 'Håller med om att det är svårt — men jag behöver också ert besked om höftfrakturen ikväll inom tio minuter.',
           },
         ],
-        followUpChoices: () => [
+        followUpChoices: followUps('cand-38581363', [
           {
             id: 's4-t2-both-structured',
             label: 'Invänta beslut om ändrat PM',
-            action:
-              'Behåll nuvarande smärtrutin tills Omvårdnadsrådet och medicinskt ansvariga tagit ställning till gabapentin-underlaget, och ta ett snabbt samtal med koordinatorn om bemanningen för kvällens höftfraktur.',
+            action: {
+              op_ssk:
+                'Följ nuvarande PM och meddela koordinatorn vilket stöd som krävs vid nästa operationsstart.',
+              an_ssk:
+                'Stäm av att aktuell smärtplan följer nuvarande PM och be driften återkomma om bemanningen.',
+              usk: 'Följ nuvarande rutin, kontrollera materialbehovet och förmedla bemanningsfrågan till samordnaren.',
+            }[role],
             topicIds: ['amputation-gabapentin', 'recovery-oncall'],
             closingReply: {
               speaker: 'surgeon',
@@ -945,14 +1130,20 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
             deltas: { sustainability: 8, teamWellbeing: 4, flow: -2 },
             setFlags: ['evidence_gabapentin', 'dialogue_oncall'],
             candidateId: 'cand-41089633',
+            companionId: 'cand-35896350',
             evidenceNote:
-              'Osäker effekt är skäl för kritisk granskning. Ändringar av PM hanteras av medicinskt ansvariga inom anestesi och ortopedi.',
+              'Underlaget om fantomsmärta är osäkert. Ändringar av PM hanteras av medicinskt ansvariga. Forskning om kort vila avgör inte hur nästa pass ska bemannas.',
           },
           {
             id: 's4-t2-pilot-follow',
-            label: 'Föreslå en avgränsad utvärdering',
-            action:
-              'Be Omvårdnadsrådet ta fram ett förslag med uppföljning av smärta och biverkningar. Invänta beslut från medicinskt ansvariga inom anestesi och ortopedi.',
+            label: 'Föreslå uppföljning av smärta och biverkningar',
+            action: {
+              op_ssk:
+                'Föreslå att Omvårdnadsrådet granskar hur smärtplanen följer med vid överlämning. Invänta medicinskt beslut.',
+              an_ssk:
+                'Föreslå att Omvårdnadsrådet granskar hur smärta och biverkningar följs över tid. Invänta medicinskt beslut.',
+              usk: 'Föreslå att Omvårdnadsrådet följer hur patientens beskrivning av smärta och andra besvär förs vidare. Invänta medicinskt beslut.',
+            }[role],
             topicIds: ['amputation-gabapentin', 'safe-surgery-handover'],
             closingReply: {
               speaker: 'colleague_team',
@@ -965,12 +1156,12 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
               'Uppföljningen kräver tid. Nuvarande PM gäller tills medicinskt ansvariga fattar beslut.',
             deltas: { patientCare: 4, sustainability: 6, teamWellbeing: -4 },
             setFlags: ['evidence_gabapentin'],
-            candidateId: 'cand-17065896',
-            companionId: 'cand-41089633',
+            candidateId: 'cand-41089633',
+            companionId: 'cand-17065896',
             evidenceNote:
-              'Studien följde upp fantomsmärta efter amputation. Den avgör inte om gabapentin bör ges före ingreppet. Vilka utfall och biverkningar behöver följas upp?',
+              'Vilka utfall och biverkningar bör följas över tid? I jämförelsestudien på vuxna började behandlingen dagen efter amputationen. Den besvarar inte frågan om start före ingreppet.',
           },
-        ],
+        ]),
       },
     ],
   },

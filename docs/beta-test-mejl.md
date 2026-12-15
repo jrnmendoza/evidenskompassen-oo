@@ -15,7 +15,7 @@ Jag vill gärna ha er hjälp att testa hur vi kan välja frågor till våra två
 
 I båda lägena väljer du sedan 1–3 av 15 ämnen och svarar på tre korta frågor. **Avsluta före Spara mitt svar vid provspel.** Den publika sidan tar emot riktiga röster. När du röstar sparas yrkesroll, ämnesval, tre svar, slumpat id och tidpunkt. Små grupper döljs i den offentliga rapporten. Administratören kan se röstetal per yrkesroll även för små grupper.
 
-Prova gärna **Insikter → Visa exempeldata** och leta upp en artikel i **Artiklar**. Det finns 69 kandidater med diskussionsfrågor och åtta tidigare diskussioner.
+Prova gärna **Insikter → Visa exempeldata** och leta upp en artikel i **Artiklar**. Det finns 79 kandidater med diskussionsfrågor och åtta tidigare diskussioner.
 
 ### Din återkoppling
 

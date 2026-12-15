@@ -1,12 +1,12 @@
 # Läs först · Operation Ortopedi
 
-Redaktionellt urval för Journal Club, granskat 13 december 2026 och kompletterat 14 december. Totalt 69 PubMed-poster. Åtta tidigare diskussioner ligger i ett separat arkiv. Krupic med flera förekommer också som tidigare diskuterad bakgrund i artikelbanken. Artiklar om våldsutsatthet kan sökas separat.
+Redaktionellt urval för Journal Club, uppdaterat 15 december 2026. Totalt 79 PubMed-poster. Åtta tidigare diskussioner ligger i ett separat arkiv. Krupic med flera förekommer också som tidigare diskuterad bakgrund i artikelbanken. Artiklar om våldsutsatthet kan sökas separat.
 
 Urvalet utgår från frågans patientgrupp, insats, jämförelse, utfall och vårdmiljö. En närliggande intervju eller en mätstudie kan passa bättre för en arbetsfråga än en bred översikt. Bedömningen bygger på bibliografiska poster och tillgängliga abstract. Den är ingen systematisk översikt eller fullständig kvalitetsgranskning. Läs fulltexten före träffen och kontrollera bortfall, effektstorlek och överförbarhet. Följ gällande PM i det kliniska arbetet.
 
 ## Fasta och törst
 
-Hur kan vi följa upp törst hos vuxna inför planerade operationer och vem ger information när starttiden ändras?
+Hur påverkar vätskefastans längd den törst som vuxna beskriver inför planerad kirurgi?
 
 [Benefits in adults allowed to drink clear liquids before anaesthesia until called to the operating room: A randomised pilot study](https://pubmed.ncbi.nlm.nih.gov/41257406/) · Eur J Anaesthesiol, 2026 · Randomiserad pilotstudie
 
@@ -30,7 +30,7 @@ Vad vinner vi på att jämföra två hälar hos samma patient? Kan resultaten ö
 
 ## Smärta vid amputation
 
-Vilket stöd finns för att gabapentin före amputation förebygger långvarig fantomsmärta hos vuxna?
+Vad vet vi om gabapentin och långvarig fantomsmärta hos vuxna, och när inleddes behandlingen i studierna?
 
 [The Role of Preemptive Perioperative Analgesia in Prevention of Chronic Phantom Pain: A Systematic Review and Meta-analysis](https://pubmed.ncbi.nlm.nih.gov/41089633/) · Medical Journal of the Islamic Republic of Iran, 2025 · Systematisk översikt & metaanalys
 
@@ -42,7 +42,7 @@ Vilka studier gäller vuxna, en start före ingreppet och smärta efter minst se
 
 ## Förvärmning
 
-Vilket utfall vill vi följa när vi förvärmer en patient inför ett långt ingrepp?
+Hur påverkar förvärmning kroppstemperaturen under och efter operationen?
 
 [The Effect of Prewarming on Perioperative Hypothermia: A Systematic Review and Meta-analysis of Randomized Controlled Studies](https://pubmed.ncbi.nlm.nih.gov/38340096/) · Journal of PeriAnesthesia Nursing, 2024 · Systematisk översikt & metaanalys
 
@@ -66,7 +66,7 @@ Vilket mätvärde ska följa patienten mellan avdelning, sal och postop och vem 
 
 ## Rapport till postop
 
-Vilken information tappas oftast mellan sal och postop och hur mäter vi om rapporten blir bättre?
+Blir informationen från sal till postop mer fullständig med ett strukturerat rapportstöd?
 
 [Eliminating Hands-Off Handoffs: Improvement in Perioperative Handoff Communication With a Multidisciplinary Tool Initiative](https://pubmed.ncbi.nlm.nih.gov/38214596/) · Journal for Healthcare Quality, 2024 · Kvalitetsprojekt
 
@@ -80,13 +80,13 @@ Hur definierades en fullständig rapport och vilka patientutfall följdes?
 
 Hur påverkar avledning och föräldranärvaro barnets oro vid sövning?
 
-[Effect of a game-based intervention on preoperative pain and anxiety in children: A systematic review and meta-analysis](https://pubmed.ncbi.nlm.nih.gov/35075716/) · Journal of Clinical Nursing, 2022 · Systematisk översikt & metaanalys
+[Nonpharmacological interventions for decreasing anxiety during anesthesia induction in children: a systematic review and Bayesian network meta-analysis](https://pubmed.ncbi.nlm.nih.gov/40319229/) · BMC Anesthesiol, 2025 · Systematisk översikt och nätverksmetaanalys
 
-I en översikt av 26 studier med totalt 2 525 barn var lekbaserad avledning förknippad med lägre skattad oro hos barn vid anestesiinduktion.
+Författarna jämförde flera sätt att minska barns oro vid induktion, bland annat avledning i kombination med föräldranärvaro. Vissa jämförelser bygger på indirekt evidens.
 
 **Diskutera**
 
-Hur mättes barnets oro och vad innebar avledningen i jämförelsegruppen?
+Hur säkra är jämförelserna för den åldersgrupp vi möter?
 
 ## Dörröppningar och infektion
 
@@ -102,15 +102,15 @@ Vilka andra faktorer kan förklara sambandet mellan dörröppningar och infektio
 
 ## Lunchavlösning på sal
 
-Vad behöver avlösaren veta innan en kollega lämnar salen för lunch?
+Hur kan en strukturerad rapport minska risken att information faller bort vid avlösning på sal?
 
-[Development and Effectiveness of a Standardized Hand-Off Program Using the SWITCH Tool for OR Nurses: A Randomized Controlled Trial](https://pubmed.ncbi.nlm.nih.gov/38922824/) · AORN J, 2024 · Randomiserad studie
+[The impact of a structured handover checklist for intraoperative staff shift changes on effective communication, OR team satisfaction, and patient safety: a pilot study](https://pubmed.ncbi.nlm.nih.gov/34275484/) · Patient Saf Surg, 2021 · Pilotstudie med jämförelsegrupp
 
-Efter träning med rapportstödet SWITCH skattade operationssjuksköterskor sin tillfredsställelse, tilltro till den egna förmågan och prestation högre. Måtten var självrapporterade.
+Vid två sjukhus observerades 120 överrapporteringar mellan instrumenterande respektive cirkulerande personal. Med en checklista utelämnades färre uppgifter. Korta lunchbyten studerades inte separat.
 
 **Diskutera**
 
-Vilken uppgift vill vi höra avlösaren bekräfta och hur skulle vi observera det?
+Vad behöver vi bekräfta före en lunchavlösning, och hur kan vi upptäcka om något faller bort?
 
 ## Att våga säga till
 
@@ -136,10 +136,6 @@ Vid handkirurgi jämfördes avfall och kostnad för olika materialset och arbets
 
 Hur skulle vi följa både kasserat material och extra hämtningar vid jämförbara ingrepp?
 
-**Fördjupning från barnortopedin**
-
-[Nosrat och Swarup, J Pediatr Orthop 2026](https://pubmed.ncbi.nlm.nih.gov/40767307/) mätte avfall vid 20 barnortopediska ingrepp. Personal beskrev i en enkät att material öppnades i onödan. Studien jämförde inte olika sätt att förvara reservset. Diskutera hur vi kan följa upp både materialsvinn och väntan på reservmaterial.
-
 ## Ergonomi vid instrumentbordet
 
 Vilka arbetsmoment blir lättare eller tyngre när vi byter instrumentbord?
@@ -154,19 +150,19 @@ Vilka moment avlastar axeln och när kan belastningen på ryggen öka?
 
 ## Handledning på sal
 
-Vilket stöd efterfrågar nya kollegor under de första passen på sal?
+Vilket stöd har studerats för nya sjuksköterskor på operation och vad kan fler yrkesgrupper ha nytta av?
 
-[Novice Perioperative Nurses' Perceptions of Nursing Competence and Strategies Used to Enhance Competence: A Phenomenographic Study](https://pubmed.ncbi.nlm.nih.gov/40013687/) · AORN Journal, 2025 · Fenomenografisk studie
+[Transition support arrangements to support new graduate & novice nurses entry into perioperative nursing: A scoping review](https://pubmed.ncbi.nlm.nih.gov/38187220/) · Heliyon, 2024 · Scoping review
 
-Nya operationssjuksköterskor beskrev hur de lär sig att prioritera, hitta sin roll i teamet och kommunicera om patientsäkerhet.
+Översikten beskriver introduktionsprogram för nya kollegor på operation. Av 25 publikationer var två originalstudier och 23 diskussionsartiklar. Effekterna är otillräckligt undersökta.
 
 **Diskutera**
 
-Vad behöver erfarna handledare och salsteam göra annorlunda under de första månaderna för en ny kollega?
+Hur säkrar vi tid för reflektion och trygg handledning för både nyanställda, studenter och roterande kollegor?
 
 ## Återhämtning mellan pass
 
-Hur påverkar färre korta viloperioder sömn, trötthet och kontinuitet?
+Hur påverkar färre korta viloperioder sömn, sömnighet och arbetsrelaterad trötthet?
 
 [Effects of a work schedule with abated quick returns on insomnia, sleepiness, and work-related fatigue: results from a large-scale cluster randomized controlled trial](https://pubmed.ncbi.nlm.nih.gov/38581363/) · Sleep, 2024 · Klustrandomiserad studie
 
@@ -178,28 +174,100 @@ Vad tillför försöket jämfört med enkäten och hur påverkar bortfallet slut
 
 ## Delirium vid höftfraktur
 
-Hur upptäcker vi nytillkommen förvirring hos äldre med höftfraktur och känd kognitiv svikt?
+Hur träffsäkra är bedömningsinstrument för att upptäcka delirium hos äldre med höftfraktur?
 
-[Diagnostic accuracy and clinical applicability of the Swedish version of the 4AT assessment test for delirium detection, in a mixed patient population and setting](https://pubmed.ncbi.nlm.nih.gov/34663229/) · BMC Geriatr, 2021 · Diagnostisk valideringsstudie
+[Diagnostic test accuracy of screening tools for the detection of neurocognitive disorders in older adults post-trauma in acute care settings: a systematic review](https://pubmed.ncbi.nlm.nih.gov/40824357/) · Eur Geriatr Med, 2026 · Systematisk översikt av diagnostisk träffsäkerhet
 
-På svenska vårdenheter hade 4AT sensitivitet 70 procent och specificitet 92 procent. Resultaten var sämre vid svår kognitiv svikt. Patientgruppen var bredare än höftfrakturpatienter på operation.
+Fem studier av äldre med höftfraktur undersökte olika instrument för att upptäcka delirium. Träffsäkerheten varierade och alla studier hade metodologiska osäkerheter.
 
 **Diskutera**
 
-Hur kan vi fånga en förändring från patientens vanliga tillstånd och vad kan ett negativt resultat missa?
+Vad vet vi om träffsäkerheten hos patienter med tidigare kognitiv svikt? Vad behöver vi veta om patientens vanliga tillstånd?
 
 ## Läsförslag till de tre avslutande frågorna
 
-Varje alternativ har en egen artikel. Frågorna och deras svarsalternativ är oförändrade. Artiklarna ger underlag för samtal om vilka resultat som är relevanta för den egna verksamheten.
+De nio svaren har samma id och rubriker för alla yrkesgrupper. Under varje fråga visas ett exempel från vald yrkesroll. Exemplen är diskussionsunderlag och säger inte vilka uppgifter en viss yrkesgrupp måste utföra på OO.
 
-| Klinisk vinkel | Läsförslag | Avgränsning |
-| --- | --- | --- |
-| Ansvar efter läggning | [Wevling och Linqvist Leonardsen, 2025](https://pubmed.ncbi.nlm.nih.gov/38888365/) | Intervjuer med fyra yrkesgrupper på ett norskt sjukhus |
-| Tryck mot huden | [Eberhardt med flera, 2021](https://pubmed.ncbi.nlm.nih.gov/33314605/) | Två förband jämförs på hälarna |
-| Ergonomi vid förflyttning | [Al-Qaisi med flera, 2020](https://pubmed.ncbi.nlm.nih.gov/32501251/) | Belastning vid simulerade sidoförflyttningar |
-| Törst under fastan | [Haas med flera, 2026](https://pubmed.ncbi.nlm.nih.gov/41257406/) | Pilotstudie med vuxna patienter med låg risk |
-| Rapport mellan enheter | [Nagpal med flera, 2012](https://pubmed.ncbi.nlm.nih.gov/22773891/) | Intervjuer om informationsöverföring, bland annat från vårdavdelning till operation |
-| Smärta efter amputation | [Abrishami med flera, 2025](https://pubmed.ncbi.nlm.nih.gov/41089633/) | Förebyggande insatser mot långvarig fantomsmärta |
-| Barnets trygghet | [Alalikhan med flera, 2026](https://pubmed.ncbi.nlm.nih.gov/41731413/) | Föräldranärvaro och oro vid sövning |
-| Barnets luftväg | [Subramanyam med flera, 2016](https://pubmed.ncbi.nlm.nih.gov/27101501/) | Ålder och andningsproblem vid anestesi i öppenvård |
-| Samarbete på sal | [Göras med flera, 2019](https://pubmed.ncbi.nlm.nih.gov/31097486/) | Arbetsuppgifter och avbrott på en svensk operationsavdelning. Ute-teamets uppgifter behöver diskuteras lokalt. |
+| Klinisk vinkel | Läs först | Läs också | Avgränsning |
+| --- | --- | --- | --- |
+| Ansvar efter läggning | [Ansvar vid positionering](https://pubmed.ncbi.nlm.nih.gov/38888365/) | — | I Norge intervjuades operatörer, anestesiläkare och de båda sjuksköterskegrupperna. Undersköterskor deltog inte. Hur fördelar vi ansvaret hos oss? |
+| Tryck mot huden | [Hälar vid planerad kirurgi](https://pubmed.ncbi.nlm.nih.gov/33314605/) | [Tryck från utrustning](https://pubmed.ncbi.nlm.nih.gov/39164036/) | Hälstudien jämför förband. Översikten gäller tryck från medicinteknisk utrustning hos vuxna. |
+| Ergonomi vid förflyttning | [Sidoförflyttning från operationsbord](https://pubmed.ncbi.nlm.nih.gov/32501251/) | — | Studenter simulerade sidoförflyttningar. Studien mätte fysisk belastning under arbetet, inte arbetsskador på sikt. |
+| Törst under fastan | [Vätskefasta hos vuxna](https://pubmed.ncbi.nlm.nih.gov/41257406/) | [Tecken på törst](https://pubmed.ncbi.nlm.nih.gov/37556617/) | Pilotstudien gäller upplevd törst hos vuxna med låg risk vid planerad kirurgi. Den andra studien handlar om hur personal kan känna igen törst. |
+| Rapport mellan enheter | [Rapport från vårdavdelning till operation](https://pubmed.ncbi.nlm.nih.gov/22773891/) | [Checklista från avdelning till operation](https://pubmed.ncbi.nlm.nih.gov/29112028/) | Intervjuer belyser brister i överlämningen. Checklistestudien mäter användning. Vilka uppgifter som saknas oftast hos oss behöver följas upp lokalt. |
+| Smärta efter amputation | [Förebyggande av långvarig fantomsmärta](https://pubmed.ncbi.nlm.nih.gov/41089633/) | [Gabapentin efter amputation hos vuxna](https://pubmed.ncbi.nlm.nih.gov/17065896/) | Översikten gäller flera insatser. I den enskilda studien på vuxna började behandlingen efter amputationen. Underlaget för start före ingreppet är osäkert. |
+| Barnets trygghet | [Barnets upplevelse av sövning](https://pubmed.ncbi.nlm.nih.gov/41612559/) | [Föräldranärvaro](https://pubmed.ncbi.nlm.nih.gov/41731413/) | Syntesen tar upp barnets, förälderns och personalens perspektiv. Den andra översikten gäller skattad oro när en förälder är med. |
+| Barnets luftväg | [Ålder och andningsbesvär vid barnanestesi](https://pubmed.ncbi.nlm.nih.gov/27101501/) | — | Studien jämförde barn upp till tre år med äldre barn i dagkirurgi. Ålder var en av flera faktorer. Resultaten gäller hela förloppet, inte enbart sövningen. |
+| Samarbete på sal | [Teamgenomgång före barnanestesi](https://pubmed.ncbi.nlm.nih.gov/35876723/) | [Uppgifter och avbrott på operationssal](https://pubmed.ncbi.nlm.nih.gov/31097486/) | Barnstudien undersökte vad en genomgång fångar upp. Den svenska studien observerade två sjuksköterskegrupper och kirurger på sal. Hur vi delar uppgifterna med ute-teamet avgörs lokalt. |
+
+## Båda vägvalen i varje scen
+
+Det första valet följer med till båda fortsättningarna. Om samma artikel passar båda valen visas den bara en gång. Artiklarna gäller den avgränsade frågan. Tidsåtgång, stöd från andra salar och följderna i berättelsen är fiktiva.
+
+### 07:40 · Sal 22 · Morgonstart
+
+**Ge Astrid mer tid vid sträckbordet** · [Sidoförflyttning från operationsbord](https://pubmed.ncbi.nlm.nih.gov/32501251/)
+
+- Byt till flergångslakan och kontrollera tryckpunkter · [Tryck från utrustning](https://pubmed.ncbi.nlm.nih.gov/39164036/) · [Hälar vid planerad kirurgi](https://pubmed.ncbi.nlm.nih.gov/33314605/)
+- Behåll bäddningen och gör en riktad kontroll · [Tryck från utrustning](https://pubmed.ncbi.nlm.nih.gov/39164036/)
+
+**Fördela förberedelserna parallellt** · [Uppgifter och avbrott på operationssal](https://pubmed.ncbi.nlm.nih.gov/31097486/)
+
+- Pausa för en gemensam kontroll · [Demens och kommunikation · Tidigare diskuterad](https://pubmed.ncbi.nlm.nih.gov/25867040/) · [Tryck från utrustning](https://pubmed.ncbi.nlm.nih.gov/39164036/)
+- Minska avbrotten och fortsätt parallellt · [Avbrott vid induktion](https://pubmed.ncbi.nlm.nih.gov/21633269/) · [Demens och kommunikation · Tidigare diskuterad](https://pubmed.ncbi.nlm.nih.gov/25867040/)
+
+**Kontakta vårdavdelningen direkt** · [Fastebesked på avdelningen](https://pubmed.ncbi.nlm.nih.gov/34106289/)
+
+- Följ upp fastebeskeden efter morgonstarten · [Uppföljning av vätskefasta](https://pubmed.ncbi.nlm.nih.gov/40159991/)
+- Stäm av fastan för nästa patient nu · [Fastebesked på avdelningen](https://pubmed.ncbi.nlm.nih.gov/34106289/) · [Checklista från avdelning till operation](https://pubmed.ncbi.nlm.nih.gov/29112028/)
+
+### 10:15 · Sal 19 · Barnortopedi
+
+**Kalla in stöd under induktionen** · [Teamgenomgång före barnanestesi](https://pubmed.ncbi.nlm.nih.gov/35876723/)
+
+- Ta fem minuter för förvärmning · [Värme hos barn](https://pubmed.ncbi.nlm.nih.gov/34299991/)
+- Avled Leo med lek och stäm av när stödet kan avslutas · [Lek som avledning vid sövning](https://pubmed.ncbi.nlm.nih.gov/35075716/) · [Avledning och föräldranärvaro](https://pubmed.ncbi.nlm.nih.gov/40319229/)
+
+**Fördela uppgifterna inom salsteamet** · [Teamgenomgång före barnanestesi](https://pubmed.ncbi.nlm.nih.gov/35876723/)
+
+- Gör en gemensam genomgång inför sövningen · [Teamgenomgång före barnanestesi](https://pubmed.ncbi.nlm.nih.gov/35876723/) · [Barnets upplevelse av sövning](https://pubmed.ncbi.nlm.nih.gov/41612559/)
+- Stäm av oron och be om stöd de första fem minuterna · [Teamgenomgång före barnanestesi](https://pubmed.ncbi.nlm.nih.gov/35876723/) · [Att våga säga till på sal](https://pubmed.ncbi.nlm.nih.gov/39189845/)
+
+**Skjut upp starten i tio minuter** · [Värme hos barn](https://pubmed.ncbi.nlm.nih.gov/34299991/)
+
+- Låt reservsetet ligga kvar i förrådet · [Materialsvinn vid barnortopedi](https://pubmed.ncbi.nlm.nih.gov/40767307/) · [Dörröppningar och infektion](https://pubmed.ncbi.nlm.nih.gov/40503604/)
+- Förbered ett mindre grundset · [Mindre engångsset på barnsjukhus](https://pubmed.ncbi.nlm.nih.gov/37058987/) · [Instrumentgaller vid barnkirurgi](https://pubmed.ncbi.nlm.nih.gov/32473730/)
+
+### 12:15 · Sal 23 · Lunchavlösning
+
+**Hjälp kollegan med arbetsställningen före rasten** · [Belastning vid instrumentbordet](https://pubmed.ncbi.nlm.nih.gov/35777184/)
+
+- Ta upp dörröppningarna direkt · [Dörröppningar och infektion](https://pubmed.ncbi.nlm.nih.gov/40503604/) · [Att våga säga till på sal](https://pubmed.ncbi.nlm.nih.gov/39189845/)
+- Följ upp återkommande dörrpassager efteråt · [Eftersamtal](https://pubmed.ncbi.nlm.nih.gov/37452720/) · [Dörröppningar och infektion](https://pubmed.ncbi.nlm.nih.gov/40503604/)
+
+**Prioritera lunchavlösningen** · [Rapport inom anestesi](https://pubmed.ncbi.nlm.nih.gov/28437261/)
+
+- Planera en avstämning om tio minuter · [Stöd till nya kollegor på operation](https://pubmed.ncbi.nlm.nih.gov/38187220/) · [Missad information vid avlösning](https://pubmed.ncbi.nlm.nih.gov/34275484/)
+- Kontrollera läget tillsammans före bytet · [Missad information vid avlösning](https://pubmed.ncbi.nlm.nih.gov/34275484/) · [Överrapportering mellan operationssjuksköterskor](https://pubmed.ncbi.nlm.nih.gov/38922824/)
+
+**Ta upp avbrotten med hela salsteamet** · [Dörröppningar och infektion](https://pubmed.ncbi.nlm.nih.gov/40503604/)
+
+- Följ upp enskilt hur det kändes att säga till · [Att våga säga till på sal](https://pubmed.ncbi.nlm.nih.gov/39189845/) · [Samarbete och respekt](https://pubmed.ncbi.nlm.nih.gov/42788934/)
+- Justera arbetsställningen före bytet · [Belastning vid instrumentbordet](https://pubmed.ncbi.nlm.nih.gov/35777184/)
+
+### 15:35 · Briefinghörnan · Dagens avslut
+
+**Föreslå operation i kväll** · [Operation utanför ordinarie tid](https://pubmed.ncbi.nlm.nih.gov/33648740/)
+
+- Behåll nuvarande PM under granskningen · [Förebyggande av långvarig fantomsmärta](https://pubmed.ncbi.nlm.nih.gov/41089633/)
+- Be om en individuell bedömning · [Förebyggande av långvarig fantomsmärta](https://pubmed.ncbi.nlm.nih.gov/41089633/) · [Fantomsmärta efter benamputation](https://pubmed.ncbi.nlm.nih.gov/41041431/)
+
+**Föreslå första start i morgon** · [Operation utanför ordinarie tid](https://pubmed.ncbi.nlm.nih.gov/33648740/)
+
+- Be om en bemanningsplan vid kvällsstart · [Kort vila mellan arbetspass](https://pubmed.ncbi.nlm.nih.gov/35896350/) · [Kort dygnsvila i schemat](https://pubmed.ncbi.nlm.nih.gov/38581363/)
+- Lyft båda frågorna till ansvariga · [Förebyggande av långvarig fantomsmärta](https://pubmed.ncbi.nlm.nih.gov/41089633/) · [Kort vila mellan arbetspass](https://pubmed.ncbi.nlm.nih.gov/35896350/)
+
+**Stäm av bemanningen innan ni ger besked** · [Kort dygnsvila i schemat](https://pubmed.ncbi.nlm.nih.gov/38581363/)
+
+- Invänta beslut om ändrat PM · [Förebyggande av långvarig fantomsmärta](https://pubmed.ncbi.nlm.nih.gov/41089633/) · [Kort vila mellan arbetspass](https://pubmed.ncbi.nlm.nih.gov/35896350/)
+- Föreslå uppföljning av smärta och biverkningar · [Förebyggande av långvarig fantomsmärta](https://pubmed.ncbi.nlm.nih.gov/41089633/) · [Gabapentin efter amputation hos vuxna](https://pubmed.ncbi.nlm.nih.gov/17065896/)

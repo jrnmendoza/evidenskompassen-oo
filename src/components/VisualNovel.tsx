@@ -138,8 +138,8 @@ export function VisualNovel({ scene, day, onArticles, onFinish, onExit }: StoryP
   const lead = opening[0].speaker;
   const history: Beat[] = [
     ...(first ? opening : []),
-    ...(first ? [{ action: first.label }] : []),
-    ...(first && second ? [...first.characterReactions, { action: second.label }] : []),
+    ...(first ? [{ action: first.action }] : []),
+    ...(first && second ? [...first.characterReactions, { action: second.action }] : []),
     ...replies.slice(0, cursor + 1),
   ];
 
@@ -269,7 +269,7 @@ export function VisualNovel({ scene, day, onArticles, onFinish, onExit }: StoryP
             </div>
           ) : !first ? (
             <Choices
-              prompt="Det finns inget givet facit. Hur vill du prioritera?"
+              prompt={`Hur prioriterar du som ${who.label.toLocaleLowerCase('sv')}?`}
               choices={scene.getTurn1Choices(day)}
               choose={(c) => {
                 playChoose();
@@ -279,7 +279,7 @@ export function VisualNovel({ scene, day, onArticles, onFinish, onExit }: StoryP
             />
           ) : !second ? (
             <Choices
-              prompt="Hur väljer du att agera i nästa steg?"
+              prompt={`Vad gör du nu som ${who.label.toLocaleLowerCase('sv')}?`}
               choices={first.followUpChoices()}
               choose={(c) => {
                 playChoose();

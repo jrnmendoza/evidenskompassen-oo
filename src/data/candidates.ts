@@ -8,15 +8,15 @@ export const LEADS: Record<string, string> = {
   'perioperative-hypothermia': '38340096',
   'catheter-bladder-safety': '36224550',
   'safe-surgery-handover': '38214596',
-  'pediatric-ortho': '35075716',
+  'pediatric-ortho': '40319229',
   'infection-implants': '40503604',
-  'workflow-roles': '38922824',
+  'workflow-roles': '34275484',
   'psych-safety': '39189845',
   'green-or-materials': '29183168',
   'ergonomics-radiation': '35777184',
-  'supervision-rotation': '40013687',
+  'supervision-rotation': '38187220',
   'recovery-oncall': '38581363',
-  'geriatric-delirium': '34663229',
+  'geriatric-delirium': '40824357',
 };
 const articles = [
   {
@@ -77,6 +77,7 @@ const articles = [
   },
   {
     id: 'cand-37556617',
+    focus: 'Tecken på törst',
     pmid: '37556617',
     title: 'Clinical validation of the nursing diagnostic proposition perioperative thirst',
     authors: 'Nascimento LAD, Conchon MF, Garcia AKA et al.',
@@ -129,6 +130,41 @@ const articles = [
     swedishSummary:
       'Efter en ändrad rutin för klara drycker var fastan kortare och färre patienter uppgav törst. Ökad risk för regurgitation kunde inte uteslutas.',
     discussionPrompt: 'Hur skiljer vi patientupplevelse från säkerhetsutfall när händelser är sällsynta?',
+  },
+  {
+    id: 'cand-34106289',
+    pmid: '34106289',
+    title: '[Preoperative fluid fasting : Establishment of a liberal fluid regimen using fasting cards]',
+    authors: 'Rüggeberg A, Dubois P, Böcker U et al.',
+    journal: 'Anaesthesist',
+    year: 2021,
+    doi: '10.1007/s00101-021-00918-7',
+    pubmedUrl: 'https://pubmed.ncbi.nlm.nih.gov/34106289/',
+    studyType: 'Utvärdering av införande',
+    topicId: 'fasting-thirst-prep',
+    focus: 'Fastebesked på avdelningen',
+    primaryRoles: ['op_ssk', 'an_ssk', 'usk'],
+    swedishSummary:
+      'På vårdavdelningar användes kort med individuella besked om fasta. Avdelningschefer fick beskriva hur införandet fungerade. Studien jämförde inte vem som bäst förmedlar ändrade tider.',
+    discussionPrompt:
+      'Hur får patienten och nästa team samma besked när tiden ändras? Utgå från aktuellt PM och individuell plan.',
+  },
+  {
+    id: 'cand-40159991',
+    pmid: '40159991',
+    title: "'Think Drink' approach to minimize unnecessary preoperative fasting: 18 years audit experience",
+    authors: 'MacDougall KAR, Bushra SES, Kannan SG',
+    journal: 'Korean J Anesthesiol',
+    year: 2025,
+    doi: '10.4097/kja.24489',
+    pubmedUrl: 'https://pubmed.ncbi.nlm.nih.gov/40159991/',
+    studyType: 'Upprepade lokala mätningar',
+    topicId: 'fasting-thirst-prep',
+    focus: 'Uppföljning av vätskefasta',
+    primaryRoles: ['op_ssk', 'an_ssk', 'usk'],
+    swedishSummary:
+      'Under 18 år följdes vätskefastans längd vid flera tillfällen på ett sjukhus. Efter ändrade rutiner blev fastan kortare. Författarna lyfter information till både patienter och personal.',
+    discussionPrompt: 'Hur skulle vi följa upp faktisk fastetid när operationsprogrammet ändras?',
   },
   {
     id: 'cand-33314605',
@@ -529,6 +565,43 @@ const articles = [
     discussionPrompt: 'Vilka moment på operation motsvarar simuleringen och hur skulle vi mäta fel?',
   },
   {
+    id: 'cand-29112028',
+    pmid: '29112028',
+    title:
+      'Implementation of an Electronic Checklist to Improve Patient Handover From Ward to Operating Room',
+    authors: 'Münter KH, Møller TP, Østergaard D et al.',
+    journal: 'J Patient Saf',
+    year: 2020,
+    doi: '10.1097/PTS.0000000000000289',
+    pubmedUrl: 'https://pubmed.ncbi.nlm.nih.gov/29112028/',
+    studyType: 'Prospektiv observationsstudie',
+    topicId: 'safe-surgery-handover',
+    focus: 'Checklista från avdelning till operation',
+    primaryRoles: ['op_ssk', 'an_ssk', 'usk'],
+    swedishSummary:
+      'På ett danskt universitetssjukhus följdes användningen av en elektronisk checklista inför operation. Den användes mer sällan vid akuta ingrepp. Studien visar hur ofta listan användes, inte vilka uppgifter som saknades.',
+    discussionPrompt:
+      'Vilka hinder finns för att lämna och bekräfta uppgifter när en akutpatient kommer till sal?',
+  },
+  {
+    id: 'cand-40319229',
+    pmid: '40319229',
+    title:
+      'Nonpharmacological interventions for decreasing anxiety during anesthesia induction in children: a systematic review and Bayesian network meta-analysis',
+    authors: 'Li Y, Peng S, Xia X et al.',
+    journal: 'BMC Anesthesiol',
+    year: 2025,
+    doi: '10.1186/s12871-025-03077-z',
+    pubmedUrl: 'https://pubmed.ncbi.nlm.nih.gov/40319229/',
+    studyType: 'Systematisk översikt och nätverksmetaanalys',
+    topicId: 'pediatric-ortho',
+    focus: 'Avledning och föräldranärvaro',
+    primaryRoles: ['op_ssk', 'an_ssk', 'usk'],
+    swedishSummary:
+      'Författarna jämförde flera sätt att minska barns oro vid induktion, bland annat avledning i kombination med föräldranärvaro. Vissa jämförelser bygger på indirekt evidens.',
+    discussionPrompt: 'Hur säkra är jämförelserna för den åldersgrupp vi möter?',
+  },
+  {
     id: 'cand-35075716',
     pmid: '35075716',
     title:
@@ -602,22 +675,41 @@ const articles = [
     discussionPrompt: 'När mäts barnets oro och vad händer i jämförelsegruppen?',
   },
   {
-    id: 'cand-40319229',
-    pmid: '40319229',
+    id: 'cand-35876723',
+    pmid: '35876723',
     title:
-      'Nonpharmacological interventions for decreasing anxiety during anesthesia induction in children: a systematic review and Bayesian network meta-analysis',
-    authors: 'Li Y, Peng S, Xia X et al.',
-    journal: 'BMC Anesthesiol',
-    year: 2025,
-    doi: '10.1186/s12871-025-03077-z',
-    pubmedUrl: 'https://pubmed.ncbi.nlm.nih.gov/40319229/',
-    studyType: 'Systematisk översikt och nätverksmetaanalys',
+      'Incidence and characteristics of errors detected by a short team briefing in pediatric anesthesia',
+    authors: 'Keil O, Brunsmann K, Boethig D et al.',
+    journal: 'Paediatr Anaesth',
+    year: 2022,
+    doi: '10.1111/pan.14535',
+    pubmedUrl: 'https://pubmed.ncbi.nlm.nih.gov/35876723/',
+    studyType: 'Prospektiv observationsstudie',
     topicId: 'pediatric-ortho',
-    focus: 'Avledning och föräldranärvaro',
+    focus: 'Teamgenomgång före barnanestesi',
     primaryRoles: ['op_ssk', 'an_ssk', 'usk'],
     swedishSummary:
-      'Författarna jämförde flera sätt att minska barns oro vid induktion, bland annat avledning i kombination med föräldranärvaro. Vissa jämförelser bygger på indirekt evidens.',
-    discussionPrompt: 'Hur säkra är jämförelserna för den åldersgrupp vi möter?',
+      'Vid 1 025 genomgångar inför barnanestesi upptäckte teamet fel i förberedelserna i 111 fall. Bland annat kontrollerades luftvägsutrustning och övervakning. Studien jämförde inga bemanningsmodeller.',
+    discussionPrompt: 'Vad behöver vi bekräfta tillsammans när ute-teamet delas mellan två salar?',
+  },
+  {
+    id: 'cand-41612559',
+    isSwedish: true,
+    pmid: '41612559',
+    title:
+      'Child anesthesia induction as perceived by children, parents and anesthesia staff - a synthesis and further abstraction of previous studies',
+    authors: 'Andersson L, Almerud S',
+    journal: 'Int J Qual Stud Health Well-being',
+    year: 2026,
+    doi: '10.1080/17482631.2026.2623093',
+    pubmedUrl: 'https://pubmed.ncbi.nlm.nih.gov/41612559/',
+    studyType: 'Kvalitativ syntes',
+    topicId: 'pediatric-ortho',
+    focus: 'Barnets upplevelse av sövning',
+    primaryRoles: ['op_ssk', 'an_ssk', 'usk'],
+    swedishSummary:
+      'Tre studier belyser sövningen ur barnets, förälderns och anestesipersonalens perspektiv. Barnets känsla av kontroll, förälderns dubbla roll och tilliten till personalen är centrala teman.',
+    discussionPrompt: 'Hur tar vi reda på vilket stöd just det här barnet vill ha av föräldern?',
   },
   {
     id: 'cand-40503604',
@@ -693,6 +785,25 @@ const articles = [
     swedishSummary:
       'På svenska sjukhus utvärderades en metod för att mäta platina från cytostatika på ytor. Ytprov visar kontamination och kan inte ensamma ange personalens exponering på en ortopedisk sal.',
     discussionPrompt: 'Vilka lokala frågor behöver vi ta vidare till arbetsmiljöansvariga?',
+  },
+  {
+    id: 'cand-34275484',
+    pmid: '34275484',
+    title:
+      'The impact of a structured handover checklist for intraoperative staff shift changes on effective communication, OR team satisfaction, and patient safety: a pilot study',
+    authors: 'Nasiri E, Lotfi M, Mahdavinoor SMM et al.',
+    journal: 'Patient Saf Surg',
+    year: 2021,
+    doi: '10.1186/s13037-021-00299-1',
+    pubmedUrl: 'https://pubmed.ncbi.nlm.nih.gov/34275484/',
+    studyType: 'Pilotstudie med jämförelsegrupp',
+    topicId: 'workflow-roles',
+    focus: 'Missad information vid avlösning',
+    primaryRoles: ['op_ssk', 'an_ssk', 'usk'],
+    swedishSummary:
+      'Vid två sjukhus observerades 120 överrapporteringar mellan instrumenterande respektive cirkulerande personal. Med en checklista utelämnades färre uppgifter. Korta lunchbyten studerades inte separat.',
+    discussionPrompt:
+      'Vad behöver vi bekräfta före en lunchavlösning, och hur kan vi upptäcka om något faller bort?',
   },
   {
     id: 'cand-38922824',
@@ -802,6 +913,23 @@ const articles = [
     swedishSummary:
       'HandiCAP fann ingen statistiskt säkerställd skillnad i det sammansatta 30-dagarsutfallet efter byte av anestesiansvar. Överlämningarna skiljer sig från kort lunchavlösning.',
     discussionPrompt: 'Vad skiljer ett fullständigt ansvarsbyte från ett kort avbrott?',
+  },
+  {
+    id: 'cand-21633269',
+    pmid: '21633269',
+    title: 'Interruptions and distractions during anesthesia induction: a pilot study',
+    authors: 'Pape TM, Dingman SK',
+    journal: 'Plast Surg Nurs',
+    year: 2011,
+    doi: '10.1097/PSN.0b013e31821b5b84',
+    pubmedUrl: 'https://pubmed.ncbi.nlm.nih.gov/21633269/',
+    studyType: 'Observationsstudie i liten skala',
+    topicId: 'workflow-roles',
+    focus: 'Avbrott vid induktion',
+    primaryRoles: ['op_ssk', 'an_ssk', 'usk'],
+    swedishSummary:
+      'Under åtta anestesisjuksköterskors arbete vid induktion observerades bland annat avbrott från kollegor, samtal och ljud. Studien prövade ingen åtgärd för att minska avbrotten.',
+    discussionPrompt: 'Vilka samtal behöver ske under induktion och vilka kan vänta?',
   },
   {
     id: 'cand-39189845',
@@ -982,7 +1110,45 @@ const articles = [
     discussionPrompt: 'Hur stor studie behövs för att upptäcka en skillnad vid sällsynta infektioner?',
   },
   {
+    id: 'cand-32473730',
+    pmid: '32473730',
+    title:
+      'Surgical tray reduction for cost saving in pediatric surgical cases: A qualitative systematic review',
+    authors: 'Dekonenko C, Oyetunji TA, Rentea RM',
+    journal: 'J Pediatr Surg',
+    year: 2020,
+    doi: '10.1016/j.jpedsurg.2020.05.010',
+    pubmedUrl: 'https://pubmed.ncbi.nlm.nih.gov/32473730/',
+    studyType: 'Systematisk översikt',
+    topicId: 'green-or-materials',
+    focus: 'Instrumentgaller vid barnkirurgi',
+    primaryRoles: ['op_ssk', 'an_ssk', 'usk'],
+    swedishSummary:
+      'Fem artiklar beskrev hur standardisering av instrumentgaller och materiallistor vid barnkirurgi kunde minska antalet instrument och kostnaderna. Underlaget är litet.',
+    discussionPrompt:
+      'Hur skiljer vi på instrument som sällan används och sådana som måste finnas nära till hands?',
+  },
+  {
+    id: 'cand-37058987',
+    pmid: '37058987',
+    title:
+      "Reducing Disposable Surgical Items: Decreasing Environmental Impact and Costs at a Children's Hospital, a Pilot Study",
+    authors: 'Cunningham AJ, Krakauer K, Schofield C et al.',
+    journal: 'J Surg Res',
+    year: 2023,
+    doi: '10.1016/j.jss.2023.02.035',
+    pubmedUrl: 'https://pubmed.ncbi.nlm.nih.gov/37058987/',
+    studyType: 'Pilotstudie',
+    topicId: 'green-or-materials',
+    focus: 'Mindre engångsset på barnsjukhus',
+    primaryRoles: ['op_ssk', 'an_ssk', 'usk'],
+    swedishSummary:
+      'Ett barnsjukhus kartlade vilka engångsartiklar som sällan användes och beräknade möjliga besparingar med mindre set. Resultaten gäller det lokala sortimentet.',
+    discussionPrompt: 'Hur kan vi följa både onödigt öppnat material och det som måste hämtas extra?',
+  },
+  {
     id: 'cand-35777184',
+    focus: 'Belastning vid instrumentbordet',
     pmid: '35777184',
     title:
       'Why multi-tier surgical instrument table matters? An ergonomic analysis from mento-physical demand perspectives',
@@ -1071,24 +1237,6 @@ const articles = [
     discussionPrompt: 'Vilka belastningar har verksamheterna gemensamt och vad behöver vi mäta själva?',
   },
   {
-    id: 'cand-40013687',
-    pmid: '40013687',
-    title:
-      "Novice Perioperative Nurses' Perceptions of Nursing Competence and Strategies Used to Enhance Competence: A Phenomenographic Study",
-    authors: 'Kwon SJ, Chang SO, Park BH',
-    journal: 'AORN Journal',
-    year: 2025,
-    doi: '10.1002/aorn.14301',
-    pubmedUrl: 'https://pubmed.ncbi.nlm.nih.gov/40013687/',
-    studyType: 'Fenomenografisk studie',
-    topicId: 'supervision-rotation',
-    primaryRoles: ['op_ssk', 'an_ssk'],
-    swedishSummary:
-      'Nya operationssjuksköterskor beskrev hur de lär sig att prioritera, hitta sin roll i teamet och kommunicera om patientsäkerhet.',
-    discussionPrompt:
-      'Vad behöver erfarna handledare och salsteam göra annorlunda under de första månaderna för en ny kollega?',
-  },
-  {
     id: 'cand-38187220',
     pmid: '38187220',
     title:
@@ -1106,6 +1254,24 @@ const articles = [
       'Översikten beskriver introduktionsprogram för nya kollegor på operation. Av 25 publikationer var två originalstudier och 23 diskussionsartiklar. Effekterna är otillräckligt undersökta.',
     discussionPrompt:
       'Hur säkrar vi tid för reflektion och trygg handledning för både nyanställda, studenter och roterande kollegor?',
+  },
+  {
+    id: 'cand-40013687',
+    pmid: '40013687',
+    title:
+      "Novice Perioperative Nurses' Perceptions of Nursing Competence and Strategies Used to Enhance Competence: A Phenomenographic Study",
+    authors: 'Kwon SJ, Chang SO, Park BH',
+    journal: 'AORN Journal',
+    year: 2025,
+    doi: '10.1002/aorn.14301',
+    pubmedUrl: 'https://pubmed.ncbi.nlm.nih.gov/40013687/',
+    studyType: 'Fenomenografisk studie',
+    topicId: 'supervision-rotation',
+    primaryRoles: ['op_ssk', 'an_ssk'],
+    swedishSummary:
+      'Nya operationssjuksköterskor beskrev hur de lär sig att prioritera, hitta sin roll i teamet och kommunicera om patientsäkerhet.',
+    discussionPrompt:
+      'Vad behöver erfarna handledare och salsteam göra annorlunda under de första månaderna för en ny kollega?',
   },
   {
     id: 'cand-38581363',
@@ -1161,6 +1327,25 @@ const articles = [
     discussionPrompt:
       'Hur fattar vi kloka, dialogbaserade beslut sent på kvällspasset som värnar både patient och utvilat team?',
     focus: 'Operation utanför ordinarie tid',
+  },
+  {
+    id: 'cand-40824357',
+    pmid: '40824357',
+    title:
+      'Diagnostic test accuracy of screening tools for the detection of neurocognitive disorders in older adults post-trauma in acute care settings: a systematic review',
+    authors: 'Merriman NA, Walsh ME, Ferris H et al.',
+    journal: 'Eur Geriatr Med',
+    year: 2026,
+    doi: '10.1007/s41999-025-01287-9',
+    pubmedUrl: 'https://pubmed.ncbi.nlm.nih.gov/40824357/',
+    studyType: 'Systematisk översikt av diagnostisk träffsäkerhet',
+    topicId: 'geriatric-delirium',
+    focus: 'Att upptäcka delirium vid höftfraktur',
+    primaryRoles: ['op_ssk', 'an_ssk', 'usk'],
+    swedishSummary:
+      'Fem studier av äldre med höftfraktur undersökte olika instrument för att upptäcka delirium. Träffsäkerheten varierade och alla studier hade metodologiska osäkerheter.',
+    discussionPrompt:
+      'Vad vet vi om träffsäkerheten hos patienter med tidigare kognitiv svikt? Vad behöver vi veta om patientens vanliga tillstånd?',
   },
   {
     id: 'cand-34663229',

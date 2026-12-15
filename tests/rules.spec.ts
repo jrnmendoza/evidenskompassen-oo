@@ -19,8 +19,8 @@ test('all 24 endings preserve their own matching research and scope notes withou
   const topics = new Set(DEFAULT_TOPICS.map((t) => t.id));
   const studies = new Set(CANDIDATE_ARTICLES.map((c) => c.id));
   expect(topics.size).toBe(15);
-  expect(studies.size).toBe(69);
-  expect(new Set(CANDIDATE_ARTICLES.map((c) => c.pmid)).size).toBe(69);
+  expect(studies.size).toBe(79);
+  expect(new Set(CANDIDATE_ARTICLES.map((c) => c.pmid)).size).toBe(79);
   for (const article of CANDIDATE_ARTICLES) {
     expect(article.id).toBe('cand-' + article.pmid);
     expect(article.pubmedUrl).toBe('https://pubmed.ncbi.nlm.nih.gov/' + article.pmid + '/');
@@ -93,9 +93,9 @@ test('each of the nine clinical answers keeps its ballot ID and its own verified
     'prep-fasting-thirst': '41257406',
     'prep-ward-handover': '22773891',
     'prep-pain-amputation': '41089633',
-    'ped-calm-hypothermia': '41731413',
+    'ped-calm-hypothermia': '41612559',
     'ped-airway-safety': '27101501',
-    'ped-workflow-team': '31097486',
+    'ped-workflow-team': '35876723',
   };
   expect(SCENARIOS.map((s) => s.id)).toEqual([
     'scen-positioning',
@@ -112,6 +112,13 @@ test('each of the nine clinical answers keeps its ballot ID and its own verified
       expect(article.swedishSummary.trim()).not.toBe('');
       expect(article.discussionPrompt.trim()).not.toBe('');
       expect(answer.evidenceNote.trim()).not.toBe('');
+      const examples = Object.values(answer.examples);
+      expect(new Set(examples).size).toBe(3);
+      expect(examples.every((v) => v.trim().length > 0)).toBe(true);
+      if (answer.companionId) {
+        expect(answer.companionId).not.toBe(answer.candidateId);
+        expect(getCandidate(answer.companionId).focus).toBeTruthy();
+      }
     }
   }
 });
@@ -165,7 +172,10 @@ test('all questions have a designated matching lead and related literature stays
   for (const { id } of DEFAULT_TOPICS) {
     expect(CANDIDATE_ARTICLES.find((p) => p.topicId === id)?.pmid).toBe(LEADS[id]);
   }
-  expect(LEADS['geriatric-delirium']).toBe('34663229');
+  expect(LEADS['geriatric-delirium']).toBe('40824357');
+  expect(LEADS['pediatric-ortho']).toBe('40319229');
+  expect(LEADS['workflow-roles']).toBe('34275484');
+  expect(LEADS['supervision-rotation']).toBe('38187220');
   expect(LEADS['catheter-bladder-safety']).toBe('36224550');
   expect(CANDIDATE_ARTICLES.find((p) => p.pmid === '40410101')?.topicId).toBe('fasting-thirst-prep');
 });
@@ -180,4 +190,56 @@ test('unrounded tiebreak, protected cells and all ties at the second meeting', (
   expect(planMeetings([two, { ...two }, { ...two }]).runoff.length).toBe(3);
   expect(rest.some((row) => row.balancedScore === null)).toBe(true);
   expect(visibleTopics(DEFAULT_TOPICS, { ...SAMPLE_REPORT, counts: null })).toHaveLength(0);
+});
+
+test('each profession gets its own action for all 36 choices, with the same decisions and evidence', () => {
+  const versions = (['op_ssk', 'an_ssk', 'usk'] as const).map((role) =>
+    WORKDAY_SCENES.flatMap((scene) =>
+      scene.getTurn1Choices(startDay(role)).flatMap((first) => {
+        const follow = first.followUpChoices();
+        expect(follow[0].firstArticleId).toBe(follow[1].firstArticleId);
+        expect(first.topicIds).toContain(getCandidate(follow[0].firstArticleId).topicId);
+        return [first, ...follow].map(({ id, label, action, deltas, ...rest }) => ({
+          id,
+          label,
+          action,
+          deltas,
+          readings: 'candidateId' in rest ? [rest.candidateId, rest.companionId, rest.firstArticleId] : [],
+        }));
+      }),
+    ),
+  );
+  expect(versions[0]).toHaveLength(36);
+  expect(new Set(versions[0].map((v) => v.id)).size).toBe(36);
+  for (let i = 0; i < 36; i++) {
+    const actions = versions.map((list) => list[i].action);
+    expect(new Set(actions).size, versions[0][i].id).toBe(3);
+    expect(actions.every((v) => v.trim().length > 0)).toBe(true);
+    const common = versions.map((list) => ({ ...list[i], action: undefined }));
+    expect(common[1]).toEqual(common[0]);
+    expect(common[2]).toEqual(common[0]);
+  }
+});
+
+test('both decisions keep their specific readings when the topic changes', () => {
+  const routes = WORKDAY_SCENES.flatMap((s) =>
+    s.getTurn1Choices(startDay('usk')).map((first) => {
+      const [a, b] = first.followUpChoices();
+      return [a.firstArticleId, a.candidateId, b.candidateId].map((id) => getCandidate(id).pmid);
+    }),
+  );
+  expect(routes).toEqual([
+    ['32501251', '39164036', '39164036'],
+    ['31097486', '25867040', '21633269'],
+    ['34106289', '40159991', '34106289'],
+    ['35876723', '34299991', '35075716'],
+    ['35876723', '35876723', '35876723'],
+    ['34299991', '40767307', '37058987'],
+    ['35777184', '40503604', '37452720'],
+    ['28437261', '38187220', '34275484'],
+    ['40503604', '39189845', '35777184'],
+    ['33648740', '41089633', '41089633'],
+    ['33648740', '35896350', '41089633'],
+    ['38581363', '41089633', '41089633'],
+  ]);
 });

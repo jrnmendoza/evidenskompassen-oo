@@ -31,8 +31,8 @@ export function FinalBallot({
             Din röst inför nästa termin
           </h1>
           <p>
-            Alla 15 ämnen är valbara. Dina tidigare val i spelet ger inga röster. Efter ämnesvalet får du tre
-            frågor som hjälper oss att planera diskussionerna.
+            Alla yrkesgrupper röstar på samma 15 ämnen. Dina val i spelet ger inga röster. Sedan får du tre
+            frågor med exempel från din yrkesroll.
           </p>
           <details className="round-history">
             <summary>Se dina vägval i spelet</summary>
@@ -48,6 +48,7 @@ export function FinalBallot({
         </>
       ) : (
         <ScenarioRound
+          role={role}
           onArticles={onArticles}
           index={question}
           answers={answers}

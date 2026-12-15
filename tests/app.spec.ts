@@ -182,7 +182,9 @@ test('dialogue, branch references, undo, article return, direct questions and ma
     await page.locator('.choice').nth(second).click();
     await proceed.click();
     if (i === 0) {
-      await expect(page.locator('.evidence a')).toHaveAttribute('href', /39164036/);
+      await expect(page.locator('.evidence .row a')).toHaveAttribute('href', /39164036/);
+      await expect(page.locator('.evidence .companion a').first()).toHaveAttribute('href', /33314605/);
+      await expect(page.locator('.evidence .companion a').last()).toHaveAttribute('href', /32501251/);
       await checkPage(page);
       await page.getByRole('button', { name: /Visa i artikelbanken/ }).click();
       await expect(page.locator('.paper').first()).toContainText('PMID 39164036');
@@ -225,9 +227,9 @@ test('dialogue, branch references, undo, article return, direct questions and ma
   });
   await page.locator('.chronicle summary').click();
   await expect(references).toHaveCount(4);
-  await expect(references.last()).toHaveAttribute('href', /17065896/);
+  await expect(references.last()).toHaveAttribute('href', /41089633/);
   await page.locator('.chronicle .evidence .row button').last().click();
-  await expect(page.locator('.paper').first()).toContainText('PMID 17065896');
+  await expect(page.locator('.paper').first()).toContainText('PMID 41089633');
   await page.getByText('Spela', { exact: true }).click();
   await expect(page.locator('.thanks')).toBeVisible();
   expect(backend.posts).toBe(1);
@@ -247,10 +249,10 @@ test('each scene in the material, supervision and follow-up route opens its own 
   await page.locator('.role-card').nth(1).click();
   await page.locator('.modes button').first().click();
   const route = [
-    [0, 1, '39884798'],
+    [0, 1, '39164036'],
     [2, 0, '40767307'],
     [1, 0, '38187220'],
-    [2, 1, '17065896'],
+    [2, 1, '41089633'],
   ] as const;
   const proceed = page.locator('.continue');
   const choices = page.locator('.choice');
@@ -265,7 +267,7 @@ test('each scene in the material, supervision and follow-up route opens its own 
       await proceed.click();
       await choices.first().click();
       await proceed.click();
-      await expect(evidence.locator('.row a')).toHaveAttribute('href', /42788934/);
+      await expect(evidence.locator('.row a')).toHaveAttribute('href', /39189845/);
       await page.getByText('Ångra val').click();
       await page.getByText('Ångra val').click();
     }
@@ -302,19 +304,21 @@ test('each scene in the material, supervision and follow-up route opens its own 
     if (i === 1) {
       await checkPage(page);
       await page.getByText('Återställ filter').click();
-      await expect(page.locator('.paper')).toHaveCount(69);
+      await expect(page.locator('.paper')).toHaveCount(79);
       await expect(page.locator('.paper[data-featured]')).toHaveCount(0);
     }
     await page.getByText('Spela', { exact: true }).click();
     await expect(row).toBeVisible();
-    if (sources[i].length > 1) {
-      await row.getByRole('button', { name: /Läs också/ }).click();
+    const related = row.locator('.companion button');
+    await expect(related).toHaveCount(sources[i].length - 1);
+    for (const [j, href] of sources[i].slice(1).entries()) {
+      await related.nth(j).click();
       await expect(
         page
           .locator('.paper')
           .first()
           .getByRole('link', { name: /PubMed/ }),
-      ).toHaveAttribute('href', sources[i][1]);
+      ).toHaveAttribute('href', href);
       await page.getByText('Spela', { exact: true }).click();
       await expect(row).toBeVisible();
     }
@@ -402,6 +406,7 @@ test('all nine clinical article buttons open the right paper without picking an 
       const card = options.nth(j);
       const study = getCandidate(option.candidateId);
       await expect(card).toContainText(option.label);
+      await expect(card.locator('.role-example')).toContainText(option.examples.op_ssk);
       await card.getByRole('button', { name: /^Artikel om/ }).click();
       const paper = page.locator('.paper[data-featured]');
       await expect(paper.locator('h2')).toHaveText(study.title);
@@ -421,12 +426,15 @@ test('all nine clinical article buttons open the right paper without picking an 
   const chosen = [SCENARIOS[0].options[0], SCENARIOS[1].options[1], SCENARIOS[2].options[0]];
   for (const [i, answer] of chosen.entries()) {
     await expect(review.nth(i)).toContainText(answer.label);
-    await expect(review.nth(i).locator('a')).toHaveAttribute(
+    await expect(review.nth(i).locator('.row a')).toHaveAttribute(
       'href',
       getCandidate(answer.candidateId).pubmedUrl,
     );
   }
-  await review.nth(1).locator('button').click();
+  await review.nth(1).locator('.companion button').click();
+  await expect(page.locator('.paper').first()).toContainText('PMID 29112028');
+  await backToGame();
+  await review.nth(1).locator('.row button').click();
   await expect(page.locator('.paper').first()).toContainText('PMID 22773891');
   await backToGame();
   await expect(page.locator('.scenario .vote-topic')).toHaveCount(3);
@@ -439,13 +447,13 @@ test('all nine clinical article buttons open the right paper without picking an 
   await expect(review).toHaveCount(3);
   for (const [i, answer] of chosen.entries()) {
     await expect(review.nth(i)).toContainText(answer.evidenceNote);
-    await expect(review.nth(i).locator('a')).toHaveAttribute(
+    await expect(review.nth(i).locator('.row a')).toHaveAttribute(
       'href',
       getCandidate(answer.candidateId).pubmedUrl,
     );
   }
-  await review.last().locator('button').click();
-  await expect(page.locator('.paper').first()).toContainText('PMID 41731413');
+  await review.last().locator('.row button').click();
+  await expect(page.locator('.paper').first()).toContainText('PMID 41612559');
   await backToGame();
   await expect(page.locator('.thanks')).toBeVisible();
   expect(backend.posts).toBe(1);
@@ -471,13 +479,13 @@ test('separate example data, cross-role filters, library search and archive', as
   await page.getByText(/Visa riktiga svar/).click();
   await expect(page.locator('.empty')).toBeVisible();
   await page.getByText('Artiklar', { exact: true }).click();
-  await expect(page.locator('.paper')).toHaveCount(69);
+  await expect(page.locator('.paper')).toHaveCount(79);
   await page.getByRole('searchbox').fill('39164036');
   await expect(page.locator('.paper')).toHaveCount(1);
   await checkPage(page);
   await page.getByText('Återställ filter').click();
   await page.getByLabel('Svenska studier').check();
-  await expect(page.locator('.paper')).toHaveCount(11);
+  await expect(page.locator('.paper')).toHaveCount(12);
   await page.getByText(/Diskuterade \(/).click();
   await expect(page.locator('.paper')).toHaveCount(8);
   await checkPage(page);
@@ -594,8 +602,8 @@ test('compact scene, changing a decision, and the shorter final conversation', a
       await page.getByText('Ångra val').click();
       await choose.last().click();
       await next.click();
-      await expect(page.locator('.evidence .row a')).toHaveAttribute('href', /25867040/);
-      await expect(page.locator('.evidence')).toContainText('Effekten av lägre ljudnivå');
+      await expect(page.locator('.evidence .row a')).toHaveAttribute('href', /21633269/);
+      await expect(page.locator('.evidence')).toContainText('Effekten av parallellt arbete');
     }
     await page.locator('.next-turn .primary').click();
   }

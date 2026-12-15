@@ -1,3 +1,4 @@
+import { SCENARIOS } from '../src/data/scenarios.ts';
 import { DEFAULT_TOPICS } from '../src/data/topics.ts';
 import { PGlite } from '@electric-sql/pglite';
 import fs from 'node:fs';
@@ -119,7 +120,33 @@ try {
   await assert.rejects(adminReport(), { code: '42501' });
   await assert.rejects(q('select * from public.jc_responses'), { code: '42501' });
   assert.deepEqual(x, await report());
-  console.log('PASS', x.start, x.end, x.total);
+  // Exercise every in-app clinical ID in each role on the disposable database only.
+  await exec('reset role');
+  const existing = await q('select * from public.jc_responses order by id');
+  await exec('set role anon');
+  for (const role of roles) {
+    for (let option = 0; option < 3; option++) {
+      const current = Object.fromEntries(SCENARIOS.map((s) => [s.id, s.options[option].id]));
+      await add(votes(3), current, role);
+    }
+  }
+  const updated = await report();
+  assert.equal(updated.total, x.total + 9);
+  const admin = await adminReport();
+  assert.equal(admin.total, updated.total);
+  for (const scenario of SCENARIOS) {
+    for (const { id } of scenario.options) {
+      assert(admin.angles[scenario.id][id] >= 3);
+    }
+  }
+  await exec('reset role');
+  const all = await q('select * from public.jc_responses order by id');
+  const earlierIds = new Set(existing.map((row) => row.id));
+  assert.deepEqual(
+    all.filter((row) => earlierIds.has(row.id)),
+    existing,
+  );
+  console.log('PASS', updated.start, updated.end, updated.total, 'including all prior ballots');
 } catch (e) {
   console.error(e.message, e.position, e.where, e.actual, e.expected);
   process.exitCode = 1;

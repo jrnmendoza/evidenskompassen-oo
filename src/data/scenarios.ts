@@ -1,10 +1,13 @@
+import type { RoleId } from '../types';
 import type { CandidateId } from './candidates';
 
 export interface ScenarioOption {
   id: string;
   label: string;
   detail: string;
+  examples: Record<RoleId, string>;
   candidateId: CandidateId;
+  companionId?: CandidateId;
   evidenceNote: string;
 }
 
@@ -17,6 +20,7 @@ export interface ScenarioDilemma {
   options: ScenarioOption[];
 }
 
+// Only the shared option ID is submitted. The role example illustrates the same question.
 export const SCENARIOS: ScenarioDilemma[] = [
   {
     id: 'scen-positioning',
@@ -28,25 +32,42 @@ export const SCENARIOS: ScenarioDilemma[] = [
       {
         id: 'pos-roles',
         label: 'Ansvar efter läggning',
-        detail: 'Hur fördelas kontrollerna mellan yrkesrollerna?',
+        detail: 'Hur fördelas kontrollerna efter positionering?',
+        examples: {
+          op_ssk: 'Hur följer vi upp stöd och tryckpunkter när patienten ligger på plats?',
+          an_ssk: 'Vem kontrollerar att övervakning och slangar fungerar efter lägesändringen?',
+          usk: 'Hur visar jag att ett stöd har flyttats och vem bekräftar att läget är kontrollerat?',
+        },
         candidateId: 'cand-38888365',
         evidenceNote:
-          'Fyra yrkesgrupper beskriver ansvar vid positionering. Hur ser fördelningen ut hos oss?',
+          'I Norge intervjuades operatörer, anestesiläkare och de båda sjuksköterskegrupperna. Undersköterskor deltog inte. Hur fördelar vi ansvaret hos oss?',
       },
       {
         id: 'pos-nerve-skin',
         label: 'Tryck mot huden',
-        detail: 'Hur kan vi förebygga tryckskador på hälar och från utrustning?',
+        detail: 'Hur förebygger vi tryck från utrustning och mot hälar?',
+        examples: {
+          op_ssk: 'Hur upptäcker vi tryck mot hälarna när vi förbereder operationsläget?',
+          an_ssk: 'Hur uppmärksammar vi tryck från övervakningsutrustning?',
+          usk: 'Hur kan jag upptäcka och visa var stöden trycker mot huden?',
+        },
         candidateId: 'cand-33314605',
+        companionId: 'cand-39164036',
         evidenceNote:
-          'Studien jämför förband på hälarna. I samma ämne finns också en översikt om tryck från utrustning.',
+          'Hälstudien jämför förband. Översikten gäller tryck från medicinteknisk utrustning hos vuxna.',
       },
       {
         id: 'pos-ergo-materials',
         label: 'Ergonomi vid förflyttning',
-        detail: 'Hur påverkar val av hjälpmedel personalens belastning?',
+        detail: 'Hur påverkar hjälpmedel belastningen vid sidoförflyttning?',
+        examples: {
+          op_ssk: 'Hur påverkar glidhjälpmedel belastningen när vi flyttar patienten till operationsbordet?',
+          an_ssk: 'Hur påverkar glidhjälpmedel arbetsställningen vid huvudändan?',
+          usk: 'Vilka hjälpmedel minskar ansträngningen när vi gör en sidoförflyttning?',
+        },
         candidateId: 'cand-32501251',
-        evidenceNote: 'Studenter simulerade sidoförflyttningar. Forskarna mätte belastning under arbetet.',
+        evidenceNote:
+          'Studenter simulerade sidoförflyttningar. Studien mätte fysisk belastning under arbetet, inte arbetsskador på sikt.',
       },
     ],
   },
@@ -60,25 +81,45 @@ export const SCENARIOS: ScenarioDilemma[] = [
       {
         id: 'prep-fasting-thirst',
         label: 'Törst under fastan',
-        detail: 'Hur upplever patienten väntan och vad kan påverka törsten?',
+        detail: 'Hur påverkar vätskefastans längd patientens törst?',
+        examples: {
+          op_ssk: 'När kan vi fråga om törst om operationsstarten flyttas?',
+          an_ssk: 'Hur kan jag följa upp törst när fastetiden ändras?',
+          usk: 'Hur förmedlar jag patientens egen beskrivning av törsten till kollegorna?',
+        },
         candidateId: 'cand-41257406',
-        evidenceNote: 'Pilotstudien undersökte törst hos vuxna med låg risk vid planerad kirurgi.',
+        companionId: 'cand-37556617',
+        evidenceNote:
+          'Pilotstudien gäller upplevd törst hos vuxna med låg risk vid planerad kirurgi. Den andra studien handlar om hur personal kan känna igen törst.',
       },
       {
         id: 'prep-ward-handover',
         label: 'Rapport mellan enheter',
-        detail: 'Vilka uppgifter riskerar att falla bort vid överlämning?',
+        detail: 'Var kan det brista i rapporten från avdelning till operation?',
+        examples: {
+          op_ssk: 'Vilka förberedelser saknar vi besked om när patienten kommer till sal?',
+          an_ssk: 'Hur upptäcker vi om uppgifter om fasta saknas i rapporten?',
+          usk: 'Hur får vi veta vilka hjälpmedel som behövs redan vid ankomsten till sal?',
+        },
         candidateId: 'cand-22773891',
+        companionId: 'cand-29112028',
         evidenceNote:
-          'Intervjuerna belyser vad som kan brista i rapporten från vårdavdelningen till operation.',
+          'Intervjuer belyser brister i överlämningen. Checklistestudien mäter användning. Vilka uppgifter som saknas oftast hos oss behöver följas upp lokalt.',
       },
       {
         id: 'prep-pain-amputation',
         label: 'Smärta efter amputation',
-        detail: 'Vilket stöd finns för förebyggande insatser före ingreppet?',
+        detail: 'Vad vet vi om att förebygga långvarig fantomsmärta?',
+        examples: {
+          op_ssk: 'Hur får vi med patientens frågor om fantomsmärta vid genomgången före operation?',
+          an_ssk:
+            'Vilka studier om långvarig fantomsmärta gäller vuxna med behandlingsstart före operationen?',
+          usk: 'Hur kan jag föra vidare patientens oro för fantomsmärta inför operationen?',
+        },
         candidateId: 'cand-41089633',
+        companionId: 'cand-17065896',
         evidenceNote:
-          'Översikten gäller långvarig fantomsmärta. Resultaten är osäkra för flera förebyggande insatser.',
+          'Översikten gäller flera insatser. I den enskilda studien på vuxna började behandlingen efter amputationen. Underlaget för start före ingreppet är osäkert.',
       },
     ],
   },
@@ -93,26 +134,43 @@ export const SCENARIOS: ScenarioDilemma[] = [
       {
         id: 'ped-calm-hypothermia',
         label: 'Barnets trygghet',
-        detail: 'Hur upplever barn föräldrars närvaro vid sövning?',
-        candidateId: 'cand-41731413',
+        detail: 'Hur upplever barn sövningen tillsammans med en förälder?',
+        examples: {
+          op_ssk: 'Hur upplever barnet förälderns stöd medan vi förbereder salen?',
+          an_ssk: 'Hur beskriver barnet förälderns närvaro vid sövningen?',
+          usk: 'Hur vill barnet och föräldern få stöd när de kommer in på sal?',
+        },
+        candidateId: 'cand-41612559',
+        companionId: 'cand-41731413',
         evidenceNote:
-          'Översikten gäller föräldranärvaro och skattad oro vid sövning. Hur kan vi också fånga barnets egen upplevelse?',
+          'Syntesen tar upp barnets, förälderns och personalens perspektiv. Den andra översikten gäller skattad oro när en förälder är med.',
       },
       {
         id: 'ped-airway-safety',
         label: 'Barnets luftväg',
-        detail: 'Vilka risker skiljer sig mellan åldersgrupper vid sövning?',
+        detail: 'Hur hänger ålder ihop med andningsproblem under och efter anestesi?',
+        examples: {
+          op_ssk: 'Vad behöver vi stämma av med anestesiteamet före start hos de yngsta barnen?',
+          an_ssk: 'När i förloppet uppstår andningsproblemen i olika åldersgrupper?',
+          usk: 'Vilken åldersanpassad utrustning behöver jag gå igenom med anestesiteamet?',
+        },
         candidateId: 'cand-27101501',
         evidenceNote:
-          'Studien jämför åldersgrupper och omfattar andningsproblem både under och efter anestesi.',
+          'Studien jämförde barn upp till tre år med äldre barn i dagkirurgi. Ålder var en av flera faktorer. Resultaten gäller hela förloppet, inte enbart sövningen.',
       },
       {
         id: 'ped-workflow-team',
         label: 'Samarbete på sal',
-        detail: 'Hur fördelas uppgifterna mellan salsteamet och ute-teamet?',
-        candidateId: 'cand-31097486',
+        detail: 'Vad behöver teamet stämma av tillsammans före sövning?',
+        examples: {
+          op_ssk: 'Vad förbereder vi på sal och vad kan ute-teamet hämta?',
+          an_ssk: 'Hur stämmer vi av vilket stöd som behövs vid sövningen och vem som kan hjälpa?',
+          usk: 'Hur fördelar vi materialhämtning och stöd till familjen mellan mig och ute-teamet?',
+        },
+        candidateId: 'cand-35876723',
+        companionId: 'cand-31097486',
         evidenceNote:
-          'Den svenska studien visar hur teamet arbetar på sal. Fördelningen mellan sal och ute-team behöver diskuteras lokalt.',
+          'Barnstudien undersökte vad en genomgång fångar upp. Den svenska studien observerade två sjuksköterskegrupper och kirurger på sal. Hur vi delar uppgifterna med ute-teamet avgörs lokalt.',
       },
     ],
   },

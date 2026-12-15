@@ -1,4 +1,4 @@
-import { ArrowRight, BookOpen, Gauge, HeartPulse, Leaf, Shield } from 'lucide-react';
+import { BookOpen, Gauge, HeartPulse, Leaf, Shield } from 'lucide-react';
 import { getCandidate } from '../data/candidates';
 import type { RoundProps } from './PlayView';
 import {
@@ -8,7 +8,7 @@ import {
   type DialogueTurn2Choice,
   type WorkdayBalance,
 } from '../data/dialogueCampaign';
-import { ArticleLinks, Reference } from './ArticleLinks';
+import { ArticleLinks, RelatedReading } from './ArticleLinks';
 
 const meters = [
   { key: 'patientCare', label: 'Patienten', Icon: Shield, color: '#0f6b6e' },
@@ -91,6 +91,7 @@ type ReadingProps = Pick<RoundProps, 'onArticles'> & { choice: DialogueTurn2Choi
 
 function Reading({ choice, onArticles, recap }: ReadingProps & { recap?: boolean }) {
   const study = getCandidate(choice.candidateId);
+  const opening = getCandidate(choice.firstArticleId);
   const companion = choice.companionId && getCandidate(choice.companionId);
   return (
     <div className="evidence">
@@ -101,18 +102,9 @@ function Reading({ choice, onArticles, recap }: ReadingProps & { recap?: boolean
       {!recap && <p>{study.swedishSummary}</p>}
       <p>{choice.evidenceNote}</p>
       <ArticleLinks study={study} onArticles={onArticles} />
-      {companion && (
-        <div className="companion">
-          <button
-            type="button"
-            className="text-button"
-            onClick={() => onArticles(companion.topicId, companion.pmid)}
-          >
-            <span>Läs också · {companion.focus ?? companion.studyType}</span>
-            <ArrowRight size={15} aria-hidden />
-          </button>
-          <Reference study={companion} />
-        </div>
+      {companion && companion !== opening && <RelatedReading study={companion} onArticles={onArticles} />}
+      {opening !== study && (
+        <RelatedReading study={opening} onArticles={onArticles} label="Från ditt första val" />
       )}
     </div>
   );

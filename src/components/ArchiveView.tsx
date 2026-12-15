@@ -159,7 +159,8 @@ export default function ArchiveView({
       </div>
       <p className="small">
         ”Läs först” markerar en artikel som passar den avgränsade frågan. Övriga artiklar ger andra
-        perspektiv. Urvalet är ett diskussionsunderlag, inte en systematisk genomgång eller ett kliniskt PM.
+        perspektiv. Yrkesrollerna visar vem artikeln kan vara relevant för. Vilka som deltog framgår av
+        studien. Följ gällande PM i det kliniska arbetet.
       </p>
       {featured && <Paper article={featured} featured />}
       <div className="panel filters">

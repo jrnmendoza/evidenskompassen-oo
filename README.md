@@ -6,13 +6,13 @@ En mobilanpassad app för att välja ämnen till två Journal Club-träffar per 
 
 - **Spela**. Välj yrkesroll och följ fyra vägval i En dag på OO · Dialog, eller jämför alla 15 ämnen i åtta dueller. Båda sätten börjar med noll valda ämnen och ger upp till tre röster. Båda visar samma lista med 15 ämnen och tre frågor om kliniska vinklar. Endast dina uttryckliga val i slutet räknas. Granska svaren innan du sparar.
 - **Insikter**. Se antal röster och andelar per yrkesgrupp, hitta diskussionsfrågor och öppna artiklar i PubMed. Exempeldata visas separat och ingår aldrig i exporterna.
-- **Artiklar**. Sök lokalt bland 69 kandidatartiklar och åtta tidigare diskuterade artiklar. Du kan öppna fliken under en runda och sedan återgå via Spela. En omladdning avslutar den pågående rundan.
+- **Artiklar**. Sök lokalt bland 79 kandidatartiklar och åtta tidigare diskuterade artiklar. Du kan öppna fliken under en runda och sedan återgå via Spela. En omladdning avslutar den pågående rundan.
 
 ## En dag på OO · Dialog
 
-I varje scen möter du patienten eller kollegorna och gör två val. Tryck i textrutan för nästa replik. Med tangentbordet fungerar även högerpil, Enter och mellanslag när repliken är i fokus. Vänsterpil går bakåt i samtalet. Öppna **Samtal** för att läsa om situationen och de repliker du har sett. **Ångra val** tar tillbaka det senaste beslutet och återställer balansen. När du går till nästa scen ligger dina tidigare vägval fast.
+I varje scen möter du patienten eller kollegorna och gör två val. Din yrkesroll avgör vilka handlingar du får välja mellan. Tryck i textrutan för nästa replik. Med tangentbordet fungerar även högerpil, Enter och mellanslag när repliken är i fokus. Vänsterpil går bakåt i samtalet. Öppna **Samtal** för att läsa om situationen och de repliker du har sett. **Ångra val** tar tillbaka det senaste beslutet och återställer balansen. När du går till nästa scen ligger dina tidigare vägval fast.
 
-Efter varje scen visas forskning om en fråga i ditt vägval. **Visa i artikelbanken** öppnar den aktuella artikeln med svensk sammanfattning och diskussionsfråga. **Läs också** ger ett kompletterande perspektiv när det finns. Du hittar samma artiklar i sammanfattningen både före och efter röstningen. Berättelsen är fiktiv. Texten vid varje artikel förklarar vad studien kan säga om situationen.
+Efter varje scen visas forskning om båda vägvalen. Om samma artikel passar båda visas den bara en gång. **Visa i artikelbanken** öppnar den aktuella artikeln med svensk sammanfattning och diskussionsfråga. **Läs också** ger ett kompletterande perspektiv när det finns. Du hittar samma artiklar i sammanfattningen både före och efter röstningen. Berättelsen är fiktiv. Texten vid varje artikel förklarar vad studien kan säga om situationen.
 
 Rörelser och gradvis visning av repliker följer enhetens inställning för minskad rörelse. Ljud är avstängt från början.
 
@@ -22,7 +22,15 @@ Välj ett av två illustrerade ämnen genom att trycka på kortet eller använda
 
 ## Kliniska vinklar
 
-Vid de tre avslutande frågorna finns en **Artikel**-knapp bredvid varje svar. Knappen öppnar en artikel i artikelbanken. Välj **Spela** för att gå tillbaka till samma fråga. För att välja ett svar trycker du på själva alternativet. Läsförslagen för dina tre svar finns också på granskningssidan och i bekräftelsen efter att du har sparat.
+Vid de tre avslutande frågorna får du ett exempel för din yrkesroll vid varje svar. Det finns en **Artikel**-knapp bredvid varje svar. Knappen öppnar en artikel i artikelbanken. Välj **Spela** för att gå tillbaka till samma fråga. För att välja ett svar trycker du på själva alternativet. Läsförslagen för dina tre svar finns också på granskningssidan och i bekräftelsen efter att du har sparat.
+
+## Uppdatering 15 december 2026
+
+De 36 handlingarna och de nio kliniska exemplen har anpassats till tre yrkesroller. Jämför [frågorna och artiklarna för varje vägval](docs/artikelurval.md). Rollerna i artikelbanken anger möjlig relevans. De beskriver inte nödvändigtvis deltagarna i studien.
+
+Rollbeskrivningarna utgår från [operationssjukvård](https://swenurse.se/publikationer/kompetensbeskrivning-for-sjukskoterskor-inom-operationssjukvard), [anestesisjukvård](https://aniva.se/wp-content/uploads/2021/01/Kompetensbeskrivning-Anestesi.pdf#page=7) och [Region Skånes beskrivning av undersköterskans arbete på OO i Malmö, C337617](https://www.skane.se/jobb-och-utbildning/lediga-jobb/id/?assign=d37744ef-c3cd-48a2-a4a2-608c2e773762&parentQueryReferer=true). Exemplen är fiktiva. Stäm av handlingarna med alla tre yrkesgrupperna och följ lokal arbetsfördelning och aktuella PM.
+
+De 15 ämnena, tre frågorna och nio svaren har samma id som tidigare. Frågor har avgränsats och exemplen kan påverka hur deltagarna svarar. Tolka därför förändringar över tid med försiktighet. Uppdateringen kräver ingen ändring av Supabase, tabeller, rapporter eller tidigare röster.
 
 ## Tolkning av svaren
 

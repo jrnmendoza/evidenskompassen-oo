@@ -12,10 +12,9 @@ export const DEFAULT_TOPICS: TopicCard[] = [
   {
     id: 'fasting-thirst-prep',
     title: 'Fasta och törst',
-    subtitle:
-      'Hur kan vi följa upp törst hos vuxna inför planerade operationer och vem ger information när starttiden ändras?',
+    subtitle: 'Hur påverkar vätskefastans längd den törst som vuxna beskriver inför planerad kirurgi?',
     whyNow:
-      'När starttiden flyttas behöver patienten veta vilka besked som gäller. Hur lång blir den faktiska väntan?',
+      'När tiden flyttas behöver patienten få aktuella besked. Vem ansvarar hos oss för att samma besked når alla?',
     pillar: 'clinical_safety',
     origin: 'omvardnadsrad',
     relatedArticleIds: [],
@@ -59,9 +58,9 @@ export const DEFAULT_TOPICS: TopicCard[] = [
     id: 'amputation-gabapentin',
     title: 'Smärta vid amputation',
     subtitle:
-      'Vilket stöd finns för att gabapentin före amputation förebygger långvarig fantomsmärta hos vuxna?',
+      'Vad vet vi om gabapentin och långvarig fantomsmärta hos vuxna, och när inleddes behandlingen i studierna?',
     whyNow:
-      'Studierna skiljer sig i ålder, tidpunkt för behandlingsstart och hur länge smärtan följs. Vilka studier motsvarar frågan i vårt PM?',
+      'Vår fråga gäller start före amputation. Kan vi skilja resultaten för vuxna från barn och behandling före ingreppet från behandling efteråt?',
     pillar: 'vulnerable_patients',
     origin: 'omvardnadsrad',
     relatedArticleIds: [],
@@ -70,7 +69,7 @@ export const DEFAULT_TOPICS: TopicCard[] = [
   {
     id: 'perioperative-hypothermia',
     title: 'Förvärmning',
-    subtitle: 'Vilket utfall vill vi följa när vi förvärmer en patient inför ett långt ingrepp?',
+    subtitle: 'Hur påverkar förvärmning kroppstemperaturen under och efter operationen?',
     whyNow: 'Förvärmning är en del av ett längre vårdförlopp. Vilka temperaturmätningar går att jämföra?',
     pillar: 'clinical_safety',
     origin: 'omvardnadsrad',
@@ -108,8 +107,7 @@ export const DEFAULT_TOPICS: TopicCard[] = [
   {
     id: 'safe-surgery-handover',
     title: 'Rapport till postop',
-    subtitle:
-      'Vilken information tappas oftast mellan sal och postop och hur mäter vi om rapporten blir bättre?',
+    subtitle: 'Blir informationen från sal till postop mer fullständig med ett strukturerat rapportstöd?',
     whyNow:
       'Övergången från sal till postop är ett tillfälle då många uppgifter byter mottagare. Hur kan vi bedöma rapportens innehåll?',
     pillar: 'clinical_safety',
@@ -183,9 +181,10 @@ export const DEFAULT_TOPICS: TopicCard[] = [
   {
     id: 'workflow-roles',
     title: 'Lunchavlösning på sal',
-    subtitle: 'Vad behöver avlösaren veta innan en kollega lämnar salen för lunch?',
+    subtitle:
+      'Hur kan en strukturerad rapport minska risken att information faller bort vid avlösning på sal?',
     whyNow:
-      'När ett ute-team delas av två salar behöver ett pågående ingrepp kunna överlämnas. Hur märker vi om avlösaren fått rätt information?',
+      'Hur kontrollerar vi vid en kort lunchavlösning att nästa kollega fått de viktigaste uppgifterna?',
     pillar: 'team_culture',
     origin: 'apt_unit',
     relatedArticleIds: ['art-tdf-teamwork', 'art-swedish-or-an'],
@@ -269,9 +268,9 @@ export const DEFAULT_TOPICS: TopicCard[] = [
   {
     id: 'supervision-rotation',
     title: 'Handledning på sal',
-    subtitle: 'Vilket stöd efterfrågar nya kollegor under de första passen på sal?',
-    whyNow:
-      'Rotation och introduktion kan innebära olika behov av stöd. Vilka situationer vill nya kollegor öva på?',
+    subtitle:
+      'Vilket stöd har studerats för nya sjuksköterskor på operation och vad kan fler yrkesgrupper ha nytta av?',
+    whyNow: 'Vad behöver en ny Op-ssk, An-ssk eller USK under de första passen hos oss?',
     pillar: 'learning_growth',
     origin: 'apt_unit',
     relatedArticleIds: ['art-swedish-or-an'],
@@ -291,9 +290,8 @@ export const DEFAULT_TOPICS: TopicCard[] = [
   {
     id: 'recovery-oncall',
     title: 'Återhämtning mellan pass',
-    subtitle: 'Hur påverkar färre korta viloperioder sömn, trötthet och kontinuitet?',
-    whyNow:
-      'Sömnighet, arbetsrelaterad trötthet och upplevd kontinuitet är olika utfall. Vad vill vi följa upp?',
+    subtitle: 'Hur påverkar färre korta viloperioder sömn, sömnighet och arbetsrelaterad trötthet?',
+    whyNow: 'Hur kan vi följa upp kontinuiteten hos oss om schemat ändras?',
     pillar: 'ergonomics_recovery',
     origin: 'apt_unit',
     relatedArticleIds: [],
@@ -313,9 +311,8 @@ export const DEFAULT_TOPICS: TopicCard[] = [
   {
     id: 'geriatric-delirium',
     title: 'Delirium vid höftfraktur',
-    subtitle: 'Hur upptäcker vi nytillkommen förvirring hos äldre med höftfraktur och känd kognitiv svikt?',
-    whyNow:
-      'Tidigare samtal på OO har berört demens och höftfraktur. Hur får teamet reda på vad som är nytt för patienten?',
+    subtitle: 'Hur träffsäkra är bedömningsinstrument för att upptäcka delirium hos äldre med höftfraktur?',
+    whyNow: 'Vad behöver vi veta om tidigare kognitiv svikt för att upptäcka en nytillkommen förändring?',
     pillar: 'vulnerable_patients',
     origin: 'past_jc',
     relatedArticleIds: ['art-dementia-krupic', 'art-postop-delirium', 'art-late-life-trauma'],

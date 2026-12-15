@@ -98,7 +98,7 @@ export function PlaySummary({
       </section>
       <section className="panel stack">
         <h2>Dina kliniska vinklar och relaterad forskning</h2>
-        <ScenarioReadings answers={submission.scenarios} onArticles={onArticles} />
+        <ScenarioReadings role={submission.role} answers={submission.scenarios} onArticles={onArticles} />
       </section>
     </section>
   );
