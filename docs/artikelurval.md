@@ -1,6 +1,6 @@
 # Läs först · Operation Ortopedi
 
-Redaktionellt urval för Journal Club, uppdaterat 15 december 2026. Totalt 79 PubMed-poster. Åtta tidigare diskussioner ligger i ett separat arkiv. Krupic med flera förekommer också som tidigare diskuterad bakgrund i artikelbanken. Artiklar om våldsutsatthet kan sökas separat.
+Redaktionellt urval för Journal Club, uppdaterat 15 december 2026. Totalt 87 PubMed-poster. Åtta tidigare diskussioner ligger i ett separat arkiv. Krupic med flera förekommer också som tidigare diskuterad bakgrund i artikelbanken. Artiklar om våldsutsatthet kan sökas separat.
 
 Urvalet utgår från frågans patientgrupp, insats, jämförelse, utfall och vårdmiljö. En närliggande intervju eller en mätstudie kan passa bättre för en arbetsfråga än en bred översikt. Bedömningen bygger på bibliografiska poster och tillgängliga abstract. Den är ingen systematisk översikt eller fullständig kvalitetsgranskning. Läs fulltexten före träffen och kontrollera bortfall, effektstorlek och överförbarhet. Följ gällande PM i det kliniska arbetet.
 
@@ -202,6 +202,8 @@ De nio svaren har samma id och rubriker för alla yrkesgrupper. Under varje frå
 
 ## Båda vägvalen i varje scen
 
+Vid morgonstarten och lunchavlösningen visas bara det D-alternativ som hör till din yrkesroll. För varje D-alternativ är den första artikeln även läsning för det inledande valet. Alla artiklar går att hitta i artikelbanken oavsett spelväg.
+
 Det första valet följer med till båda fortsättningarna. Om samma artikel passar båda valen visas den bara en gång. Artiklarna gäller den avgränsade frågan. Tidsåtgång, stöd från andra salar och följderna i berättelsen är fiktiva.
 
 ### 07:40 · Sal 22 · Morgonstart
@@ -220,6 +222,21 @@ Det första valet följer med till båda fortsättningarna. Om samma artikel pas
 
 - Följ upp fastebeskeden efter morgonstarten · [Uppföljning av vätskefasta](https://pubmed.ncbi.nlm.nih.gov/40159991/)
 - Stäm av fastan för nästa patient nu · [Fastebesked på avdelningen](https://pubmed.ncbi.nlm.nih.gov/34106289/) · [Checklista från avdelning till operation](https://pubmed.ncbi.nlm.nih.gov/29112028/)
+
+**D · Op-ssk · Planera den första kontrollräkningen**
+
+- Red ut instrumentfrågan före räkningen · [Avbrott vid första kontrollräkningen](https://pubmed.ncbi.nlm.nih.gov/38600519/)
+- Fördela ansvar för kompresser och avbrott · [Ansvar vid kompressräkning](https://pubmed.ncbi.nlm.nih.gov/24908834/)
+
+**D · An-ssk · Låt Astrid styra tempot i anestesisamtalet**
+
+- Stanna vid huvudändan och förklara ett steg i taget · [Kommunikation vid höftfraktur och demens](https://pubmed.ncbi.nlm.nih.gov/25867040/)
+- För över samtalet till en namngiven kollega · [Kontinuitet i samtal inför anestesi](https://pubmed.ncbi.nlm.nih.gov/40190900/)
+
+**D · USK · Få med dina observationer i säkerhetskontrollen**
+
+- Bekräfta vem som följer upp luckorna · [Undersköterskans roll i WHO:s checklista](https://pubmed.ncbi.nlm.nih.gov/37303377/)
+- Lyft det ändrade fotstödet vid time-out · [Teamets erfarenheter av time-out](https://pubmed.ncbi.nlm.nih.gov/19719811/)
 
 ### 10:15 · Sal 19 · Barnortopedi
 
@@ -254,6 +271,21 @@ Det första valet följer med till båda fortsättningarna. Om samma artikel pas
 
 - Följ upp enskilt hur det kändes att säga till · [Att våga säga till på sal](https://pubmed.ncbi.nlm.nih.gov/39189845/) · [Samarbete och respekt](https://pubmed.ncbi.nlm.nih.gov/42788934/)
 - Justera arbetsställningen före bytet · [Belastning vid instrumentbordet](https://pubmed.ncbi.nlm.nih.gov/35777184/)
+
+**D · Op-ssk · Lämna över det sterila instrumentbordet**
+
+- Använd frågestunden i SWITCH · [Rapport med SWITCH](https://pubmed.ncbi.nlm.nih.gov/38922824/)
+- Stäm av tillägget mot dokumentationen · [Avlösning och informationsbortfall](https://pubmed.ncbi.nlm.nih.gov/34275484/)
+
+**D · An-ssk · Samordna bytet vid anestesiarbetsplatsen**
+
+- Återgå till rapportstödet tillsammans · [Rapport inom anestesi](https://pubmed.ncbi.nlm.nih.gov/28437261/)
+- Ge utrustningsfrågan en egen kontaktväg · [Avbrott i anestesisjuksköterskans arbete](https://pubmed.ncbi.nlm.nih.gov/35045998/)
+
+**D · USK · Samordna materialärenden inför avlösningen**
+
+- Samordna hämtningen med ute-teamet · [Undersköterskor och tidspress på sal](https://pubmed.ncbi.nlm.nih.gov/21098628/)
+- Följ själv materialärendet till överlämningen · [Undersköterskors perspektiv på säkerhet](https://pubmed.ncbi.nlm.nih.gov/25435809/)
 
 ### 15:35 · Briefinghörnan · Dagens avslut
 

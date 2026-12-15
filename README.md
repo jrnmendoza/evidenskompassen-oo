@@ -6,7 +6,7 @@ En mobilanpassad app för att välja ämnen till två Journal Club-träffar per 
 
 - **Spela**. Välj yrkesroll och följ fyra vägval i En dag på OO · Dialog, eller jämför alla 15 ämnen i åtta dueller. Båda sätten börjar med noll valda ämnen och ger upp till tre röster. Båda visar samma lista med 15 ämnen och tre frågor om kliniska vinklar. Endast dina uttryckliga val i slutet räknas. Granska svaren innan du sparar.
 - **Insikter**. Se antal röster och andelar per yrkesgrupp, hitta diskussionsfrågor och öppna artiklar i PubMed. Exempeldata visas separat och ingår aldrig i exporterna.
-- **Artiklar**. Sök lokalt bland 79 kandidatartiklar och åtta tidigare diskuterade artiklar. Du kan öppna fliken under en runda och sedan återgå via Spela. En omladdning avslutar den pågående rundan.
+- **Artiklar**. Sök lokalt bland 87 kandidatartiklar och åtta tidigare diskuterade artiklar. Du kan öppna fliken under en runda och sedan återgå via Spela. En omladdning avslutar den pågående rundan.
 
 ## En dag på OO · Dialog
 
@@ -26,7 +26,15 @@ Vid de tre avslutande frågorna får du ett exempel för din yrkesroll vid varje
 
 ## Uppdatering 15 december 2026
 
-De 36 handlingarna och de nio kliniska exemplen har anpassats till tre yrkesroller. Jämför [frågorna och artiklarna för varje vägval](docs/artikelurval.md). Rollerna i artikelbanken anger möjlig relevans. De beskriver inte nödvändigtvis deltagarna i studien.
+De 36 gemensamma handlingarna och de nio kliniska exemplen har anpassats till tre yrkesroller. Vid morgonstarten och lunchavlösningen tillkommer ett D-alternativ per yrkesroll med två egna fortsättningar. Endast det val som hör till din yrkesroll visas. Varken vägval eller lästa artiklar skickas med rösten.
+
+| Yrkesroll | Morgonstart | Lunchavlösning |
+| --- | --- | --- |
+| Operationssjuksköterska | Första kontrollräkningen | Överlämning av det sterila instrumentbordet |
+| Anestesisjuksköterska | Kontinuitet i samtalet med Astrid | Avbrott vid överlämning av anestesiansvar |
+| Undersköterska | Observationer inför säkerhetskontrollen | Samordning av materialärenden |
+
+Jämför [frågorna och artiklarna för varje vägval](docs/artikelurval.md). Rollerna i artikelbanken anger möjlig relevans. De beskriver inte nödvändigtvis deltagarna i studien.
 
 Rollbeskrivningarna utgår från [operationssjukvård](https://swenurse.se/publikationer/kompetensbeskrivning-for-sjukskoterskor-inom-operationssjukvard), [anestesisjukvård](https://aniva.se/wp-content/uploads/2021/01/Kompetensbeskrivning-Anestesi.pdf#page=7) och [Region Skånes beskrivning av undersköterskans arbete på OO i Malmö, C337617](https://www.skane.se/jobb-och-utbildning/lediga-jobb/id/?assign=d37744ef-c3cd-48a2-a4a2-608c2e773762&parentQueryReferer=true). Exemplen är fiktiva. Stäm av handlingarna med alla tre yrkesgrupperna och följ lokal arbetsfördelning och aktuella PM.
 

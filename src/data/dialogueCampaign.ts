@@ -1,3 +1,4 @@
+import { professionChoice } from './professionBranches.ts';
 import type { RoleId } from '../types';
 import type { CandidateId } from './candidates';
 
@@ -59,6 +60,7 @@ function followUps(firstArticleId: CandidateId, choices: Omit<DialogueTurn2Choic
 }
 
 export interface DialogueTurn1Choice {
+  exclusiveRole?: RoleId;
   id: string;
   label: string;
   action: string;
@@ -362,6 +364,7 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
           },
         ]),
       },
+      professionChoice('morning', role),
     ],
   },
 
@@ -893,6 +896,7 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
           },
         ]),
       },
+      professionChoice('lunch', role),
     ],
   },
 

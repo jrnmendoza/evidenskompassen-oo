@@ -3,6 +3,9 @@ import { test as base, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { DEFAULT_SYNC_CONFIG as config } from '../src/config';
 import { getCandidate, LEADS } from '../src/data/candidates';
+import { WORKDAY_SCENES } from '../src/data/dialogueCampaign';
+import { startDay } from '../src/lib/workday';
+import { ROLES } from '../src/data/roles';
 import { SCENARIOS } from '../src/data/scenarios';
 import { DEFAULT_TOPICS } from '../src/data/topics';
 import { SAMPLE_REPORT } from '../src/data/sampleResponses';
@@ -163,7 +166,7 @@ test('dialogue, branch references, undo, article return, direct questions and ma
     await proceed.click();
     await expect(page.locator('#speaker')).toHaveText('Kollega i salsteamet');
     await proceed.click();
-    await expect(page.locator('.choice')).toHaveCount(3);
+    await expect(page.locator('.choice')).toHaveCount(i === 0 || i === 2 ? 4 : 3);
     await page.locator('.choice').nth(first).click();
     await expect(page.locator('#last-action strong')).toHaveText('Ditt val · Operationssjuksköterska');
     if (i === 0) {
@@ -304,7 +307,7 @@ test('each scene in the material, supervision and follow-up route opens its own 
     if (i === 1) {
       await checkPage(page);
       await page.getByText('Återställ filter').click();
-      await expect(page.locator('.paper')).toHaveCount(79);
+      await expect(page.locator('.paper')).toHaveCount(87);
       await expect(page.locator('.paper[data-featured]')).toHaveCount(0);
     }
     await page.getByText('Spela', { exact: true }).click();
@@ -479,13 +482,13 @@ test('separate example data, cross-role filters, library search and archive', as
   await page.getByText(/Visa riktiga svar/).click();
   await expect(page.locator('.empty')).toBeVisible();
   await page.getByText('Artiklar', { exact: true }).click();
-  await expect(page.locator('.paper')).toHaveCount(79);
+  await expect(page.locator('.paper')).toHaveCount(87);
   await page.getByRole('searchbox').fill('39164036');
   await expect(page.locator('.paper')).toHaveCount(1);
   await checkPage(page);
   await page.getByText('Återställ filter').click();
   await page.getByLabel('Svenska studier').check();
-  await expect(page.locator('.paper')).toHaveCount(12);
+  await expect(page.locator('.paper')).toHaveCount(18);
   await page.getByText(/Diskuterade \(/).click();
   await expect(page.locator('.paper')).toHaveCount(8);
   await checkPage(page);
@@ -826,3 +829,60 @@ test('direct admin link locks on inactivity, page exit and refresh', async ({ pa
     await expect(page.locator('.admin-table')).toHaveCount(0);
   }
 });
+
+for (const role of ROLES) {
+  test('exclusive paths and shared ballot for ' + role.id, async ({ page, backend }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/');
+    await page.locator('.role-card[data-role="' + role.id + '"]').click();
+    await page.locator('.modes button').first().click();
+    const step = page.locator('.continue');
+    const choices = page.locator('.choice');
+    const leads: string[] = [];
+    for (const [i, scene] of WORKDAY_SCENES.entries()) {
+      const options = scene.getTurn1Choices(startDay(role.id));
+      for (let j = 0; j < 3; j++) await step.click();
+      const special = i === 0 || i === 2;
+      await expect(choices.locator('strong')).toHaveText(options.map((o) => o.label));
+      await expect(page.locator('.profession-label')).toHaveCount(special ? 1 : 0);
+      if (special) {
+        await expect(choices.last().locator('.letter')).toHaveText('D');
+        await expect(choices.last().locator('.profession-label')).toContainText(role.shortLabel);
+      }
+      const idx = special ? 3 : 0;
+      const opening = options[idx];
+      await choices.nth(idx).click();
+      for (let n = 0; n < opening.characterReactions.length; n++) {
+        await expect(page.locator('#speaker')).toBeVisible();
+        await step.click();
+      }
+      const endings = opening.followUpChoices();
+      for (const j of special ? [0, 1] : [0]) {
+        const end = endings[j];
+        await expect(choices.locator('strong')).toHaveText(endings.map((e) => e.label));
+        await choices.nth(j).click();
+        await step.click();
+        const paper = getCandidate(end.candidateId);
+        await expect(page.locator('.evidence .row a')).toHaveAttribute('href', paper.pubmedUrl);
+        if (special) {
+          await page.locator('.evidence .row button').click();
+          await expect(page.locator('.paper[data-featured] h2')).toHaveText(paper.title);
+          await page.getByText('Spela', { exact: true }).click();
+        }
+        if (special && j === 0) await page.getByText('Ångra val', { exact: true }).click();
+        else leads.push(paper.pubmedUrl);
+      }
+      await page.locator('.next-turn .primary').click();
+    }
+    await expect(page.locator('.vote-row .vote-topic strong')).toHaveText(DEFAULT_TOPICS.map((t) => t.title));
+    await expect(page.locator('.vote-actions')).toContainText('0 / 3 valda');
+    await page.locator('.round-history > summary').click();
+    await page.locator('.chronicle > summary').click();
+    expect(
+      await page
+        .locator('.chronicle .evidence .row a')
+        .evaluateAll((nodes) => nodes.map((a) => a.getAttribute('href'))),
+    ).toEqual(leads);
+    expect(backend.posts).toBe(0);
+  });
+}

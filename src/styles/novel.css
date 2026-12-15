@@ -700,3 +700,20 @@
     padding-bottom: 18px;
   }
 }
+
+.story-box .choice .profession-label {
+  display: block;
+  color: #235958;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  margin-bottom: 3px;
+}
+@media (min-width: 900px) {
+  .story-box .choices:has(.profession-label) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .story-box .choices:has(.profession-label) h2 {
+    grid-column: 1/-1;
+  }
+}

@@ -1,4 +1,5 @@
 import { BookOpen, Gauge, HeartPulse, Leaf, Shield } from 'lucide-react';
+import { ROLE_MAP } from '../data/roles';
 import { getCandidate } from '../data/candidates';
 import type { RoundProps } from './PlayView';
 import {
@@ -75,9 +76,12 @@ export function Choices<T extends Choice>({
       {choices.map((choice, i) => (
         <button key={choice.id} className="choice" onClick={() => choose(choice)}>
           <span className="letter" aria-hidden>
-            {'ABC'[i]}
+            {String.fromCharCode(65 + i)}
           </span>
           <span>
+            {'exclusiveRole' in choice && choice.exclusiveRole && (
+              <span className="profession-label">Endast för {ROLE_MAP[choice.exclusiveRole].shortLabel}</span>
+            )}
             <strong>{choice.label}</strong>
             <span>{choice.action}</span>
           </span>

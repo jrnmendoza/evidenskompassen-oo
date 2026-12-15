@@ -28,7 +28,7 @@ const modes = [
     title: 'En dag på OO · Dialog',
     time: '8–12 min',
     detail:
-      'Gör val i din yrkesroll under fyra fiktiva scener. Mätarna visar spelets avvägningar och bedömer inte din yrkesskicklighet.',
+      'Vid morgonstarten och lunchavlösningen finns ett fjärde val bara för din yrkesroll. Mätarna visar fiktiva avvägningar.',
     image: './scenes/act1-morning-or.jpg',
   },
   {

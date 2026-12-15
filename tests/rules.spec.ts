@@ -15,12 +15,12 @@ import { startDay, applyChoice } from '../src/lib/workday';
 import { toggleVote, completeVotes } from '../src/lib/voting';
 import type { GameSubmission, RoleId } from '../src/types';
 
-test('all 24 endings preserve their own matching research and scope notes without inferring answers', () => {
+test('all shared endings preserve their own matching research and scope notes without inferring answers', () => {
   const topics = new Set(DEFAULT_TOPICS.map((t) => t.id));
   const studies = new Set(CANDIDATE_ARTICLES.map((c) => c.id));
   expect(topics.size).toBe(15);
-  expect(studies.size).toBe(79);
-  expect(new Set(CANDIDATE_ARTICLES.map((c) => c.pmid)).size).toBe(79);
+  expect(studies.size).toBe(87);
+  expect(new Set(CANDIDATE_ARTICLES.map((c) => c.pmid)).size).toBe(87);
   for (const article of CANDIDATE_ARTICLES) {
     expect(article.id).toBe('cand-' + article.pmid);
     expect(article.pubmedUrl).toBe('https://pubmed.ncbi.nlm.nih.gov/' + article.pmid + '/');
@@ -30,7 +30,7 @@ test('all 24 endings preserve their own matching research and scope notes withou
   const visited = new Set<string>();
   let previous = startDay('usk');
   for (const scene of WORKDAY_SCENES) {
-    const choices = scene.getTurn1Choices(previous);
+    const choices = scene.getTurn1Choices(previous).filter((c) => !c.exclusiveRole);
     expect(choices).toHaveLength(3);
     let next = previous;
     for (const first of choices) {
@@ -79,7 +79,7 @@ test('each possible four-scene route keeps the articles from the chosen branches
       }),
     );
   }
-  expect(routes).toHaveLength(1296);
+  expect(routes).toHaveLength(2304);
   for (const { day, selected } of routes) {
     expect(buildWorkdayConsequences(day).map(({ choice }) => choice.candidateId)).toEqual(selected);
   }
@@ -192,21 +192,24 @@ test('unrounded tiebreak, protected cells and all ties at the second meeting', (
   expect(visibleTopics(DEFAULT_TOPICS, { ...SAMPLE_REPORT, counts: null })).toHaveLength(0);
 });
 
-test('each profession gets its own action for all 36 choices, with the same decisions and evidence', () => {
+test('each profession gets its own action for all 36 shared choices, with the same decisions and evidence', () => {
   const versions = (['op_ssk', 'an_ssk', 'usk'] as const).map((role) =>
     WORKDAY_SCENES.flatMap((scene) =>
-      scene.getTurn1Choices(startDay(role)).flatMap((first) => {
-        const follow = first.followUpChoices();
-        expect(follow[0].firstArticleId).toBe(follow[1].firstArticleId);
-        expect(first.topicIds).toContain(getCandidate(follow[0].firstArticleId).topicId);
-        return [first, ...follow].map(({ id, label, action, deltas, ...rest }) => ({
-          id,
-          label,
-          action,
-          deltas,
-          readings: 'candidateId' in rest ? [rest.candidateId, rest.companionId, rest.firstArticleId] : [],
-        }));
-      }),
+      scene
+        .getTurn1Choices(startDay(role))
+        .filter((c) => !c.exclusiveRole)
+        .flatMap((first) => {
+          const follow = first.followUpChoices();
+          expect(follow[0].firstArticleId).toBe(follow[1].firstArticleId);
+          expect(first.topicIds).toContain(getCandidate(follow[0].firstArticleId).topicId);
+          return [first, ...follow].map(({ id, label, action, deltas, ...rest }) => ({
+            id,
+            label,
+            action,
+            deltas,
+            readings: 'candidateId' in rest ? [rest.candidateId, rest.companionId, rest.firstArticleId] : [],
+          }));
+        }),
     ),
   );
   expect(versions[0]).toHaveLength(36);
@@ -223,10 +226,13 @@ test('each profession gets its own action for all 36 choices, with the same deci
 
 test('both decisions keep their specific readings when the topic changes', () => {
   const routes = WORKDAY_SCENES.flatMap((s) =>
-    s.getTurn1Choices(startDay('usk')).map((first) => {
-      const [a, b] = first.followUpChoices();
-      return [a.firstArticleId, a.candidateId, b.candidateId].map((id) => getCandidate(id).pmid);
-    }),
+    s
+      .getTurn1Choices(startDay('usk'))
+      .filter((c) => !c.exclusiveRole)
+      .map((first) => {
+        const [a, b] = first.followUpChoices();
+        return [a.firstArticleId, a.candidateId, b.candidateId].map((id) => getCandidate(id).pmid);
+      }),
   );
   expect(routes).toEqual([
     ['32501251', '39164036', '39164036'],
@@ -242,4 +248,61 @@ test('both decisions keep their specific readings when the topic changes', () =>
     ['33648740', '35896350', '41089633'],
     ['38581363', '41089633', '41089633'],
   ]);
+});
+
+test('role-specific decisions are disjoint and keep the right primary paper and opening reading', () => {
+  const expected = {
+    op_ssk: [
+      ['38600519', '24908834'],
+      ['38922824', '34275484'],
+    ],
+    an_ssk: [
+      ['25867040', '40190900'],
+      ['28437261', '35045998'],
+    ],
+    usk: [
+      ['37303377', '19719811'],
+      ['21098628', '25435809'],
+    ],
+  };
+  const ids = new Set<string>();
+  const papers = new Set<string>();
+  for (const role of ['op_ssk', 'an_ssk', 'usk'] as const) {
+    for (const [index, scene] of WORKDAY_SCENES.entries()) {
+      const day = startDay(role);
+      const choices = scene.getTurn1Choices(day);
+      const exclusive = choices.filter((c) => c.exclusiveRole);
+      if (index === 1 || index === 3) {
+        expect(exclusive).toHaveLength(0);
+        continue;
+      }
+      expect(exclusive).toHaveLength(1);
+      const [opening] = exclusive;
+      expect(choices[3]).toBe(opening);
+      expect(opening.exclusiveRole).toBe(role);
+      ids.add(opening.id);
+      const endings = opening.followUpChoices();
+      const pmids = expected[role][index / 2];
+      expect(endings.map((c) => getCandidate(c.candidateId).pmid)).toEqual(pmids);
+      for (const end of endings) {
+        ids.add(end.id);
+        const study = getCandidate(end.candidateId);
+        papers.add(study.pmid);
+        expect(study.primaryRoles).toContain(role);
+        expect(end.topicIds).toContain(study.topicId);
+        expect(DEFAULT_TOPICS.some((t) => t.id === study.topicId)).toBe(true);
+        expect(getCandidate(end.firstArticleId).pmid).toBe(pmids[0]);
+        expect(opening.topicIds).toContain(getCandidate(end.firstArticleId).topicId);
+        expect(
+          [end.evidenceNote, end.action, end.tradeoffNote, study.focus, study.swedishSummary].every((t) =>
+            t?.trim(),
+          ),
+        ).toBe(true);
+        const result = applyChoice(applyChoice(day, scene, opening), scene, end);
+        expect(buildWorkdayConsequences(result)[0].choice).toEqual(end);
+      }
+    }
+  }
+  expect(ids.size).toBe(18);
+  expect(papers.size).toBe(12);
 });
