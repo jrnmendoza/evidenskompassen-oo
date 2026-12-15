@@ -46,7 +46,7 @@ function Portrait({
   const active = !line || line.speaker === character;
   const expression =
     line?.speaker === character ? line.expression : (line?.listeners?.[character] ?? 'focused');
-  const sheet = apron ? 'team-apron' : character;
+  const sheet = './characters/expressions/' + (apron ? 'team-apron' : character);
   return (
     <div
       aria-hidden
@@ -55,16 +55,19 @@ function Portrait({
       data-expression={expression}
     >
       <div
-        key={line?.text}
         className="portrait-art"
         style={
           {
-            backgroundImage: `url("./characters/expressions/${sheet}.webp")`,
+            backgroundImage: `url("${sheet}.webp")`,
             '--face': frames[expression],
             '--resting-face': frames[line?.settlesTo ?? 'focused'],
           } as CSSProperties
         }
-      />
+      >
+        <div className="portrait-head">
+          <div className="portrait-blink" style={{ backgroundImage: `url("${sheet}-blink.webp")` }} />
+        </div>
+      </div>
     </div>
   );
 }
@@ -250,7 +253,7 @@ export function VisualNovel({ scene, day, onArticles, onFinish, onExit }: StoryP
         />
         <Transcript day={day} scene={scene} lines={history} />
       </div>
-      <div className="cast" data-lead={lead} data-scene={scene.id} aria-hidden>
+      <div className="cast" data-lead={lead} data-scene={scene.id} data-dialogue={!!line} aria-hidden>
         <Portrait character={lead} line={line} />
         <Portrait character="colleague_team" line={line} apron={scene.id === 'scene-midday'} />
         {lead === 'leo_parent' && <Portrait character="leo" line={line} />}

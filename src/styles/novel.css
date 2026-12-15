@@ -194,6 +194,128 @@
   background-size: 200% 200%;
   background-repeat: no-repeat;
 }
+.portrait-head {
+  display: none;
+}
+/* The fixed shoulders and the moving head share the same expression frame.
+   Overlap the two pieces just below the neck to soften the join. */
+@media (prefers-reduced-motion: no-preference) {
+  .cast[data-dialogue='true'] .portrait-art {
+    --neck: 61%;
+    --pace: 4.4s;
+    --delay: 0.9s;
+    --lean: 1deg;
+    background-size: 0 0;
+  }
+  .cast[data-dialogue='true'] .portrait-art::before,
+  .cast[data-dialogue='true'] .portrait-head,
+  .cast[data-dialogue='true'] .portrait-blink {
+    position: absolute;
+    inset: 0;
+    background-image: inherit;
+    background-position: inherit;
+    background-repeat: no-repeat;
+    background-size: 200% 200%;
+  }
+  .cast[data-dialogue='true'] .portrait-art::before {
+    content: '';
+    clip-path: inset(var(--neck) 0 0);
+  }
+  .cast[data-dialogue='true'] .portrait-head {
+    display: block;
+    transform-origin: 50% var(--neck);
+    mask-image: linear-gradient(black calc(var(--neck) + 2%), transparent calc(var(--neck) + 7%));
+    animation: talking-head var(--pace) ease-in-out infinite;
+  }
+  .cast[data-dialogue='true'] .listening .portrait-head {
+    animation: listening-head calc(var(--pace) * 1.35) ease-in-out calc(var(--delay) * 0.45) infinite;
+  }
+  .cast[data-dialogue='true'] .portrait-blink {
+    opacity: 0;
+    animation: blink calc(var(--pace) * 3) linear var(--delay) infinite;
+  }
+  .cast[data-dialogue='true'] [data-person='colleague_team'] .portrait-art {
+    --pace: 4.05s;
+    --delay: 2.45s;
+    --lean: -1deg;
+  }
+  .cast[data-dialogue='true'][data-scene='scene-midday'] [data-person='colleague_team'] .portrait-art {
+    --lean: 1deg;
+  }
+  .cast[data-dialogue='true'] [data-person='astrid'] .portrait-art {
+    --neck: 55%;
+    --pace: 4.8s;
+  }
+  .cast[data-dialogue='true'] [data-person='leo'] .portrait-art {
+    --neck: 64%;
+    --delay: 1.65s;
+    --pace: 3.8s;
+  }
+  .cast[data-dialogue='true'] [data-person='leo_parent'] .portrait-art {
+    --pace: 4.65s;
+    --delay: 0.65s;
+  }
+  .cast[data-dialogue='true'] [data-person='surgeon'] .portrait-art {
+    --delay: 1.3s;
+    --pace: 4.15s;
+  }
+}
+@keyframes talking-head {
+  0%,
+  100% {
+    transform: none;
+  }
+  13% {
+    transform: translateY(0.7%) rotate(var(--lean));
+  }
+  26% {
+    transform: translateY(-0.2%) rotate(calc(var(--lean) * 0.35));
+  }
+  43% {
+    transform: translateY(0.35%) rotate(calc(var(--lean) * 0.6));
+  }
+  72% {
+    transform: translateY(-0.25%) rotate(calc(var(--lean) * -0.5));
+  }
+}
+@keyframes listening-head {
+  0%,
+  100% {
+    transform: none;
+  }
+  22% {
+    transform: rotate(calc(var(--lean) * -0.45));
+  }
+  34% {
+    transform: translateY(0.55%) rotate(calc(var(--lean) * 0.45));
+  }
+  47% {
+    transform: translateY(0.08%) rotate(calc(var(--lean) * 0.65));
+  }
+  74% {
+    transform: rotate(calc(var(--lean) * 0.3));
+  }
+}
+/* Asymmetric close and reopen, with uneven pauses between blinks. */
+@keyframes blink {
+  0%,
+  1.5%,
+  34%,
+  35.5%,
+  61%,
+  62.5%,
+  100% {
+    opacity: 0;
+  }
+  0.38%,
+  0.8%,
+  34.38%,
+  34.8%,
+  61.38%,
+  61.8% {
+    opacity: 1;
+  }
+}
 /* A short spoken phrase settles into a listening pose. Step once, never pan across the sheet. */
 @media (prefers-reduced-motion: no-preference) {
   .portrait[data-expression='speaking'] .portrait-art {

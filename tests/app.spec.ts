@@ -83,7 +83,9 @@ const test = base.extend<{
 async function checkPage(page: Page) {
   await page.evaluate(async () => {
     await document.fonts.ready;
-    await Promise.allSettled(document.getAnimations().map((a) => a.finished));
+    // Wait for layout transitions to finish. Dialogue blinks and head movements loop.
+    const finite = document.getAnimations().filter((a) => a.effect?.getTiming().iterations !== Infinity);
+    await Promise.allSettled(finite.map((a) => a.finished));
   });
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   const { violations } = await new AxeBuilder({ page }).analyze();
@@ -934,3 +936,54 @@ for (const role of ROLES) {
     expect(backend.posts).toBe(0);
   });
 }
+
+test('blink layers follow the portrait and head motion follows the speaker only during dialogue', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/');
+  await page.locator('.role-card').first().click();
+  await page.locator('.modes button').first().click();
+  const next = page.locator('.continue');
+  const heads = page.locator('.portrait-head');
+  const blinks = page.locator('.portrait-blink');
+  await next.click();
+  await expect(heads.first()).toHaveCSS('animation-name', 'talking-head');
+  await expect(heads.last()).toHaveCSS('animation-name', 'listening-head');
+  const delays = await blinks.evaluateAll(async (nodes) =>
+    Promise.all(
+      nodes.map(async (node) => {
+        const style = getComputedStyle(node);
+        const image = new Image();
+        image.src = style.backgroundImage.slice(5, -2);
+        await image.decode();
+        return style.animationDelay;
+      }),
+    ),
+  );
+  expect(new Set(delays).size).toBe(2);
+  // Inspect the closed and reopened frames without depending on the machine's frame rate.
+  const eye = blinks.first();
+  await eye.evaluate((el) => {
+    const blink = el.getAnimations()[0];
+    blink.pause();
+    blink.currentTime = blink.effect!.getTiming().delay! + 80;
+  });
+  await expect(eye).toHaveCSS('opacity', '1');
+  await eye.evaluate((el) => {
+    const blink = el.getAnimations()[0];
+    blink.currentTime = blink.effect!.getTiming().delay! + 300;
+  });
+  await expect(eye).toHaveCSS('opacity', '0');
+  await next.click();
+  await expect(heads.first()).toHaveCSS('animation-name', 'listening-head');
+  await expect(heads.last()).toHaveCSS('animation-name', 'talking-head');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(heads.first()).toHaveCSS('display', 'none');
+  await expect(blinks.last()).toHaveCSS('animation-name', 'none');
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await next.click();
+  await expect(page.locator('.choices')).toBeVisible();
+  await expect(heads.first()).toHaveCSS('display', 'none');
+  await expect(blinks.last()).toHaveCSS('animation-name', 'none');
+});
