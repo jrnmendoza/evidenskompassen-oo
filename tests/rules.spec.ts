@@ -1,4 +1,3 @@
-import { speechCues } from '../src/lib/speech';
 import { shuffled } from '../src/lib/shuffle';
 import { DUEL_CARDS } from '../src/data/duelCards';
 import { test, expect } from '@playwright/test';
@@ -321,37 +320,5 @@ test('each profession-specific option can appear in any position without changin
         expect(options).toEqual(original);
       }
     }
-  }
-});
-
-test('Swedish dialogue has finite speech cues, with longer pauses at sentence breaks', () => {
-  const spoken = speechCues('Så är det.');
-  expect(spoken.cues.map((c) => c.pose)).toEqual([
-    'closed',
-    'rounded',
-    'parted',
-    'closed',
-    'parted',
-    'closed',
-  ]);
-  expect(speechCues('Så… är det.').duration).toBeGreaterThan(speechCues('Så, är det.').duration);
-  expect(speechCues('Så, är det.').duration).toBeGreaterThan(spoken.duration);
-  const texts = new Set<string>();
-  for (const role of ['op_ssk', 'an_ssk', 'usk'] as const) {
-    for (const scene of WORKDAY_SCENES) {
-      const day = startDay(role);
-      for (const line of scene.getOpeningLines(day)) texts.add(line.text);
-      for (const choice of scene.getTurn1Choices(day)) {
-        for (const line of choice.characterReactions) texts.add(line.text);
-        for (const end of choice.followUpChoices()) texts.add(end.closingReply.text);
-      }
-    }
-  }
-  for (const text of texts) {
-    const { cues, duration } = speechCues(text);
-    expect(cues[0]).toEqual({ pose: 'closed', start: 0 });
-    expect(cues.at(-1)?.pose).toBe('closed');
-    expect(cues.length).toBeGreaterThan(2);
-    expect(cues.every((c, i) => c.start < duration && (i === 0 || c.start > cues[i - 1].start))).toBe(true);
   }
 });

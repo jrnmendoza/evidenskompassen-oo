@@ -230,17 +230,6 @@
   .cast[data-dialogue='true'] .listening .portrait-head {
     animation: listening-head calc(var(--pace) * 1.35) ease-in-out calc(var(--delay) * 0.45) infinite;
   }
-  .portrait-mouth {
-    position: absolute;
-    inset: 0;
-    background-repeat: no-repeat;
-    background-size: 300% 300%;
-    opacity: 0;
-  }
-  /* Concerned portraits keep their expression with lips at rest. */
-  .portrait[data-expression='concerned'] .portrait-mouth {
-    opacity: 1;
-  }
   .cast[data-dialogue='true'] .portrait-blink {
     opacity: 0;
     animation: blink calc(var(--pace) * 3) linear var(--delay) infinite;
@@ -325,6 +314,19 @@
   61.38%,
   61.8% {
     opacity: 1;
+  }
+}
+/* A short spoken phrase settles into a listening pose. Step once, never pan across the sheet. */
+@media (prefers-reduced-motion: no-preference) {
+  .portrait[data-expression='speaking'] .portrait-art {
+    background-position: var(--resting-face);
+    animation: speak-line 1.6s;
+  }
+}
+@keyframes speak-line {
+  from,
+  to {
+    background-position: 100% 0%;
   }
 }
 /* The nurse on the right faces her colleague in Sal 23. */

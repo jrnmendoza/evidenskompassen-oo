@@ -13,7 +13,6 @@ import {
 } from '../data/dialogueCampaign';
 import { ROLE_MAP } from '../data/roles';
 import { playChoose, playTap } from '../lib/sound';
-import { speechCues } from '../lib/speech';
 import { shuffled } from '../lib/shuffle';
 import { applyChoice } from '../lib/workday';
 import { RoundBar } from './Round';
@@ -35,10 +34,6 @@ const frames: Record<Expression, string> = {
   warm: '100% 100%',
 };
 
-// Mouth sheet columns match the three speaking expressions. Rows are lip poses.
-const columns = { speaking: '0%', concerned: '50%', warm: '100%' };
-const rows = { closed: '0%', parted: '50%', rounded: '100%' };
-
 function Portrait({
   character,
   line,
@@ -48,48 +43,10 @@ function Portrait({
   line?: DialogueLine;
   apron?: boolean;
 }) {
-  const speech = line?.speaker === character ? line : undefined;
-  const active = !line || !!speech;
-  const expression = speech?.expression ?? line?.listeners?.[character] ?? 'focused';
+  const active = !line || line.speaker === character;
+  const expression =
+    line?.speaker === character ? line.expression : (line?.listeners?.[character] ?? 'focused');
   const sheet = './characters/expressions/' + (apron ? 'team-apron' : character);
-  const art = useRef<HTMLDivElement>(null);
-  const mouth = useRef<HTMLDivElement>(null);
-  const text = speech?.text;
-  const settlesTo = speech?.settlesTo;
-
-  useLayoutEffect(() => {
-    const lips = mouth.current;
-    const face = art.current;
-    if (!text || !lips || !face || expression === 'focused') return;
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
-    if (reduced.matches) return;
-    const { cues, duration } = speechCues(text);
-    const poses = cues.map(({ pose, start }) => ({
-      backgroundPosition: columns[expression] + ' ' + rows[pose],
-      offset: start / duration,
-      easing: 'step-end',
-      opacity: 1,
-    }));
-    const talking = lips.animate(poses, { duration });
-    // Both layers finish together, even on a long line or a quick rewind.
-    const reaction =
-      expression === 'speaking'
-        ? face.animate(
-            [{ backgroundPosition: frames.speaking }, { backgroundPosition: frames[settlesTo ?? 'focused'] }],
-            { duration, easing: 'step-end', fill: 'forwards' },
-          )
-        : undefined;
-    function stop() {
-      talking.cancel();
-      reaction?.cancel();
-    }
-    reduced.addEventListener('change', stop);
-    return () => {
-      reduced.removeEventListener('change', stop);
-      stop();
-    };
-  }, [text, expression, settlesTo]);
-
   return (
     <div
       aria-hidden
@@ -98,26 +55,16 @@ function Portrait({
       data-expression={expression}
     >
       <div
-        ref={art}
         className="portrait-art"
         style={
           {
             backgroundImage: `url("${sheet}.webp")`,
             '--face': frames[expression],
+            '--resting-face': frames[line?.settlesTo ?? 'focused'],
           } as CSSProperties
         }
       >
         <div className="portrait-head">
-          {speech && (
-            <div
-              ref={mouth}
-              className="portrait-mouth"
-              style={{
-                backgroundImage: `url("${sheet}-mouth.webp")`,
-                backgroundPosition: columns[speech.expression] + ' 0%',
-              }}
-            />
-          )}
           <div className="portrait-blink" style={{ backgroundImage: `url("${sheet}-blink.webp")` }} />
         </div>
       </div>
