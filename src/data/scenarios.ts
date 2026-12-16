@@ -178,29 +178,21 @@ export const LEGACY_SCENARIOS: ScenarioDilemma[] = [
   },
 ];
 
-// One source of truth for the clinical ballot, optional conversations and winner eligibility.
-type Angle = [CandidateId, string, string, string];
+// One source of truth for the clinical ballot and winner eligibility.
+type Angle = [CandidateId, string, string];
 function question(
   topicId: string,
-  scene: number,
-  prompt: string,
   contexts: [string, string, string],
   choices: [Angle, Angle, Angle],
-): Omit<ScenarioDilemma, 'options'> & {
-  scene: number;
-  prompt: string;
-  options: (ScenarioOption & { reply: string })[];
-} {
+): ScenarioDilemma {
   const topic = DEFAULT_TOPICS.find((t) => t.id === topicId)!;
   return {
     id: 'angle-' + topicId,
     topicId,
-    scene,
     title: topic.title,
     situation: topic.subtitle,
     question: 'Vilken fråga vill du helst fördjupa dig i?',
-    prompt,
-    options: choices.map(([candidateId, label, detail, reply]) => {
+    options: choices.map(([candidateId, label, detail]) => {
       const study = getCandidate(candidateId);
       const example = (context: string) =>
         context + ' kan vi ta upp frågan om ' + label.toLocaleLowerCase('sv') + '.';
@@ -208,7 +200,6 @@ function question(
         id: study.pmid,
         label,
         detail,
-        reply,
         candidateId,
         evidenceNote: study.swedishSummary,
         examples: { op_ssk: example(contexts[0]), an_ssk: example(contexts[1]), usk: example(contexts[2]) },
@@ -220,392 +211,229 @@ function question(
 export const SCENARIOS = [
   question(
     'fasting-thirst-prep',
-    1,
-    'Astrid väntar längre än planerat. Vad vill du ta upp om törst?',
     ['Vid mottagandet', 'Inför anestesin', 'Under väntan'],
     [
-      [
-        'cand-41257406',
-        'Olika fasterutiner',
-        'Hur upplever patienterna törst med tre olika rutiner?',
-        'Jag undrar om Astrid hade känt sig lika törstig med andra fasterutiner.',
-      ],
+      ['cand-41257406', 'Olika fasterutiner', 'Hur upplever patienterna törst med tre olika rutiner?'],
       [
         'cand-36598762',
         'Ändrad rutin i vardagen',
         'Hur förändrades törsten när sjukhuset ändrade sina fastebesked?',
-        'Jag vill veta hur det gick när ett helt sjukhus ändrade sina fastebesked.',
       ],
-      [
-        'cand-40688262',
-        'Törst och hunger',
-        'Hur påverkas obehaget av kortare vätskefasta?',
-        'Jag skulle fråga om både hunger och törst när fastan drar ut på tiden.',
-      ],
+      ['cand-40688262', 'Törst och hunger', 'Hur påverkas obehaget av kortare vätskefasta?'],
     ],
   ),
   question(
     'positioning-safety',
-    1,
-    'Astrid har legat länge. Vilken del av hälskyddet vill du följa upp?',
     ['När vi lägger patienten', 'När patienten är sövd', 'När vi flyttar patienten'],
     [
-      [
-        'cand-33314605',
-        'Förband på sal',
-        'Hur skiljer sig två förband åt under operation?',
-        'Jag vill jämföra förbanden vi kan använda under ingreppet.',
-      ],
+      ['cand-33314605', 'Förband på sal', 'Hur skiljer sig två förband åt under operation?'],
       [
         'cand-21841719',
         'Avlastning vid höftfraktur',
         'Vad visar en jämförelse av hälavlastning och vanlig vård?',
-        'Jag tänker på hur hälarna avlastas under vårdtiden efter en höftfraktur.',
       ],
-      [
-        'cand-27091274',
-        'Tidigt skydd',
-        'Vad händer om avlastningen börjar redan i ambulansen?',
-        'Jag undrar om det spelar roll hur tidigt i vårdkedjan vi börjar.',
-      ],
+      ['cand-27091274', 'Tidigt skydd', 'Vad händer om avlastningen börjar redan i ambulansen?'],
     ],
   ),
   question(
     'amputation-gabapentin',
-    4,
-    'En kollega undrar över fantomsmärta. Vilken fråga tar du med till mötet?',
     ['Vid planering av ingreppet', 'I smärtrapporten', 'I samtalet efter ingreppet'],
     [
       [
         'cand-41089633',
         'Förebyggande behandling',
         'Hur säkra är resultaten för gabapentin och andra behandlingar?',
-        'Jag skulle vilja se vad vi vet om att förebygga långvarig fantomsmärta.',
       ],
       [
         'cand-17065896',
         'Start efter ingreppet',
         'Hur såg smärtan ut sex månader efter behandlingsstart hos vuxna?',
-        'Jag undrar vad man såg när gabapentin sattes in först efter operationen.',
       ],
       [
         'cand-41041431',
         'Flera sätt att förebygga smärta',
         'Vilka metoder har jämförts vid amputation av ben?',
-        'Jag vill jämföra flera metoder som prövats vid benamputation.',
       ],
     ],
   ),
   question(
     'perioperative-hypothermia',
-    2,
-    'Vi pratar om värme inför nästa protesoperation. Vad vill du jämföra?',
     ['Vid förberedelserna på sal', 'Vid temperaturmätning', 'Vid mottagandet'],
     [
-      [
-        'cand-38340096',
-        'Samlad effekt',
-        'Hur påverkas temperaturen av förvärmning i olika studier?',
-        'Jag skulle börja med att titta på temperaturkurvor från olika typer av operationer.',
-      ],
-      [
-        'cand-37878246',
-        'Höftprotes',
-        'Hur hänger förvärmning ihop med värmeförlust och återhämtning?',
-        'Jag är nyfiken på hur återhämtningen såg ut efter höftprotesoperation.',
-      ],
-      [
-        'cand-39352371',
-        'Knäprotes',
-        'Hur skiljer sig uppmätt temperatur från upplevd komfort?',
-        'Jag undrar om de som fick knäprotes också kände sig varmare.',
-      ],
+      ['cand-38340096', 'Samlad effekt', 'Hur påverkas temperaturen av förvärmning i olika studier?'],
+      ['cand-37878246', 'Höftprotes', 'Hur hänger förvärmning ihop med värmeförlust och återhämtning?'],
+      ['cand-39352371', 'Knäprotes', 'Hur skiljer sig uppmätt temperatur från upplevd komfort?'],
     ],
   ),
   question(
     'catheter-bladder-safety',
-    1,
-    'Astrid har väntat på sin operation. Vad vill du veta om blåskontroller?',
     ['När vi planerar operationen', 'När vi tar över ansvaret', 'När vi tar emot patienten'],
     [
       [
         'cand-36224550',
         'Gemensam rutin',
         'Hur följdes blåsöverfyllnad upp efter införandet av ett protokoll?',
-        'Jag vill veta hur teamet följde upp sin gemensamma rutin.',
       ],
       [
         'cand-38831267',
         'Efter kateterdragning',
         'Vilka faktorer samvarierar med urinretention vid höftfraktur?',
-        'Jag tänker på vilka som får svårt att tömma blåsan när katetern tagits bort.',
       ],
       [
         'cand-40245700',
         'Ansvar mellan enheter',
         'Hur beskriver personalen arbetet med att upptäcka retention?',
-        'Jag undrar vem som håller ihop kontrollerna när patienten byter enhet.',
       ],
     ],
   ),
   question(
     'safe-surgery-handover',
-    3,
-    'Snart ska patienten till postop. Vad vill du följa upp i rapporten?',
     ['När ingreppet avslutas', 'Vid överlämning till postop', 'Vid transporten'],
     [
-      [
-        'cand-38214596',
-        'Rapportens innehåll',
-        'Hur ofta kommer alla viktiga uppgifter med?',
-        'Jag vill veta vilka uppgifter som brukar saknas när vi lämnat över.',
-      ],
+      ['cand-38214596', 'Rapportens innehåll', 'Hur ofta kommer alla viktiga uppgifter med?'],
       [
         'cand-31955896',
         'Avbrott och tid',
         'Vad händer med störningar och tidsåtgång när en checklista införs?',
-        'Jag tänker på avbrotten. Hur mycket tid tar rapporten med ett skriftligt stöd?',
       ],
       [
         'cand-23683085',
         'Samma struktur varje gång',
         'Hur följer teamet upp att checklistan används över tid?',
-        'Jag undrar hur vi kan se om checklistan faktiskt används varje gång.',
       ],
     ],
   ),
   question(
     'pediatric-ortho',
-    2,
-    'Leo ska sövas. Vad vill du diskutera med teamet om barns oro?',
     ['När barnet ser salen', 'Vid sövningen', 'När vi möter familjen'],
     [
-      [
-        'cand-40319229',
-        'Jämföra olika stöd',
-        'Hur skiljer sig avledning och föräldranärvaro åt?',
-        'Jag skulle vilja jämföra avledning med att ha en förälder i rummet.',
-      ],
-      [
-        'cand-35075716',
-        'Lek och spel',
-        'Vad visar studier om spel som avledning inför operation?',
-        'Jag undrar hur barn upplever att få spela ett spel före operationen.',
-      ],
-      [
-        'cand-41731413',
-        'Förälderns närvaro',
-        'Hur påverkas barnets oro vid sövning om en förälder är med?',
-        'Jag vill förstå när det gör skillnad att en förälder är med vid sövningen.',
-      ],
+      ['cand-40319229', 'Jämföra olika stöd', 'Hur skiljer sig avledning och föräldranärvaro åt?'],
+      ['cand-35075716', 'Lek och spel', 'Vad visar studier om spel som avledning inför operation?'],
+      ['cand-41731413', 'Förälderns närvaro', 'Hur påverkas barnets oro vid sövning om en förälder är med?'],
     ],
   ),
   question(
     'infection-implants',
-    2,
-    'Vi har hämtat material flera gånger. Vad vill du veta om dörrtrafiken?',
     ['När vi behöver mer sterilt material', 'När utrustning behöver hämtas', 'När vi går in och ut ur salen'],
     [
       [
         'cand-40503604',
         'Infektion i flera studier',
         'Hur säkert är sambandet när forskarna väger samman patientdata?',
-        'Jag vill veta hur starkt sambandet är när man tittar på flera sjukhus.',
       ],
       [
         'cand-42838340',
         'Ortopediska implantat',
         'Hur samvarierar partiklar, operationstid, dörröppningar och infektion?',
-        'Jag undrar vilken roll operationstiden spelar vid implantatkirurgi.',
       ],
       [
         'cand-33788226',
         'Förändrat arbetssätt',
         'Hur följde ett team upp trafik och infektioner efter ett förbättringsarbete?',
-        'Jag skulle vilja se hur andra team följt upp ändrade rutiner för dörrtrafik.',
       ],
     ],
   ),
   question(
     'workflow-roles',
-    3,
-    'Vi ska lösa av varandra. Vilken del av rapporten vill du prata mer om?',
     ['Vid instrumentbordet', 'Vid huvudändan', 'Vid byte av kollega'],
     [
-      [
-        'cand-34275484',
-        'Informationsbortfall',
-        'Vad missas vid personalbyte under pågående operation?',
-        'Jag tänker på uppgifter som lätt faller bort när vi löser av varandra.',
-      ],
+      ['cand-34275484', 'Informationsbortfall', 'Vad missas vid personalbyte under pågående operation?'],
       [
         'cand-38922824',
         'Överlämning vid instrumentbordet',
         'Vad händer när teamet använder rapportstödet SWITCH?',
-        'Jag vill se hur SWITCH används när någon tar över instrumentbordet.',
       ],
       [
         'cand-28437261',
         'Övertagande av anestesi',
         'Hur påverkas kommunikationen av träning och en synlig checklista?',
-        'Jag undrar hur andra tränar på att lämna över anestesiansvaret.',
       ],
     ],
   ),
   question(
     'psych-safety',
-    3,
-    'Någon tvekar att avbryta. Vad vill du förstå bättre?',
     ['Vid en osäker kontrollräkning', 'Vid oro för patienten', 'När en uppgift är oklar'],
     [
-      [
-        'cand-39189845',
-        'Samtalsklimat på sal',
-        'Hur kan teamet skapa utrymme för invändningar?',
-        'Jag vill veta vad vi kan göra i stunden för att bjuda in invändningar.',
-      ],
-      [
-        'cand-30686309',
-        'Hierarki och auktoritet',
-        'Vad påverkar möjligheten att ifrågasätta ett beslut?',
-        'Jag tänker på hur det känns att ifrågasätta en mer erfaren kollega.',
-      ],
+      ['cand-39189845', 'Samtalsklimat på sal', 'Hur kan teamet skapa utrymme för invändningar?'],
+      ['cand-30686309', 'Hierarki och auktoritet', 'Vad påverkar möjligheten att ifrågasätta ett beslut?'],
       [
         'cand-42645699',
         'Arbetsbelastning',
         'Vilka hinder beskriver operationssjuksköterskor när de vill säga ifrån?',
-        'Jag undrar hur tidspress påverkar möjligheten att säga ifrån.',
       ],
     ],
   ),
   question(
     'green-or-materials',
-    2,
-    'Efter Leos operation ligger material kvar. Vad vill du undersöka?',
     ['Vid uppdukning', 'Vid förberedelse av utrustning', 'När vi fyller på material'],
     [
-      [
-        'cand-29183168',
-        'Mindre operationspaket',
-        'Hur ändrades avfall och kostnad vid handkirurgi?',
-        'Jag skulle jämföra avfallet före och efter en ändring av ett handkirurgiskt set.',
-      ],
+      ['cand-29183168', 'Mindre operationspaket', 'Hur ändrades avfall och kostnad vid handkirurgi?'],
       [
         'cand-37058987',
         'Engångsmaterial på barnsjukhus',
         'Hur kan vi bedöma vilka produkter som används i ett set?',
-        'Jag vill veta hur ett barnsjukhus kom fram till vad som behövde vara med.',
       ],
-      [
-        'cand-32473730',
-        'Instrumentgaller',
-        'Hur påverkar färre instrument kostnaderna vid barnkirurgi?',
-        'Jag tänker på instrument som diskas efter varje ingrepp men sällan används.',
-      ],
+      ['cand-32473730', 'Instrumentgaller', 'Hur påverkar färre instrument kostnaderna vid barnkirurgi?'],
     ],
   ),
   question(
     'ergonomics-radiation',
-    3,
-    'Det har varit ett långt ingrepp. Vad vill du ta upp om instrumentbordet?',
     ['När jag räcker över instrument', 'När vi delar arbetsutrymmet', 'När vi placerar borden'],
     [
       [
         'cand-35777184',
         'Bord i flera nivåer',
         'Hur påverkar bordets utformning fysisk och mental belastning?',
-        'Jag undrar om ett extra plan på bordet förändrar arbetsbelastningen.',
       ],
       [
         'cand-16754502',
         'Räckavstånd och sikt',
         'Vilka arbetsställningar uppstår när vi sträcker oss efter instrument?',
-        'Jag tänker på alla gånger man behöver vrida sig för att nå eller se.',
       ],
-      [
-        'cand-35061169',
-        'Instrumentens placering',
-        'Hur går det att jämföra uppdukningar mellan salar?',
-        'Jag skulle jämföra hur vi placerar samma instrument på olika salar.',
-      ],
+      ['cand-35061169', 'Instrumentens placering', 'Hur går det att jämföra uppdukningar mellan salar?'],
     ],
   ),
   question(
     'supervision-rotation',
-    4,
-    'En ny kollega vill prata efter passet. Vad vill du följa upp?',
     ['Under introduktionen på sal', 'När vi arbetar med en ny kollega', 'När jag visar en arbetsuppgift'],
     [
       [
         'cand-38187220',
         'Stöd under övergången',
         'Vilket stöd har prövats för nya kollegor i operationsmiljö?',
-        'Jag vill se vilka stödformer som har prövats för nya kollegor.',
       ],
       [
         'cand-40013687',
         'Att lära i arbetet',
         'Hur beskriver nya operationssjuksköterskor sin kompetensutveckling?',
-        'Jag skulle fråga de nya hur de lärde sig att prioritera på sal.',
       ],
-      [
-        'cand-42199110',
-        'Uppföljning med handledare',
-        'Hur organiserades avstämningar under introduktionen?',
-        'Jag undrar vad handledarna tog upp på sina avstämningar.',
-      ],
+      ['cand-42199110', 'Uppföljning med handledare', 'Hur organiserades avstämningar under introduktionen?'],
     ],
   ),
   question(
     'recovery-oncall',
-    4,
-    'Vi tittar på schemat för nästa vecka. Vad vill du diskutera om dygnsvilan?',
     ['Efter en sen operation', 'Efter ett kvällspass', 'Inför nästa morgonpass'],
     [
-      [
-        'cand-38581363',
-        'Ändrat schema',
-        'Vad händer med tröttheten när antalet korta viloperioder minskar?',
-        'Jag vill se hur tröttheten förändrades när schemat lades om.',
-      ],
+      ['cand-38581363', 'Ändrat schema', 'Vad händer med tröttheten när antalet korta viloperioder minskar?'],
       [
         'cand-35896350',
         'Personalens erfarenheter',
         'Vilka fördelar och nackdelar ser personalen med kort vila?',
-        'Jag skulle fråga kollegorna hur de upplever sena kvällar följda av tidiga morgnar.',
       ],
       [
         'cand-38944887',
         'Sömn mellan två pass',
         'Hur skiljer sig sömnen hos samma person efter olika passkombinationer?',
-        'Jag är nyfiken på hur sömnen varierar för samma person mellan olika pass.',
       ],
     ],
   ),
   question(
     'geriatric-delirium',
-    1,
-    'Vi behöver kunna upptäcka förvirring hos äldre med höftfraktur. Vilken fråga tar du vidare?',
     ['Vid korta patientmöten', 'Vid bedömning inför anestesi', 'När jag märker förändrat beteende'],
     [
-      [
-        'cand-40824357',
-        'Jämföra instrument',
-        'Hur säkert upptäcks delirium med olika bedömningsinstrument?',
-        'Jag skulle jämföra hur olika instrument fungerar vid höftfraktur.',
-      ],
-      [
-        'cand-41892502',
-        '4AT vid höftfraktur',
-        'Hur träffsäkert var 4AT i en grekisk höftfrakturgrupp?',
-        'Jag vill se hur 4AT fungerade i en grupp med just höftfraktur.',
-      ],
-      [
-        'cand-34663229',
-        'Svenska 4AT',
-        'Vad vet vi om den svenska versionen i en bredare patientgrupp?',
-        'Jag undrar hur väl resultaten för svenska 4AT passar våra patienter.',
-      ],
+      ['cand-40824357', 'Jämföra instrument', 'Hur säkert upptäcks delirium med olika bedömningsinstrument?'],
+      ['cand-41892502', '4AT vid höftfraktur', 'Hur träffsäkert var 4AT i en grekisk höftfrakturgrupp?'],
+      ['cand-34663229', 'Svenska 4AT', 'Vad vet vi om den svenska versionen i en bredare patientgrupp?'],
     ],
   ),
 ];

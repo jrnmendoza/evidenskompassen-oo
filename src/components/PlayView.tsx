@@ -19,6 +19,7 @@ import { TopicArt } from './TopicGraphic';
 import '../styles/entry.css';
 
 const DialogueShiftView = lazy(() => import('./DialogueShiftView'));
+const DirectVote = lazy(() => import('./DirectVote'));
 const TopicDuel = lazy(() => import('./TopicDuel'));
 
 const glyphs = { op_ssk: Scissors, an_ssk: Heartbeat, usk: HandHeart };
@@ -26,16 +27,21 @@ const modes = [
   {
     id: 'dialogue',
     title: 'En dag på OO · Dialog',
-    time: '8–12 min',
-    detail:
-      'Följ ett arbetspass i fyra scener. Välj vad du vill prioritera i varje situation. Mätarna visar spelets avvägningar.',
+    time: '5–7 min',
+    detail: 'Följ ett arbetspass och fatta två beslut i varje scen.',
     image: './scenes/act1-morning-or.jpg',
   },
   {
     id: 'duel',
     title: 'Snabbduellen',
-    time: '3–5 min',
-    detail: 'Jämför ämnen i åtta dueller, välj dina toppval och svara på en fråga per valt ämne.',
+    time: '2–3 min',
+    detail: 'Utforska fem grupper med tre bildkort. Spara dina favoriter.',
+  },
+  {
+    id: 'direct',
+    title: 'Rösta direkt',
+    time: '1–2 min',
+    detail: 'Gå direkt till de 15 ämnena och välj vad du vill diskutera.',
   },
 ] as const;
 
@@ -84,11 +90,12 @@ function RolePicker({ onChoose }: { onChoose: (id: RoleId) => void }) {
               15 ämnen
             </span>
             <span>
-              <Vote size={19} aria-hidden />3 röster
+              <Vote size={19} aria-hidden />
+              1–3 röster
             </span>
             <span>
               <Clock3 size={17} aria-hidden />
-              Från 3 min
+              Från 1 min
             </span>
           </div>
         </div>
@@ -118,9 +125,10 @@ function RolePicker({ onChoose }: { onChoose: (id: RoleId) => void }) {
       </div>
       <p className="privacy">
         <ShieldCheck size={18} aria-hidden />
-        Inget namn eller konto behövs. Vi sparar yrkesroll, ämnesval och följdsvar med slumpat id och tidpunkt.
-        I dialogläget sparas även artikelnummer från dina val för att föreslå läsning inom varje ämne.
-        Små grupper döljs offentligt. Administratören kan se antalet röster per yrkesroll även i små grupper.
+        Inget namn eller konto behövs. Vi sparar yrkesroll, ämnesval och följdsvar med slumpat id och
+        tidpunkt. I dialogläget sparas även artikelnummer från dina val för att föreslå läsning inom varje
+        ämne. Små grupper döljs offentligt. Administratören kan se antalet röster per yrkesroll även i små
+        grupper.
       </p>
     </section>
   );
@@ -152,13 +160,17 @@ function ModePicker({
       <h1 ref={title} tabIndex={-1}>
         Hur vill du välja ämnen?
       </h1>
-      <p>Båda avslutas med samma 15 ämnen, upp till 3 röster och en fråga per valt ämne. Rösta en gång per period.</p>
+      <p>Alla sätt ger 1–3 röster och en följdfråga per valt ämne. Rösta en gång per period.</p>
       <div className="modes">
         {modes.map((m) => (
           <button key={m.id} onClick={() => onChoose(m.id)}>
             <span className={'mode-image ' + m.id} aria-hidden>
               {m.id === 'dialogue' ? (
                 <img src={m.image} alt="" />
+              ) : m.id === 'direct' ? (
+                <span className="vote-illustration">
+                  <Vote size={86} strokeWidth={1.4} />
+                </span>
               ) : (
                 <span className="duel-fan">
                   <TopicArt id="fasting-thirst-prep" />
@@ -182,7 +194,11 @@ function ModePicker({
                 ) : (
                   <Vote size={19} aria-hidden />
                 )}
-                {m.id === 'dialogue' ? 'Starta dialogen' : 'Starta Snabbduellen'}
+                {m.id === 'dialogue'
+                  ? 'Starta dialogen'
+                  : m.id === 'direct'
+                    ? 'Till röstningen'
+                    : 'Starta Snabbduellen'}
                 <ArrowRight size={19} aria-hidden />
               </span>
             </span>
@@ -223,6 +239,6 @@ export function PlayView(props: PlayProps) {
         }}
       />
     );
-  const View = mode === 'dialogue' ? DialogueShiftView : TopicDuel;
+  const View = mode === 'dialogue' ? DialogueShiftView : mode === 'direct' ? DirectVote : TopicDuel;
   return <View {...props} role={role} onExit={() => setMode(undefined)} onReset={reset} />;
 }

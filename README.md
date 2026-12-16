@@ -4,7 +4,7 @@ En mobilanpassad app för att välja ämnen till två Journal Club-träffar per 
 
 ## Användning
 
-- **Spela**. Välj yrkesroll och följ fyra vägval i En dag på OO · Dialog, eller jämför alla 15 ämnen i åtta dueller. Båda sätten börjar med noll valda ämnen och ger upp till tre röster. Båda visar samma lista med 15 ämnen och en klinisk fråga per valt ämne. Endast dina uttryckliga val i slutet räknas. Granska svaren innan du sparar.
+- **Spela**. Välj yrkesroll och sedan **En dag på OO · Dialog** (cirka 5–7 min), **Snabbduellen** (2–3 min) eller **Rösta direkt** (1–2 min). Alla har samma 15 ämnen och börjar med noll valda ämnen. Välj 1–3 ämnen och ange Min roll eller Hela teamet för varje röst. Endast uttryckliga röster räknas.
 - **Insikter**. Se antal röster och andelar per yrkesgrupp, hitta diskussionsfrågor och öppna artiklar i PubMed. Exempeldata visas separat och ingår aldrig i exporterna.
 - **Artiklar**. Sök lokalt bland 103 kandidatartiklar och åtta tidigare diskuterade artiklar. Du kan öppna fliken under en runda och sedan återgå via Spela. En omladdning avslutar den pågående rundan.
 
@@ -12,13 +12,17 @@ En mobilanpassad app för att välja ämnen till två Journal Club-träffar per 
 
 I varje scen möter du patienten eller kollegorna och gör två val. Din yrkesroll avgör vilka handlingar du får välja mellan. Tryck i textrutan för nästa replik. Med tangentbordet fungerar även högerpil, Enter och mellanslag när repliken är i fokus. Vänsterpil går bakåt i samtalet. Öppna **Samtal** för att läsa om situationen och de repliker du har sett. **Ångra val** tar tillbaka det senaste beslutet och återställer balansen. När du går till nästa scen ligger dina tidigare vägval fast.
 
-Efter varje scen visas forskning om båda vägvalen. Om samma artikel passar båda visas den bara en gång. **Visa i artikelbanken** öppnar den aktuella artikeln med svensk sammanfattning och diskussionsfråga. **Läs också** ger ett kompletterande perspektiv när det finns. Du hittar samma artiklar i sammanfattningen både före och efter röstningen. Berättelsen är fiktiv. Texten vid varje artikel förklarar vad studien kan säga om situationen.
+Öppna **Visa forskning** efter varje scen för att läsa om båda vägvalen. Om samma artikel passar båda visas den bara en gång. **Visa i artikelbanken** öppnar den aktuella artikeln med svensk sammanfattning och diskussionsfråga. **Läs också** ger ett kompletterande perspektiv när det finns. Du hittar samma artiklar i sammanfattningen både före och efter röstningen. Berättelsen är fiktiv. Texten vid varje artikel förklarar vad studien kan säga om situationen.
 
 Rörelser och gradvis visning av repliker följer enhetens inställning för minskad rörelse. Ljud är avstängt från början.
 
 ## Snabbduellen
 
-Välj ett av två illustrerade ämnen genom att trycka på kortet eller använda vänsterpil och högerpil. Under de åtta duellerna kan du trycka på en liten bild för att ändra ett tidigare val. Under **Om ämnena** finns hela beskrivningarna. I sista duellen möter ämne 15 ditt val från första duellen. Öppna sammanfattningen för att läsa en artikel om varje valt ämne. Du röstar först efter duellerna. Inga ämnen är förvalda.
+De 15 ämnena visas en gång var i fem slumpade grupper med tre bildkort. Spara valfritt antal kort eller hoppa över en grupp. Du kan gå tillbaka och ändra dig. Sparade kort blir en kortlista på röstsedeln. Välj **Visa alla 15 ämnen** för att rösta på andra ämnen. Om du hoppar över alla grupper visas hela listan direkt. Inga kort ger automatiska röster.
+
+## Rösta direkt
+
+Gå direkt från lägesvalet till röstsedeln. Inga dialoger eller kort krävs. Du får samma följdfrågor och kan ändra dina svar före **Spara mitt svar**.
 
 ## Kliniska vinklar
 
@@ -26,12 +30,12 @@ Du får en följdfråga per valt ämne med tre alternativ i blandad ordning. Än
 
 ## Artikelurval från 16 december 2026
 
-Ämnesrösterna avgör fortfarande vilka ämnen som går vidare. Inom varje ämne rangordnas artiklar för sig. [De 45 huvudartiklarna](docs/huvudartiklar.md) är de enda som kan vinna. Efter varje scen kan alla roller välja **Prata vidare med kollegan**. Ett frivilligt svar per scen bidrar tillsammans med ordinarie vägval som motsvarar huvudartiklar. Samma artikel räknas en gång per svar. Kliniska vinklar räknas bara för valda ämnen.
+Ämnesrösterna avgör fortfarande vilka ämnen som går vidare. Inom varje ämne rangordnas artiklar för sig. [De 45 huvudartiklarna](docs/huvudartiklar.md) är de enda som kan vinna. Vägval som motsvarar huvudartiklar bidrar med högst en träff per artikel och svar. Tidigare inskickade vägval finns kvar. Kliniska vinklar räknas bara för valda ämnen.
 
-- Dialog ger upp till 30 poäng per artikel, proportionellt mot andelen avslutade och inskickade dialogrundor med artikeln bland sina vägval. Bara roller som kan få artikeln ingår i nämnaren. I den publika rapporten krävs minst tre med artikeln och tre utan, samt minst tre svar från varje yrkesgrupp totalt.
-- Kliniska vinklar ger upp till 50 poäng utifrån andelen för det länkade svarsalternativet i respektive fråga. Endast direkta svar räknas. Alla tre alternativen behöver minst tre svar för att synas offentligt.
+- Dialog ger upp till 20 poäng per artikel, proportionellt mot andelen avslutade och inskickade dialogrundor med artikeln bland sina vägval. Snabbduellen och Rösta direkt ingår inte i nämnaren. I den publika rapporten krävs minst tre med artikeln och tre utan, samt minst tre svar från varje yrkesgrupp totalt.
+- Kliniska vinklar ger upp till 60 poäng utifrån andelen för det länkade svarsalternativet i respektive fråga. Endast direkta svar räknas. Alla tre alternativen behöver minst tre svar för att synas offentligt.
 - Redaktionellt ges 10 poäng för grundförslaget, 5 för systematisk översikt, metaanalys eller randomiserad studie och 5 för relevans för alla yrken. Detta är en förenklad urvalsregel. Granska alltid studiens kvalitet och överförbarhet i gruppen.
-- Dolda eller saknade uppgifter ger inga poäng. Vid lika resultat prioriteras grundförslaget, sedan utgivningsår och lägst PMID. Utan underlag blir grundförslaget kvar. Admin använder även små grupper och kan därför visa andra läsförslag.
+- Saknas synliga dialogval för ämnet får kliniska vinklar upp till 75 poäng och redaktionell bedömning upp till 25 (grundpoäng gånger 1,25). Dolda eller saknade uppgifter ger inga poäng. Vid lika resultat prioriteras grundförslaget, sedan utgivningsår och lägst PMID. Utan underlag blir grundförslaget kvar. Admin använder även små grupper och kan därför visa andra läsförslag.
 
 ## Uppdatering 15 december 2026
 

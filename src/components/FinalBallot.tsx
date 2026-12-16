@@ -12,19 +12,28 @@ export function FinalBallot({
   role,
   round,
   children,
+  shortlist,
+  onReturn,
   bar,
   onArticles,
 }: Pick<RoundProps, 'role' | 'onArticles'> & {
   round: ReturnType<typeof useRound>;
-  children: ReactNode;
+  children?: ReactNode;
+  shortlist?: string[];
+  onReturn?: () => void;
   bar: ReactNode;
 }) {
   const [question, setQuestion] = useState(-1);
-  const [answers, setAnswers] = useState<Record<string, string>>({});
+  const [editing, setEditing] = useState(false);
+  const { answers, setAnswers } = round;
   const { picks, setPicks, saving, save } = round;
   const title = useStep(question);
   const [order] = useState(() => new Map(SCENARIOS.map((q) => [q.id, shuffled(q.options)])));
   const questions = questionsFor(picks);
+  function nextQuestion(current: Record<string, string>) {
+    const index = questions.findIndex((q) => !current[q.id]);
+    return index < 0 ? questions.length : index;
+  }
   return (
     <section className="narrow stack enter duel-ballot">
       {bar}
@@ -33,15 +42,20 @@ export function FinalBallot({
           <h1 tabIndex={-1} ref={title}>
             Din röst inför nästa termin
           </h1>
-          <p>
-            Alla yrkesgrupper röstar på samma 15 ämnen. Dina val i spelet ger inga röster. Du får en
-            följdfråga per valt ämne. Dialogval och kliniska svar hjälper oss välja artikel inom varje ämne.
-          </p>
-          <details className="round-history">
-            <summary>Se dina vägval i spelet</summary>
-            {children}
-          </details>
+          {children && (
+            <details className="round-history">
+              <summary>Se dina vägval i spelet</summary>
+              {children}
+            </details>
+          )}
+          {onReturn && (
+            <button className="text-button" onClick={onReturn}>
+              Tillbaka till korten
+            </button>
+          )}
           <Ballot
+            shortlist={shortlist}
+            remaining={questions.filter((q) => !answers[q.id]).length}
             picks={picks}
             setPicks={setPicks}
             busy={saving}
@@ -49,7 +63,7 @@ export function FinalBallot({
               setAnswers(
                 Object.fromEntries(questions.filter((q) => answers[q.id]).map((q) => [q.id, answers[q.id]])),
               );
-              setQuestion(0);
+              setQuestion(nextQuestion(answers));
             }}
           />
         </>
@@ -63,12 +77,22 @@ export function FinalBallot({
           answers={answers}
           picks={picks}
           busy={saving}
+          onEditTopics={() => setQuestion(-1)}
+          onEdit={(i) => {
+            setEditing(true);
+            setQuestion(i);
+          }}
           onSelect={(id) => {
             playChoose();
-            setAnswers({ ...answers, [questions[question].id]: id });
-            setQuestion(question + 1);
+            const updated = { ...answers, [questions[question].id]: id };
+            setAnswers(updated);
+            setQuestion(nextQuestion(updated));
+            setEditing(false);
           }}
-          onBack={() => setQuestion(question - 1)}
+          onBack={() => {
+            setQuestion(editing ? questions.length : question - 1);
+            setEditing(false);
+          }}
           onSubmit={() => {
             if (questions.every((q) => answers[q.id])) {
               void save(Object.fromEntries(questions.map((q) => [q.id, answers[q.id]])));

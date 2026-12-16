@@ -13,6 +13,7 @@ const branches: Record<'morning' | 'lunch', Record<RoleId, Branch>> = {
   morning: {
     op_ssk: {
       id: 'op-count',
+      followUpPrompt: 'Hur får ni arbetsro under räkningen?',
       label: 'Planera den första kontrollräkningen',
       action:
         'Samla den som ska räkna med dig och gå igenom vad som behöver vara klart vid instrumentbordet.',
@@ -25,7 +26,7 @@ const branches: Record<'morning' | 'lunch', Record<RoleId, Branch>> = {
           speaker: 'colleague_team',
           expression: 'speaking',
           listeners: { astrid: 'warm' },
-          text: 'Jag är med och räknar. Vi väntar på besked om ett extra instrument och de ringer från Sal 18. Hur får vi arbetsro?',
+          text: 'Vi väntar på besked om ett extra instrument. Nu ringer Sal 18 också.',
         },
       ],
       endings: [
@@ -70,6 +71,7 @@ const branches: Record<'morning' | 'lunch', Record<RoleId, Branch>> = {
     },
     an_ssk: {
       id: 'an-dialogue',
+      followUpPrompt: 'Vem stannar hos Astrid under avstämningen?',
       label: 'Låt Astrid styra tempot i anestesisamtalet',
       action:
         'Ta reda på vad Astrid vill veta innan du kopplar övervakningen. Kom överens om hur hon kan be om en paus.',
@@ -86,7 +88,7 @@ const branches: Record<'morning' | 'lunch', Record<RoleId, Branch>> = {
           speaker: 'colleague_team',
           expression: 'speaking',
           listeners: { astrid: 'concerned' },
-          text: 'Anestesiläkaren vill stämma av med dig. Jag kan vara kvar här eller hjälpa till med förberedelserna. Hur gör vi?',
+          text: 'Anestesiläkaren vill stämma av med dig. Jag kan vara kvar här eller hjälpa till med förberedelserna.',
         },
       ],
       endings: [
@@ -132,6 +134,7 @@ const branches: Record<'morning' | 'lunch', Record<RoleId, Branch>> = {
     },
     usk: {
       id: 'usk-checklist',
+      followUpPrompt: 'Vad vill du följa upp vid nästa kontroll?',
       label: 'Få med dina observationer i säkerhetskontrollen',
       action:
         'Visa teamet vilka uppgifter som saknas från avdelningen och fråga när du ska ta upp det du sett vid uppläggningen.',
@@ -147,7 +150,7 @@ const branches: Record<'morning' | 'lunch', Record<RoleId, Branch>> = {
         {
           speaker: 'colleague_team',
           expression: 'speaking',
-          text: 'Vi justerar stödet tillsammans nu. Avdelningen ska komplettera rapporten. Vad vill du själv följa upp inför nästa kontroll?',
+          text: 'Vi justerar stödet tillsammans nu. Avdelningen ska komplettera rapporten.',
         },
       ],
       endings: [
@@ -195,6 +198,7 @@ const branches: Record<'morning' | 'lunch', Record<RoleId, Branch>> = {
   lunch: {
     op_ssk: {
       id: 'op-sterile',
+      followUpPrompt: 'Hur bekräftar ni vilket instrument som tillkommit?',
       label: 'Lämna över det sterila instrumentbordet',
       action:
         'Gå igenom instrumentbordet med avlösaren och stäm av vilka instrument som tillkommit under ingreppet.',
@@ -205,12 +209,12 @@ const branches: Record<'morning' | 'lunch', Record<RoleId, Branch>> = {
         {
           speaker: 'colleague_new',
           expression: 'speaking',
-          text: 'Det kom in ett extra instrument efter att vi började. Hur får vi med det i rapporten?',
+          text: 'Det kom in ett extra instrument efter att vi började.',
         },
         {
           speaker: 'colleague_team',
           expression: 'speaking',
-          text: 'Jag tar över bordet. Vi har vår vanliga rapport klar, men jag vill gärna dubbelkolla tillägget. Hur gör vi?',
+          text: 'Jag tar över bordet. Rapporten är klar, men jag vill dubbelkolla tillägget.',
         },
       ],
       endings: [
@@ -256,6 +260,7 @@ const branches: Record<'morning' | 'lunch', Record<RoleId, Branch>> = {
     },
     an_ssk: {
       id: 'an-monitor',
+      followUpPrompt: 'Hur återupptar ni rapporten efter avbrottet?',
       label: 'Samordna bytet vid anestesiarbetsplatsen',
       action:
         'Gå med avlösaren igenom vad som har ändrats under ingreppet. Avsätt tid för frågor vid monitorn.',
@@ -271,7 +276,7 @@ const branches: Record<'morning' | 'lunch', Record<RoleId, Branch>> = {
         {
           speaker: 'colleague_team',
           expression: 'concerned',
-          text: 'Jag har hört rapporten fram till avbrottet. Vi behöver fortfarande stämma av övervakningen. Hur tar vi upp tråden?',
+          text: 'Jag har hört rapporten fram till avbrottet. Vi har övervakningen kvar.',
         },
       ],
       endings: [
@@ -317,6 +322,7 @@ const branches: Record<'morning' | 'lunch', Record<RoleId, Branch>> = {
     },
     usk: {
       id: 'usk-supplies',
+      followUpPrompt: 'Hur ser du till att stödet kommer fram?',
       label: 'Samordna materialärenden inför avlösningen',
       action:
         'Gå igenom beställningarna med avlösaren och ute-teamet. Stäm av vilka ärenden som väntar på besked.',
@@ -332,7 +338,7 @@ const branches: Record<'morning' | 'lunch', Record<RoleId, Branch>> = {
         {
           speaker: 'colleague_team',
           expression: 'speaking',
-          text: 'Jag kan hjälpa till här inne och ute-teamet är på väg till förrådet. Hur ser vi till att stödet kommer hit?',
+          text: 'Jag kan hjälpa till här inne och ute-teamet är på väg till förrådet.',
         },
       ],
       endings: [

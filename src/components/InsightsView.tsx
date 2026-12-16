@@ -216,15 +216,15 @@ export default function InsightsView({
           <h3>Så väljs artikeln inom varje ämne</h3>
           <p>
             Tre huvudartiklar per ämne kan väljas. Bakgrund och fördjupning får inga poäng. Dialogen ger upp
-            till 30 poäng utifrån andelen dialogrundor där artikeln hörde till ett vägval eller ett frivilligt
-            samtal, även om man röstat på ett annat ämne. Varje artikel räknas en gång per svar och bara yrken
-            som kan få valet ingår. Minst tre dialogrundor behöver innehålla artikeln och minst tre måste
-            sakna den.
+            till 20 poäng utifrån andelen dialogrundor där artikeln hörde till ett vägval, även om man röstat
+            på ett annat ämne. Varje artikel räknas en gång per svar. Äldre dialogval ingår också. Minst tre
+            dialogrundor behöver innehålla artikeln och minst tre måste sakna den.
           </p>
           <p>
-            Kliniska vinklar ger upp till 50 poäng utifrån andelen som valt svaret som länkar till artikeln.
-            Bara den nya frågan för det valda ämnet räknas. Äldre svar utan dialog och Snabbduellen ingår bara
-            i de delar som besvarats. Vi registrerar inte vilka artiklar som öppnas.
+            Kliniska vinklar ger upp till 60 poäng utifrån andelen som valt svaret som länkar till artikeln.
+            Samma fråga gäller i alla tre lägen. Om ämnet saknar synliga dialogval får kliniska vinklar upp
+            till 75 poäng och redaktionell bedömning upp till 25 poäng. Då multipliceras redaktionens
+            grundpoäng med 1,25. Vi registrerar inte vilka artiklar som öppnas.
           </p>
           <p>
             Redaktionellt får grundförslaget 10 poäng. Systematiska översikter, metaanalyser och randomiserade

@@ -19,17 +19,22 @@ export function rankReadings(topic: string, data: ReadingData) {
       clinical.set(opt.candidateId, (answers[opt.id] ?? 0) / total);
     }
   }
+  // Only a visible, positive dialogue signal for this topic changes its weights.
+  const hasDialogue = studies.some(({ pmid }) => (data.dialogue?.[pmid]?.chosen ?? 0) > 0);
+  const weights = hasDialogue
+    ? { dialogue: 20, angles: 60, editorial: 20 }
+    : { dialogue: 0, angles: 75, editorial: 25 };
   return studies
     .map((study) => {
       const counts = data.dialogue?.[study.pmid];
-      const dialogue = counts?.total ? (30 * counts.chosen) / counts.total : 0;
-      const angles = 50 * (clinical.get(study.id) ?? 0);
+      const dialogue = counts?.total ? (weights.dialogue * counts.chosen) / counts.total : 0;
+      const angles = weights.angles * (clinical.get(study.id) ?? 0);
       const preferred = study.pmid === lead;
       // Transparent editorial heuristic, not a formal appraisal of evidence certainty.
       const synthesis = /systematisk|metaanalys|randomiserad/i.test(study.studyType);
-      const editorial =
-        (preferred ? 10 : 0) + (synthesis ? 5 : 0) + (study.primaryRoles.length === 3 ? 5 : 0);
-      return { study, preferred, dialogue, angles, editorial, score: dialogue + angles + editorial };
+      const base = (preferred ? 10 : 0) + (synthesis ? 5 : 0) + (study.primaryRoles.length === 3 ? 5 : 0);
+      const editorial = (base * weights.editorial) / 20;
+      return { study, weights, preferred, dialogue, angles, editorial, score: dialogue + angles + editorial };
     })
     .sort((a, b) => {
       const diff = b.score - a.score;

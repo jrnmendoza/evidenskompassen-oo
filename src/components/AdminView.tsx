@@ -134,8 +134,10 @@ function Results({ report }: { report: AdminReport }) {
       <details className="panel">
         <summary>Läsförslag per ämne · alla röster</summary>
         <p>
-          Här ingår även små grupper. Därför kan förslagen skilja sig från Insikter. Poäng för dialog (30),
-          kliniska vinklar (50) och redaktionell bedömning (20) påverkar bara artikeln inom ämnet.
+          Här ingår även små grupper. Därför kan förslagen skilja sig från Insikter. Poäng för dialog (20),
+          kliniska vinklar (60) och redaktionell bedömning (20) påverkar bara artikeln inom ämnet. Utan
+          dialogval för ämnet blir fördelningen 75 poäng för kliniska vinklar och 25 för redaktionell
+          bedömning.
         </p>
         {DEFAULT_TOPICS.filter((t) => report.topics[t.id].votes > 0)
           .sort((a, b) => report.topics[b.id].votes - report.topics[a.id].votes)

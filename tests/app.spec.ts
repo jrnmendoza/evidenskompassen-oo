@@ -222,6 +222,7 @@ test('dialogue, branch references, undo, article return, direct questions and ma
       await expect(page.locator('.evidence .companion a').first()).toHaveAttribute('href', /33314605/);
       await expect(page.locator('.evidence .companion a').last()).toHaveAttribute('href', /32501251/);
       await checkPage(page);
+      await page.locator('.research-fold summary').click();
       await page.getByRole('button', { name: /Visa i artikelbanken/ }).click();
       await expect(page.locator('.paper').first()).toContainText('PMID 39164036');
       await expect(page.locator('article')).toHaveCount(8);
@@ -229,12 +230,6 @@ test('dialogue, branch references, undo, article return, direct questions and ma
       await page.locator('.log-button').click();
       await expect(page.getByRole('dialog').locator('.own')).toHaveCount(2);
       await page.keyboard.press('Escape');
-    }
-    if (i === 0) {
-      await page.locator('.conversation summary').click();
-      await page.locator('.conversation').getByText('Blåskontroll vid höftfraktur').click();
-      await page.locator('.conversation').getByText(SCENARIOS[4].options[1].reply).click();
-      await expect(page.locator('.conversation a')).toHaveAttribute('href', /38831267/);
     }
     await expect(page.locator('.evidence h3')).toContainText('Relaterad forskning');
     await expect(page.locator('.evidence .row a')).toHaveAttribute('href', /pubmed.ncbi.nlm.nih.gov/);
@@ -269,8 +264,8 @@ test('dialogue, branch references, undo, article return, direct questions and ma
   });
   const ids = backend.rows[0].dialogue as string[];
   expect(ids).toEqual([...new Set(ids)].sort());
-  expect(ids).toEqual(['28437261', '38187220', '38581363', '38831267', '41089633']);
-  expect(ids.length).toBeLessThanOrEqual(12);
+  expect(ids).toEqual(['28437261', '38187220', '38581363', '41089633']);
+  expect(ids.length).toBeLessThanOrEqual(8);
   await page.locator('.chronicle summary').click();
   await expect(references).toHaveCount(4);
   await expect(references.last()).toHaveAttribute('href', /41089633/);
@@ -373,37 +368,19 @@ test('each scene in the material, supervision and follow-up route opens its own 
   expect(backend.posts).toBe(0);
 });
 
-test('eight duels cover 15 topics, scenario back preserves votes and keyboard shortcuts work', async ({
-  page,
-  backend,
-}) => {
+test('five groups cover all 15 topics once and skipping casts no votes', async ({ page, backend }) => {
   await page.goto('/');
   await page.locator('.role-card').nth(1).press('Enter');
-  await page.locator('.modes button').last().press('Enter');
-  await expect(page.locator('.duel-option')).toHaveCount(2);
+  await page.locator('.modes button').nth(1).press('Enter');
+  await expect(page.locator('.duel-option')).toHaveCount(3);
   await checkPage(page);
-  const titles = new Set<string>();
-  for (let i = 1; i <= 8; i++) {
-    await expect(page.locator('.duel h1')).toContainText('Duell ' + i + ' av 8');
-    for (const title of await page.locator('.duel-option strong').allTextContents()) titles.add(title);
-    if (i === 3) {
-      await page.getByText('Artiklar', { exact: true }).click();
-      await page.keyboard.press('ArrowRight');
-      await page.getByText('Spela', { exact: true }).click();
-      await expect(page.locator('.duel h1')).toContainText('Duell 3 av 8');
-      await page.locator('.duel-option').first().focus();
-    }
-    await page.keyboard.press(i % 2 ? 'ArrowLeft' : 'ArrowRight');
+  const titles: string[] = [];
+  for (let i = 1; i <= 5; i++) {
+    await expect(page.locator('.duel-table h1')).toContainText('Grupp ' + i + ' av 5');
+    titles.push(...(await page.locator('.duel-option strong').allTextContents()));
+    await page.locator('.duel-tools .btn').press('Enter');
   }
-  expect(titles.size).toBe(15);
-  await page.locator('.round-history > summary').click();
-  const readings = page.locator('.duel-reading button');
-  await expect(readings).toHaveCount(8);
-  const title = await readings.first().innerText();
-  const selected = DEFAULT_TOPICS.find((topic) => title.includes(topic.title))!;
-  await readings.first().click();
-  await expect(page.locator('.paper').first()).toContainText('PMID ' + LEADS[selected.id]);
-  await page.getByText('Spela', { exact: true }).click();
+  expect(titles.sort()).toEqual(DEFAULT_TOPICS.map((t) => t.title).sort());
   await ballot(page);
   await page.getByText('Tillbaka', { exact: true }).click();
   await expect(page.locator('.vote-actions')).toContainText('3 / 3 valda');
@@ -436,10 +413,6 @@ test('all nine clinical article buttons open the right paper without picking an 
   await page.goto('/');
   await page.locator('.role-card').first().click();
   await page.locator('.modes button').last().click();
-  for (let n = 0; n < 8; n++) {
-    await expect(page.locator('.duel h1')).toContainText('Duell ' + (n + 1) + ' av 8');
-    await page.locator('.duel-option').first().click();
-  }
   const rows = page.locator('.vote-row');
   for (let n = 0; n < 3; n++) await rows.nth(n).locator('button').first().click();
   await page.locator('.vote-actions .primary').click();
@@ -486,6 +459,7 @@ test('all nine clinical article buttons open the right paper without picking an 
       getCandidate(answer.candidateId).pubmedUrl,
     );
   }
+  await page.locator('.scenario details summary').click();
   await review.nth(1).locator('.row button').click();
   await expect(page.locator('.paper').first()).toContainText('PMID 21841719');
   await backToGame();
@@ -557,7 +531,7 @@ test('CSV contains visible aggregates only and ignores old local records', async
   await expect(page.getByLabel(/som JSON/)).toHaveCount(0);
   await expect(page.locator('.top-topics .reading > a').first()).toHaveAttribute('href', /21841719/);
   await page.locator('.top-topics .reading summary').first().click();
-  await expect(page.locator('.top-topics .reading').first()).toContainText('Dialog 20.6 av 30');
+  await expect(page.locator('.top-topics .reading').first()).toContainText('Kliniska vinklar 45.0 av 75');
   await expect(page.getByText('Äldre röster ingår', { exact: false })).toBeVisible();
   await expect(page.locator('.meeting li')).toHaveCount(6);
   const csvDownload = page.waitForEvent('download');
@@ -669,55 +643,29 @@ test('compact scene, changing a decision, and the shorter final conversation', a
   expect(backend.posts).toBe(0);
 });
 
-test('illustrated cards stay readable, an earlier change follows through to duel eight and the ballot', async ({
-  page,
-  backend,
-}) => {
-  await page.setViewportSize({ width: 320, height: 640 });
+test('shortlist can be revised and never hides an explicit vote', async ({ page, backend }) => {
   await page.goto('/');
-  await page.locator('.role-card').first().click();
-  await page.locator('.modes button').last().click();
+  await page.locator('.role-card').last().click();
+  await page.locator('.modes button').nth(1).click();
   const options = page.locator('.duel-option');
-  const cards = page.locator('.duel-option .topic-art');
-  const slots = page.locator('.duel-track button');
-  const dialog = page.getByRole('dialog');
-  const ids = new Set<string>();
-  const first = await cards.first().getAttribute('data-topic');
-  const alternate = await cards.last().getAttribute('data-topic');
-  await page.getByRole('button', { name: 'Om ämnena' }).click();
-  await expect(dialog.locator('h3')).toHaveCount(2);
-  await checkPage(page);
-  await page.keyboard.press('Escape');
-  for (let i = 0; i < 8; i++) {
-    await expect(slots).toHaveCount(i);
-    await expect(page.locator('.duel h1')).toContainText('Duell ' + (i + 1) + ' av 8');
-    for (const id of await cards.evaluateAll((els) => els.map((el) => el.getAttribute('data-topic')!)))
-      ids.add(id);
-    const overlap = await page.locator('.match').evaluate((el) => {
-      const badge = el.querySelector('.or')!.getBoundingClientRect();
-      return [...el.querySelectorAll('strong,.pick,.explain')].some((node) => {
-        const r = node.getBoundingClientRect();
-        return r.left < badge.right && r.right > badge.left && r.top < badge.bottom && r.bottom > badge.top;
-      });
-    });
-    expect(overlap).toBe(false);
-    if (i === 7) {
-      await expect(cards.last()).toHaveAttribute('data-topic', first!);
-      await slots.first().click();
-      await checkPage(page);
-      await page.keyboard.press('ArrowRight');
-      await expect(dialog).toBeVisible();
-      await dialog.getByRole('button', { name: 'Byt till B' }).click();
-      await expect(cards.last()).toHaveAttribute('data-topic', alternate!);
-      await expect(slots.first()).toBeFocused();
-    }
-    await options.first().click();
-  }
-  expect(ids.size).toBe(15);
-  await expect(page.locator('.vote-actions')).toContainText('0 / 3 valda');
-  for (const id of [first, alternate])
-    await expect(page.locator('.vote-topic [data-topic="' + id + '"]')).toHaveCount(1);
+  const next = page.locator('.duel-tools .btn');
+  await options.first().click();
+  await options.last().click();
+  await next.click();
+  await page.locator('.duel-tools .text-button').click();
+  await expect(page.locator('.duel-option[aria-pressed=true]')).toHaveCount(2);
+  await options.first().click();
+  const title = await options.last().locator('strong').innerText();
+  for (let i = 0; i < 5; i++) await next.click();
+  await expect(page.locator('.vote-row')).toHaveCount(1);
+  await expect(page.locator('.vote-row strong')).toHaveText(title);
+  await expect(page.locator('.vote-actions .primary')).toBeDisabled();
+  await page.getByText('Visa alla 15 ämnen').click();
   await expect(page.locator('.vote-row')).toHaveCount(15);
+  await page.locator('.vote-row').filter({ hasNotText: title }).first().locator('button').first().click();
+  await page.getByText('Visa sparade kort och valda ämnen').click();
+  await expect(page.locator('.vote-row')).toHaveCount(2);
+  await expect(page.locator('.vote-actions')).toContainText('1 / 3 valda');
   expect(backend.posts).toBe(0);
 });
 
@@ -739,10 +687,6 @@ test('a failed attempt can be retried with the original id, without resending ol
   await page.goto('/');
   await page.locator('.role-card').first().click();
   await page.locator('.modes button').last().click();
-  for (let i = 0; i < 8; i++) {
-    await expect(page.locator('.duel h1')).toContainText('Duell ' + (i + 1) + ' av 8');
-    await page.locator('.duel-option').first().click();
-  }
   await ballot(page);
   for (let i = 0; i < 3; i++) await page.locator('.scenario-choice').last().click();
   await page.getByText('Spara mitt svar').click();
@@ -901,7 +845,7 @@ for (const role of ROLES) {
       await expect(choices).toHaveCount(options.length);
       const order = await choices.locator('strong').allTextContents();
       expect([...order].sort()).toEqual(options.map((o) => o.label).sort());
-      await expect(page.locator('#prompt')).toHaveText('Vad vill du prioritera här?');
+      await expect(page.locator('#prompt')).toHaveText(scene.prompt);
       await expect(page.locator('.portrait:not([data-expression="focused"])')).toHaveCount(0);
       await expect(page.locator('.choices')).not.toContainText('Endast för');
       await expect(page.locator('.profession-label')).toHaveCount(0);
@@ -926,7 +870,7 @@ for (const role of ROLES) {
         await expect(speaker).toHaveAttribute('data-expression', reaction.expression);
         await step.click();
       }
-      await expect(page.locator('#prompt')).toHaveText('Vad gör du härnäst?');
+      await expect(page.locator('#prompt')).toHaveText(opening.followUpPrompt);
       const endings = opening.followUpChoices();
       for (const j of special ? [0, 1] : [0]) {
         const end = endings[j];
@@ -940,6 +884,7 @@ for (const role of ROLES) {
         const paper = getCandidate(end.candidateId);
         await expect(page.locator('.evidence .row a')).toHaveAttribute('href', paper.pubmedUrl);
         if (special) {
+          await page.locator('.research-fold summary').click();
           await page.locator('.evidence .row button').click();
           await expect(page.locator('.paper[data-featured] h2')).toHaveText(paper.title);
           await page.getByText('Spela', { exact: true }).click();
@@ -1030,9 +975,13 @@ test('article preferences stay within topic and fall back to all 15 editorial le
       const angles = { [q.id]: Object.fromEntries(q.options.map((o) => [o.id, o === option ? 24 : 3])) };
       const best = rankReadings(q.topicId, { angles })[0];
       expect(best.study.pmid).toBe(option.id);
-      expect(best.angles).toBe(40);
+      expect(best.angles).toBe(60);
+      expect(best.weights).toEqual({ dialogue: 0, angles: 75, editorial: 25 });
       const dialogue = { [option.id]: { chosen: 27, total: 30 } };
-      expect(rankReadings(q.topicId, { angles: {}, dialogue })[0].study.pmid).toBe(option.id);
+      const mixed = rankReadings(q.topicId, { angles, dialogue })[0];
+      expect(mixed.study.pmid).toBe(option.id);
+      expect(mixed.dialogue).toBe(18);
+      expect(mixed.angles).toBe(48);
     }
   }
   expect(
@@ -1045,7 +994,6 @@ test('changing two votes replaces obsolete angles before submission', async ({ p
   await page.goto('/');
   await page.locator('.role-card').last().click();
   await page.locator('.modes button').last().click();
-  for (let n = 0; n < 8; n++) await page.locator('.duel-option').first().click();
   const pick = (n: number) => page.locator('.vote-row').nth(n).locator('button').first().click();
   const next = () => page.locator('.vote-actions .primary').click();
   await pick(4);
@@ -1061,39 +1009,40 @@ test('changing two votes replaces obsolete angles before submission', async ({ p
     await page.locator('.scenario-choice').last().click();
   }
   await expect(page.locator('.scenario-readings li')).toHaveCount(2);
+  await page.getByText('Ändra ämnesval').click();
+  await pick(12);
+  await pick(1);
+  await expect(page.locator('.vote-actions .primary')).toContainText('Till 1 fråga');
+  await next();
+  await expect(page.locator('.scenario h1')).toContainText(DEFAULT_TOPICS[1].title);
+  await page.locator('.scenario-choice').first().click();
+  await expect(page.locator('.vote-review li')).toHaveCount(2);
   await page.getByText('Spara mitt svar').click();
   await expect(page.locator('.thanks')).toBeVisible();
-  expect(Object.keys(backend.rows[0].scenarios as object)).toEqual([SCENARIOS[12].id, SCENARIOS[14].id]);
+  expect(Object.keys(backend.rows[0].scenarios as object)).toEqual([SCENARIOS[1].id, SCENARIOS[14].id]);
 });
 
-test('all 45 optional dialogue replies lead to their own paper without voting', async ({ page, backend }) => {
-  test.setTimeout(120000);
+test('Rösta direkt lets a colleague review and edit one answer before saving', async ({ page, backend }) => {
   await page.goto('/');
-  await page.locator('.role-card').first().click();
-  await page.locator('.modes button').first().click();
-  const panel = page.locator('.conversation');
-  const seen = new Set<string>();
-  for (let scene = 1; scene <= 4; scene++) {
-    for (let i = 0; i < 18; i++) {
-      await page.locator('.continue, .choice, .conversation').first().waitFor();
-      if (await panel.count()) break;
-      await page.locator('.continue, .choice').first().click();
-    }
-    await panel.locator('summary').click();
-    for (const q of SCENARIOS.filter((q) => q.scene === scene)) {
-      await panel.getByText(q.title, { exact: true }).click();
-      for (const o of q.options) {
-        await panel.getByRole('button', { name: o.reply, exact: true }).click();
-        await expect(panel.locator('a')).toHaveAttribute('href', getCandidate(o.candidateId).pubmedUrl);
-        seen.add(o.id);
-      }
-    }
-    await panel.getByText('Ta bort svaret').click();
-    await expect(panel.locator('a')).toHaveCount(0);
-    await page.locator('.next-turn .primary').click();
-  }
-  expect(seen.size).toBe(45);
+  await page.locator('.role-card').last().click();
+  await page.getByRole('button', { name: /Rösta direkt/ }).click();
+  await expect(page.locator('.vote-row')).toHaveCount(15);
+  await page.locator('.vote-row').first().locator('button').last().click();
+  await page.locator('.vote-actions .primary').click();
+  await page.locator('.scenario-choice').first().click();
+  await expect(page.locator('.vote-review')).toContainText('Hela teamet');
+  await page.locator('.vote-review button').click();
+  const newLabel = await page.locator('.scenario-choice strong').last().innerText();
+  await page.locator('.scenario-choice').last().click();
+  await expect(page.locator('.vote-review')).toContainText(newLabel);
   expect(backend.posts).toBe(0);
+  await page.getByText('Spara mitt svar').click();
+  await expect(page.locator('.thanks')).toBeVisible();
+  expect(backend.rows[0].scenarios).toEqual({
+    [SCENARIOS[0].id]: SCENARIOS[0].options.find((o) => o.label === newLabel)!.id,
+  });
+  expect(backend.rows[0].dialogue ?? null).toBeNull();
+  expect(backend.posts).toBe(1);
 });
 
 test('all 15 ballots show exactly their three linked readings', async ({ page, backend }) => {
@@ -1101,7 +1050,6 @@ test('all 15 ballots show exactly their three linked readings', async ({ page, b
   await page.goto('/');
   await page.locator('.role-card').nth(1).click();
   await page.locator('.modes button').last().click();
-  for (let n = 0; n < 8; n++) await page.locator('.duel-option').first().click();
   for (const [i, q] of SCENARIOS.entries()) {
     const pick = () => page.locator('.vote-row').nth(i).locator('button').first().click();
     await pick();

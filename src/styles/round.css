@@ -392,3 +392,29 @@ html:has(.ballot:not([hidden] *)) {
   margin-right: 4px;
   color: var(--teal);
 }
+.vote-review {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.vote-review li {
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+}
+.vote-review small {
+  display: block;
+  color: var(--muted);
+}
+.vote-review button {
+  margin-left: auto;
+  flex-shrink: 0;
+}
+.research-fold {
+  margin-top: 14px;
+}
+.research-fold summary,
+.scenario summary {
+  cursor: pointer;
+  font-weight: 650;
+  color: var(--teal);
+}

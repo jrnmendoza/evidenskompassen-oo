@@ -58,8 +58,11 @@ function Reading({ row, data, onArticles }: Omit<ReportProps, 'rows'> & { row: T
             : 'Förvalt läsförslag. Det finns ännu inget synligt underlag för artikelvalet i detta ämne.'}
         </p>
         <p>
-          Dialog {best.dialogue.toFixed(1)} av 30 · Kliniska vinklar {best.angles.toFixed(1)} av 50 ·
-          Redaktionell bedömning {best.editorial} av 20
+          {best.weights.dialogue
+            ? `Dialog ${best.dialogue.toFixed(1)} av 20 · `
+            : 'Inga synliga dialogval för ämnet. '}
+          Kliniska vinklar {best.angles.toFixed(1)} av {best.weights.angles} · Redaktionell bedömning{' '}
+          {best.editorial} av {best.weights.editorial}
         </p>
         <p className="small">Dolda eller saknade svar ger inga poäng. Läs mer under Så räknar vi.</p>
       </details>

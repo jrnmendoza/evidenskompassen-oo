@@ -10,6 +10,7 @@ import '../styles/play-stage.css';
 
 export function useRound({ role, submit }: RoundProps, dialogue?: string[]) {
   const [picks, setPicks] = useState<Selection>({});
+  const [answers, setAnswers] = useState<Record<string, string>>({});
   const [receipt, setReceipt] = useState<Receipt>();
   const [saving, setSaving] = useState(false);
   const savingRef = useRef(false);
@@ -25,7 +26,7 @@ export function useRound({ role, submit }: RoundProps, dialogue?: string[]) {
       playComplete();
     }
   };
-  return { picks, setPicks, receipt, saving, save };
+  return { picks, setPicks, answers, setAnswers, receipt, saving, save };
 }
 
 export function RoundBar({

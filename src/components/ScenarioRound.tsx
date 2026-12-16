@@ -5,7 +5,6 @@ import { SCENARIOS, questionsFor } from '../data/scenarios';
 import { getCandidate } from '../data/candidates';
 import { ArticleLinks, RelatedReading } from './ArticleLinks';
 import type { RoundProps } from './PlayView';
-import { DEFAULT_TOPICS } from '../data/topics';
 import { useStep } from '../lib/useStep';
 import type { Selection } from '../lib/voting';
 
@@ -44,6 +43,8 @@ interface ScenarioProps extends ReadingProps {
   onSelect: (id: string) => void;
   onBack: () => void;
   onSubmit: () => void;
+  onEdit: (index: number) => void;
+  onEditTopics: () => void;
 }
 
 export function ScenarioRound({
@@ -56,6 +57,8 @@ export function ScenarioRound({
   onSelect,
   onBack,
   onSubmit,
+  onEdit,
+  onEditTopics,
   onArticles,
 }: ScenarioProps) {
   const [showExamples, setShowExamples] = useState(false);
@@ -78,7 +81,7 @@ export function ScenarioRound({
               </h1>
             </div>
           </div>
-          <p>{scenario.situation}</p>
+
           <h2>{scenario.question}</h2>
           <button
             type="button"
@@ -125,24 +128,40 @@ export function ScenarioRound({
           <h1 ref={title} tabIndex={-1}>
             Dina val
           </h1>
-          <h2>Dina toppval</h2>
-          {DEFAULT_TOPICS.filter((t) => picks[t.id]).map((t) => (
-            <div className="vote-topic" key={t.id}>
-              <TopicArt id={t.id} />
-              <div>
-                <strong>{t.title}</strong>
-                <p>{picks[t.id] === 'my_role' ? 'Min roll' : 'Hela teamet'}</p>
-              </div>
-            </div>
-          ))}
-          <h2>Kliniska vinklar och relaterad forskning</h2>
-          <ScenarioReadings role={role} answers={answers} onArticles={onArticles} />
-          <p>
-            När du sparar skickas din roll, dina ämnesval och dina följdsvar med ett slumpat id och en
-            tidpunkt till Supabase. I dialogläget skickas även artikelnummer från dina vägval utan
-            ordningsföljd. Vägval och kliniska svar påverkar läsförslagen inom varje ämne. Administratören kan
-            se röstetal även för små yrkesgrupper. Om överföringen inte bekräftas sparas svaret om möjligt på
-            enheten.
+          <ul className="vote-review">
+            {questions.map((q, i) => {
+              const option = q.options.find((o) => o.id === answers[q.id]);
+              return (
+                <li key={q.id} className="vote-topic">
+                  <TopicArt id={q.topicId} />
+                  <div>
+                    <strong>{q.title}</strong>
+                    <small>
+                      {picks[q.topicId] === 'my_role' ? 'Min roll' : 'Hela teamet'} · {option?.label}
+                    </small>
+                  </div>
+                  <button
+                    className="text-button"
+                    disabled={busy}
+                    onClick={() => onEdit(i)}
+                    aria-label={'Ändra ' + q.title}
+                  >
+                    Ändra
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+          <button type="button" className="text-button" disabled={busy} onClick={onEditTopics}>
+            Ändra ämnesval
+          </button>
+          <details>
+            <summary>Visa forskning</summary>
+            <ScenarioReadings role={role} answers={answers} onArticles={onArticles} />
+          </details>
+          <p className="small">
+            Din roll, dina röster och följdsvar sparas i Supabase med slumpat id och tidpunkt. I dialogläget
+            ingår även relevanta artikelnummer. Vid anslutningsfel kan svaret sparas på enheten.
           </p>
         </>
       )}

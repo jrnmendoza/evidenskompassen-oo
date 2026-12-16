@@ -64,6 +64,7 @@ function followUps(firstArticleId: CandidateId, choices: Omit<DialogueTurn2Choic
 
 export interface DialogueTurn1Choice {
   exclusiveRole?: RoleId;
+  followUpPrompt: string;
   id: string;
   label: string;
   action: string;
@@ -77,6 +78,7 @@ export interface DialogueTurn1Choice {
 export interface WorkdayScene {
   id: string;
   stepNumber: number;
+  prompt: string;
   time: string;
   location: string;
   title: string;
@@ -93,7 +95,6 @@ export interface DialogueState {
   balance: WorkdayBalance;
   flags: Record<string, boolean>;
   sceneOutcomes: Record<string, DialogueTurn2Choice>;
-  conversations?: Record<string, string | undefined>;
 }
 
 export const INITIAL_WORKDAY_BALANCE: WorkdayBalance = {
@@ -114,28 +115,30 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
   {
     id: 'scene-morning',
     stepNumber: 1,
+    prompt: 'Vad gör du först när Astrid kommer in?',
     time: '07:40',
     location: 'Sal 22 · Morgonstart',
     title: 'Astrid och den försenade morgonstarten',
     image: './scenes/act1-morning-or.jpg',
     imageAlt: 'Morgonljus i modern ortopedisk operationssal med sträckbord',
     getContext: () =>
-      'Astrid, 83 år, har höftfraktur och lätt demens. Hon har fastat helt sedan kl. 21:00 i går, även från klara drycker. När hon kommer till Sal 22 är avdelningens preoperativa förberedelser och checklista ofullständiga. Ni behöver komplettera på sal och ligger redan minst 30 minuter efter. Två sköra patienter med höftfraktur väntar.',
+      'Astrid, 83 år, har höftfraktur och lätt demens. Hon har varken ätit eller druckit sedan 21:00 i går. Ni behöver slutföra avdelningens förberedelser och ligger minst 30 minuter efter.',
     getOpeningLines: () => [
       {
         speaker: 'astrid',
         expression: 'concerned',
-        text: 'Ursäkta… jag är så torr i munnen och lite rädd för det här smala bordet. Kan vi ta det lite lugnt?',
+        text: 'Jag är så torr i munnen. Och bordet är så smalt… Kan vi ta det lugnt?',
       },
       {
         speaker: 'colleague_team',
         expression: 'concerned',
-        text: 'Vi ligger en halvtimme efter. Tar starten längre tid nu kanske 88-åringen som är planerad till kl. 14 får vänta till i morgon. Hur gör vi?',
+        text: 'Två patienter väntar på höftoperation. Den sista kanske får vänta till i morgon.',
       },
     ],
     getTurn1Choices: ({ role }) => [
       {
         id: 's1-t1-astrid-first',
+        followUpPrompt: 'Hur förbereder ni förflyttningen?',
         label: 'Ge Astrid mer tid vid sträckbordet',
         action: {
           op_ssk:
@@ -157,7 +160,7 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
             speaker: 'colleague_team',
             expression: 'concerned',
             listeners: { astrid: 'warm' },
-            text: 'Hon blev mycket lugnare — men nu ligger vi redan över 35 minuter efter inför nästa byte, och draglakanet på bordet känns skört för sidoförflyttning. Vad gör vi?',
+            text: 'Vi ligger nu 35 minuter efter. Känn här, draglakanet verkar skört. Hur gör vi med förflyttningen?',
           },
         ],
         followUpChoices: followUps('cand-32501251', [
@@ -175,7 +178,7 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
             closingReply: {
               speaker: 'colleague_team',
               expression: 'speaking',
-              text: 'Jag ringer koordinatorn så vi kan se över eftermiddagens program medan ni byter lakan.',
+              text: 'Jag ringer koordinatorn medan ni byter lakan.',
             },
             takeawayHeading: 'Mer tid för Astrid och mindre marginal i eftermiddag',
             protectedNote:
@@ -203,7 +206,7 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
             closingReply: {
               speaker: 'colleague_team',
               expression: 'speaking',
-              text: 'Rimlig kompromiss — vi tar de största riskpunkterna snabbt och försöker rädda eftermiddagens program.',
+              text: 'Jag ser över eftermiddagens program medan ni gör kontrollen.',
             },
             takeawayHeading: 'Balansgång mellan trygg start och dagens akutflöde',
             protectedNote:
@@ -220,6 +223,7 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
       },
       {
         id: 's1-t1-parallel-flow',
+        followUpPrompt: 'Hur skapar ni arbetsro kring Astrid?',
         label: 'Fördela förberedelserna parallellt',
         action: {
           op_ssk: 'Förbered bordsstöd och instrument medan en kollega håller kontakten med Astrid.',
@@ -234,13 +238,13 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
           {
             speaker: 'astrid',
             expression: 'concerned',
-            text: 'Oj, det händer så mycket runt omkring mig samtidigt… vem ska jag lyssna på?',
+            text: 'Alla pratar samtidigt… Vem ska jag lyssna på?',
           },
           {
             speaker: 'colleague_team',
             expression: 'concerned',
             listeners: { astrid: 'concerned' },
-            text: 'Nu hämtar vi in lite tid, men Astrid blir spänd av allt ljud. Grannsalen behöver narkosläkaren så fort vi har sövt. Hur gör vi?',
+            text: 'Grannsalen väntar på narkosläkaren. Hur får vi arbetsro inför sövningen?',
           },
         ],
         followUpChoices: followUps('cand-31097486', [
@@ -259,7 +263,7 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
               speaker: 'colleague_team',
               expression: 'warm',
               listeners: { astrid: 'warm' },
-              text: 'Hon lugnade ner sig direkt när rummet blev tyst och allt ligger fritt — nu ringer jag grannsalen att vi blir några minuter sena.',
+              text: 'Astrid verkar lugnare. Jag meddelar grannsalen att vi behöver några minuter till.',
             },
             takeawayHeading: 'En lugn stund för Astrid mitt i morgonens förberedelser',
             protectedNote:
@@ -287,7 +291,7 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
               speaker: 'colleague_team',
               expression: 'speaking',
               settlesTo: 'concerned',
-              text: 'Nu är vi i gång och läkaren kan gå vidare. Det blev rätt intensivt här inne.',
+              text: 'Läkaren kan gå vidare. Det blev intensivt här inne.',
             },
             takeawayHeading: 'Tid för grannsalen och delad uppmärksamhet på sal',
             protectedNote:
@@ -305,6 +309,7 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
       },
       {
         id: 's1-t1-ward-fasting',
+        followUpPrompt: 'När följer ni upp nästa patients fastebesked?',
         label: 'Kontakta vårdavdelningen direkt',
         action: {
           op_ssk:
@@ -321,12 +326,12 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
             speaker: 'colleague_team',
             expression: 'concerned',
             listeners: { astrid: 'concerned' },
-            text: 'Förstår frustrationen, men just nu blir det lätt försvarsställning på telefon när båda avdelningarna är stressade. Och Astrid ligger ju redan här och fryser lite.',
+            text: 'Avdelningen har fullt upp. Nästa patient har fått en ny tid. Vem kollar fastebeskedet?',
           },
           {
             speaker: 'astrid',
             expression: 'concerned',
-            text: 'Pratar ni om mig? Gjorde jag något fel igår kväll?',
+            text: 'Pratar ni om mig? Gjorde jag något fel i går?',
           },
         ],
         followUpChoices: followUps('cand-34106289', [
@@ -398,6 +403,7 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
   {
     id: 'scene-pediatric',
     stepNumber: 2,
+    prompt: 'Hur ordnar ni starten för Leo?',
     time: '10:15',
     location: 'Sal 19 · Barnortopedi',
     title: 'Leo ska sövas. Hur fördelar ni stödet?',
@@ -405,31 +411,32 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
     imageAlt: 'Varm och lugn pediatrisk förberedelse i nordisk operationssal',
     contextNote: {
       title: '1+1+1 & ute-team',
-      text: 'På sal arbetar 1 Op-ssk, 1 An-ssk och 1 USK. Två salar delar på ett ute-team med en extra kollega per yrkesgrupp som hjälper till vid starter, byten och lunchavlösningar.',
+      text: 'En Op-ssk, en An-ssk och en USK på sal. Två salar delar på ett ute-team med en kollega per yrkesgrupp.',
     },
     getContext: (state) => {
       const bridge = state.flags.tight_schedule
-        ? 'Morgonens försening gör att schemat på golvet redan är tajt när nästa patient rullas fram.'
-        : 'Trots att morgonens flöde rullade på är bemanningen utanför salarna tunn just nu.';
-      return `${bridge} 7-årige Leo med underarmsfraktur kommer in med sin pappa. Salen är sval, vuxenbordet ger dålig tryckavlastning för barnhälar och ni bemannar salen enligt 1+1+1. Kallar ni in förstärkning från ute-teamet blir grannsalen utan det stödet i 15–20 minuter.`;
+        ? 'Vi ligger fortfarande efter.'
+        : 'Vi ligger i fas, men ute-teamet har fullt upp.';
+      return `${bridge} Leo, 7 år, kommer med sin pappa för en underarmsfraktur. Salen är sval och vuxenbordet ger dåligt stöd för hälarna. Ni är tre på sal. Extra hjälp här fördröjer bytet på Sal 18.`;
     },
     getOpeningLines: () => [
       {
         speaker: 'leo_parent',
         expression: 'concerned',
         listeners: { leo: 'concerned' },
-        text: 'Han skakar lite, dels för att han fryser och dels för masken. Får jag vara kvar bredvid honom — och är ni tillräckligt många här inne?',
+        text: 'Leo fryser och är rädd för masken. Får jag stanna hos honom?',
       },
       {
         speaker: 'colleague_team',
         expression: 'speaking',
         listeners: { leo_parent: 'concerned' },
-        text: 'Ute-teamet behövs snart vid bytet på Sal 18. Ska vi kalla in en kollega utifrån eller lösa starten med oss tre på sal?',
+        text: 'Sal 18 behöver ute-teamet vid bytet. Vilket stöd behöver vi här?',
       },
     ],
     getTurn1Choices: ({ role }) => [
       {
         id: 's2-t1-call-backup',
+        followUpPrompt: 'Hur använder ni tiden med extra stöd?',
         label: 'Kalla in stöd under induktionen',
         action: {
           op_ssk:
@@ -445,12 +452,12 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
           {
             speaker: 'leo_parent',
             expression: 'warm',
-            text: 'Skönt att se att ni tar gott om tid och är flera hos honom.',
+            text: 'Det känns bra att ni är flera hos honom.',
           },
           {
             speaker: 'colleague_team',
             expression: 'concerned',
-            text: 'Ute-teamet ställer upp, men nu blir Sal 18 stående i sitt byte i tio minuter. Nu märker jag också att salen är sval och att vi saknar rätt storlek på värmemössa — kör vi igång nu eller väntar på förvärmning?',
+            text: 'Sal 18 får vänta. Leo fryser fortfarande och värmemössan är för stor.',
           },
         ],
         followUpChoices: followUps('cand-35876723', [
@@ -496,7 +503,7 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
               speaker: 'colleague_team',
               expression: 'warm',
               listeners: { leo_parent: 'warm' },
-              text: 'Leo somnade lugnt och ute-teamet hann tillbaka precis när Sal 18 behövde hjälp.',
+              text: 'Leo somnade lugnt. Ute-teamet hann tillbaka till Sal 18.',
             },
             takeawayHeading: 'Stöd vid sövningen och tid för grannsalen',
             protectedNote:
@@ -514,6 +521,7 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
       },
       {
         id: 's2-t1-keep-trio',
+        followUpPrompt: 'Hur förbereder ni er om fler händer behövs?',
         label: 'Fördela uppgifterna inom salsteamet',
         action: {
           op_ssk:
@@ -529,14 +537,14 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
             speaker: 'colleague_team',
             expression: 'concerned',
             listeners: { leo_parent: 'concerned' },
-            text: 'Vem av oss följer ut pappan när Leo sover? Jag är lite orolig för hur vi ska hinna om det blir problem med luftvägen.',
+            text: 'Om vi får problem med luftvägen behöver jag allas hjälp.',
           },
           {
             speaker: 'leo_parent',
             expression: 'speaking',
             settlesTo: 'concerned',
             listeners: { leo: 'concerned' },
-            text: 'Går allt bra? Vem visar mig vägen ut när han somnat?',
+            text: 'Vem följer mig ut när Leo har somnat?',
           },
         ],
         followUpChoices: followUps('cand-35876723', [
@@ -555,7 +563,7 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
               speaker: 'leo_parent',
               expression: 'warm',
               listeners: { leo: 'warm' },
-              text: 'Tack, det kändes mycket tryggare när jag hörde er plan tydligt!',
+              text: 'Tack, nu vet jag vad som händer.',
             },
             takeawayHeading: 'En gemensam plan med förstärkning utanför salen',
             protectedNote:
@@ -601,6 +609,7 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
       },
       {
         id: 's2-t1-material-green',
+        followUpPrompt: 'Vilket material behöver finnas på sal?',
         label: 'Skjut upp starten i tio minuter',
         action: {
           op_ssk: 'Be om tio minuter för att förbereda bord, hälstöd och material medan teamet värmer Leo.',
@@ -616,12 +625,12 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
             speaker: 'leo_parent',
             expression: 'warm',
             listeners: { leo: 'warm' },
-            text: 'Så skönt att han får bli varm och hinna vänja sig vid rummet först.',
+            text: 'Skönt att han får bli varm först.',
           },
           {
             speaker: 'colleague_team',
             expression: 'speaking',
-            text: 'Ska vi öppna reservmaterialet direkt? Ligger det kvar utanför blir det en extra dörröppning om ingreppet ändras.',
+            text: 'Ingreppet kan ändras. Ska vi ha reservmaterial här inne eller hämta det vid behov?',
           },
         ],
         followUpChoices: followUps('cand-34299991', [
@@ -666,7 +675,7 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
             closingReply: {
               speaker: 'colleague_team',
               expression: 'speaking',
-              text: 'Då har vi det vi behöver. Till nästa gång kanske vi kan ändra vad som ingår i setet?',
+              text: 'Kan vi se över vad som ingår i setet till nästa gång?',
             },
             takeawayHeading: 'Ett mindre grundset och beredskap för komplettering',
             protectedNote: 'Inga oväntade avbrott eller dörröppningar under barnoperationen.',
@@ -690,6 +699,7 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
   {
     id: 'scene-midday',
     stepNumber: 3,
+    prompt: 'Vad tar du tag i före lunchavlösningen?',
     time: '12:15',
     location: 'Sal 23 · Lunchavlösning',
     title: 'En ny kollega behöver stöd vid lunchbytet',
@@ -697,27 +707,28 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
     imageAlt: 'Ortopedisk operationssal med dubbeldäckare och sterila instrumentgaller',
     getContext: (state) => {
       const carry = state.flags.tight_schedule
-        ? 'Förmiddagens förseningar slår nu rakt in i lunchlösningarna.'
-        : 'Mitt på dagen är trycket som högst på ute-teamet som ska lösa flera salar i rad.';
-      return `${carry} Mitt i en lång höftprotes ska lunchavlösningen ske. En ny kollega kämpar med tunga arbetsmoment, tröttande arbetsställning och osäkerhet kring en salsdörr som öppnats två gånger. Samtidigt väntar två andra salar på lunch — tappar du fem minuter här får sista kollegan inte äta förrän kl. 13:30.`;
+        ? 'Förseningen påverkar lunchrasterna.'
+        : 'Det är dags för lunchavlösning.';
+      return `${carry} Ni är mitt i en lång höftprotes. En ny kollega kämpar med tunga moment och salsdörren har redan öppnats två gånger.`;
     },
     getOpeningLines: () => [
       {
         speaker: 'colleague_new',
         expression: 'concerned',
-        text: 'Jag känner att axlarna och ryggen redan tar stryk i den här arbetshöjden, och jag tappar lite överblicken… och nyss klev någon in genom dörren igen. Borde jag ha sagt ifrån?',
+        text: 'Jag får ont i axlarna på den här höjden. Och nu öppnades dörren igen…',
       },
       {
         speaker: 'colleague_team',
         expression: 'speaking',
         settlesTo: 'concerned',
         listeners: { colleague_new: 'concerned' },
-        text: 'Jag står redo att lösa dig på lunch nu, men jag måste lösa Sal 18 och Sal 19 direkt efter. Om vi inte växlar snabbt nu hinner kollegorna där inne inte äta förrän halv två.',
+        text: 'Jag ska vidare till två salar. Fem minuter här kan betyda lunch först 13:30 för den sista kollegan.',
       },
     ],
     getTurn1Choices: ({ role }) => [
       {
         id: 's3-t1-coach-colleague',
+        followUpPrompt: 'När tar ni upp dörröppningarna?',
         label: 'Hjälp kollegan med arbetsställningen före rasten',
         action: {
           op_ssk: 'Stanna fem minuter och se tillsammans över hur kollegan når instrumenten vid bordet.',
@@ -732,12 +743,12 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
           {
             speaker: 'colleague_new',
             expression: 'warm',
-            text: 'Vilken skillnad när vi fick ordning på arbetshöjden och överblicken — axlarna slappnade av direkt! Men förlåt att du tappade tid på din egen lunch…',
+            text: 'Nu ser jag bättre och kan slappna av i axlarna.',
           },
           {
             speaker: 'colleague_team',
             expression: 'concerned',
-            text: 'Du har själv stått på sal hela förmiddagen utan paus. Och dörren då — tar vi upp det nu under pågående protes eller efteråt?',
+            text: 'Nu öppnades dörren en tredje gång. När tar vi upp det?',
           },
         ],
         followUpChoices: followUps('cand-35777184', [
@@ -800,6 +811,7 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
       },
       {
         id: 's3-t1-protect-lunch-chain',
+        followUpPrompt: 'Hur vill du följa upp med kollegan?',
         label: 'Prioritera lunchavlösningen',
         action: {
           op_ssk:
@@ -815,12 +827,12 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
           {
             speaker: 'colleague_team',
             expression: 'warm',
-            text: 'Tack! Nu hinner jag lösa både Sal 18 och Sal 19 innan kl. 13.',
+            text: 'Tack, då hinner jag vidare till Sal 18 och 19.',
           },
           {
             speaker: 'colleague_new',
             expression: 'concerned',
-            text: 'Okej, jag förstår att alla måste hinna äta… men jag känner mig fortfarande lite ensam här inne när det är så tungt.',
+            text: 'Jag känner mig ensam när det blir tungt. Vem kan jag stämma av med?',
           },
         ],
         followUpChoices: followUps('cand-28437261', [
@@ -838,7 +850,7 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
             closingReply: {
               speaker: 'colleague_new',
               expression: 'warm',
-              text: 'Tack — bara att veta att någon kollar in och att det blir tid för frågor senare hjälper mycket.',
+              text: 'Skönt att veta när vi kan prata igen.',
             },
             takeawayHeading: 'Tid för både rast och handledning',
             protectedNote:
@@ -865,7 +877,7 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
             closingReply: {
               speaker: 'colleague_team',
               expression: 'warm',
-              text: 'Skönt — då har vi exakt samma bild av läget om något oväntat händer under din lunch.',
+              text: 'Nu vet vi båda hur läget ser ut inför bytet.',
             },
             takeawayHeading: 'En gemensam kontroll före lunchbytet',
             protectedNote:
@@ -883,6 +895,7 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
       },
       {
         id: 's3-t1-address-door-first',
+        followUpPrompt: 'Vad hinner du göra före bytet?',
         label: 'Ta upp avbrotten med hela salsteamet',
         action: {
           op_ssk:
@@ -897,12 +910,12 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
           {
             speaker: 'colleague_team',
             expression: 'concerned',
-            text: 'Det blev lite tvär ton mot kollegan som bara skulle lämna en grej, men dörren hölls stängd. Nu behöver vi ändå lösa lunchen och kollegans tunga arbetsställning.',
+            text: 'Dörren är stängd, men tonen blev lite skarp. Vi har ett par minuter före bytet.',
           },
           {
             speaker: 'colleague_new',
             expression: 'speaking',
-            text: 'Skönt att någon sa det högt… jag kände mig osäker på om man får säga till när någon bara sticker in huvudet.',
+            text: 'Får jag också säga till om någon bara sticker in huvudet?',
           },
         ],
         followUpChoices: followUps('cand-40503604', [
@@ -947,7 +960,7 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
             closingReply: {
               speaker: 'colleague_new',
               expression: 'warm',
-              text: 'Tack! Det känns verkligen som att arbetsmiljön tas på allvar här.',
+              text: 'Tack, nu når jag bättre.',
             },
             takeawayHeading: 'Både hygienfokus och fysisk avlastning prioriterades',
             protectedNote:
@@ -971,6 +984,7 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
   {
     id: 'scene-dusk',
     stepNumber: 4,
+    prompt: 'Vilket besked ger du jouren?',
     time: '15:35',
     location: 'Briefinghörnan · Dagens avslut',
     title: 'En sen höftfraktur och en fråga om gabapentin',
@@ -982,26 +996,25 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
     },
     getContext: (state) => {
       const energy =
-        state.balance.teamWellbeing < 56
-          ? 'Tröttheten efter en tung arbetsdag sitter i kroppen hos flera i laget.'
-          : 'Dagen har flutit relativt bra, men klockan tickar snabbt mot kvällspass.';
-      return `${energy} Ortopedjouren vill operera en patient med höftfraktur i kväll. En sen start kan ge mindre än 11 timmars dygnsvila inför nästa dagpass. Samtidigt kommer en fråga om smärtlindring inför morgondagens amputation.`;
+        state.balance.teamWellbeing < 56 ? 'Flera i teamet är trötta.' : 'Kvällspasset tar snart över.';
+      return `${energy} Jouren vill operera en höftfraktur i kväll. Samtidigt frågar avdelningen om smärtlindring inför morgondagens amputation.`;
     },
     getOpeningLines: () => [
       {
         speaker: 'surgeon',
         expression: 'concerned',
-        text: 'Jag vet att klockan drar iväg, men den här äldre patienten har legat med höftfraktur sedan igår kväll. Väntar vi till imorgon bitti får hon ligga ytterligare en natt med smärta och deliriumrisk. Kan vi köra henne ikväll?',
+        text: 'Hon har väntat med sin höftfraktur sedan i går kväll. Kan vi operera i kväll?',
       },
       {
         speaker: 'colleague_team',
         expression: 'concerned',
-        text: 'Två i kvällsteamet har dagpass kl. 07:30 imorgon — går fallet sent spricker 11-timmarsvilan eller så saknas personal imorgon bitti. Och förresten: borde vi införa preoperativ gabapentin till morgondagens amputation redan nu?',
+        text: 'Två börjar 07:30 i morgon. Blir det sent behöver vi ordna avlösning för att få elva timmars vila.',
       },
     ],
     getTurn1Choices: ({ role }) => [
       {
         id: 's4-t1-operate-tonight',
+        followUpPrompt: 'Hur går ni vidare med frågan om gabapentin?',
         label: 'Föreslå operation i kväll',
         action: {
           op_ssk:
@@ -1017,12 +1030,12 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
           {
             speaker: 'surgeon',
             expression: 'warm',
-            text: 'Tack — för just den här patienten gör det stor skillnad att slippa vänta till imorgon.',
+            text: 'Då slipper hon vänta en natt till.',
           },
           {
             speaker: 'colleague_team',
             expression: 'concerned',
-            text: 'Vi ställer självklart upp för patienten, men nu måste någon stanna hemma imorgon bitti enligt 11-timmarsregeln och då blir dagpasset underbemannat. Och hur tänker du om gabapentin inför amputationen imorgon?',
+            text: 'Jag ser över morgonbemanningen. Nu undrar avdelningen vad som gäller för gabapentin inför amputationen.',
           },
         ],
         followUpChoices: followUps('cand-33648740', [
@@ -1067,7 +1080,7 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
             closingReply: {
               speaker: 'surgeon',
               expression: 'speaking',
-              text: 'Då pratar jag med anestesiläkaren om patienten i morgon. Rutinen får vi gå igenom tillsammans senare.',
+              text: 'Jag tar det enskilda fallet med anestesiläkaren. Vi ser över rutinen senare.',
             },
             takeawayHeading: 'Pragmatisk linje här och nu, tyngre belastning på bemanningen',
             protectedNote:
@@ -1085,6 +1098,7 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
       },
       {
         id: 's4-t1-protect-rest',
+        followUpPrompt: 'Vilket besked behöver ni från ansvariga?',
         label: 'Föreslå första start i morgon',
         action: {
           op_ssk:
@@ -1099,7 +1113,7 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
           {
             speaker: 'surgeon',
             expression: 'concerned',
-            text: 'Jag hör er om dygnsvilan — men det är jag som bär det medicinska beslutet och ansvarar om hon får delirium eller komplikationer av att ligga en natt till. Hur tryggar vi henne i natt i så fall?',
+            text: 'Jag behöver väga risken med att vänta mot bemanningen i kväll. Vem tar frågan om nattens smärtplan?',
           },
         ],
         followUpChoices: followUps('cand-33648740', [
@@ -1118,7 +1132,7 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
               speaker: 'surgeon',
               expression: 'speaking',
               settlesTo: 'warm',
-              text: 'Uppskattar att vi kan prata så rakt. Hon har bra smärtlindring och stabila värden, så vi sätter henne först kl. 08 imorgon och säkrar smärt- och vätskeplan på avdelningen ikväll.',
+              text: 'Hon är stabil och har bra smärtlindring. Jag bokar henne först i morgon och följer upp i natt.',
             },
             takeawayHeading: 'Tydlig rollgräns och hållbar vila — med ansvar för nattens omvårdnad',
             protectedNote:
@@ -1146,7 +1160,7 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
             closingReply: {
               speaker: 'colleague_team',
               expression: 'speaking',
-              text: 'Det vore skönt att veta hur vi ska göra när vi står här nästa gång vid halv fyra.',
+              text: 'Då vet vi vem som tar frågan nästa gång.',
             },
             takeawayHeading: 'Klart besked ikväll och strukturerad uppföljning i verksamheten',
             protectedNote:
@@ -1164,6 +1178,7 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
       },
       {
         id: 's4-t1-evidence-first',
+        followUpPrompt: 'Vad föreslår du för Omvårdnadsrådet?',
         label: 'Stäm av bemanningen innan ni ger besked',
         action: {
           op_ssk:
@@ -1180,12 +1195,12 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
             speaker: 'colleague_team',
             expression: 'speaking',
             settlesTo: 'concerned',
-            text: 'Precis det är knäckfrågan i Omvårdnadsrådet: väntar vi alltid på perfekta studier händer ingenting, men inför vi något utan starkt stöd kan vi ge sköra patienter onödig sedation och fallrisk.',
+            text: 'Koordinatorn ser över bemanningen. Omvårdnadsrådet vill veta hur vi ska följa upp smärtbehandlingen.',
           },
           {
             speaker: 'surgeon',
             expression: 'concerned',
-            text: 'Håller med om att det är svårt — men jag behöver också ert besked om höftfrakturen ikväll inom tio minuter.',
+            text: 'Jag behöver besked om kvällens bemanning inom tio minuter. Vad tar vi vidare om smärtan?',
           },
         ],
         followUpChoices: followUps('cand-38581363', [
@@ -1203,7 +1218,7 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
             closingReply: {
               speaker: 'surgeon',
               expression: 'warm',
-              text: 'Bra struktur — då vet alla vem som beslutar vad, så ringer jag koordinatorn direkt så löser vi kvällsplanen.',
+              text: 'Jag ringer koordinatorn. Då vet vi vem som beslutar om rutinen.',
             },
             takeawayHeading: 'Avvaktande kring nytt PM och tydlig dialog med driften',
             protectedNote:
@@ -1231,7 +1246,7 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
             closingReply: {
               speaker: 'colleague_team',
               expression: 'speaking',
-              text: 'Då behöver vi också bestämma vem som ska följa upp och när vi ska stämma av.',
+              text: 'Vem följer upp och när stämmer vi av?',
             },
             takeawayHeading: 'Ett lokalt förslag kräver tid för uppföljning',
             protectedNote:

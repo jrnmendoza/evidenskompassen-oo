@@ -24,7 +24,6 @@ export const SAMPLE_REPORT: Report = {
     'green-or-materials': { total: 36, votes: 6, roles: null },
   },
   dialogue: {
-    '21841719': { chosen: 22, total: 32 },
     '38922824': { chosen: 17, total: 32 },
     '34275484': { chosen: 6, total: 32 },
   },

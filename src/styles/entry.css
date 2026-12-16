@@ -145,7 +145,7 @@
   color: var(--teal);
 }
 .mode-picker {
-  max-width: 960px;
+  max-width: 1120px;
   margin: auto;
 }
 .mode-picker .role-label {
@@ -155,9 +155,19 @@
   margin: 8px 0 24px;
   font-size: 1.08rem;
 }
-.modes {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+.vote-illustration {
+  height: 170px;
+  display: grid;
+  place-items: center;
+  color: #164e4d;
+  background:
+    radial-gradient(circle, #fff8df 0 56px, #e6a84555 57px 58px, transparent 59px),
+    linear-gradient(130deg, #ffe9b5, #f4c985);
 }
+.mode-info {
+  text-align: left;
+}
+
 .modes button {
   grid-template-columns: auto;
   grid-template-rows: auto 1fr;
@@ -496,5 +506,38 @@
     margin-inline: -18px;
     border-radius: 9px;
     border-width: 3px;
+  }
+}
+
+@media (max-width: 640px) {
+  .modes button {
+    grid-template-columns: 28% minmax(0, 1fr);
+    grid-template-rows: auto;
+  }
+  .modes .mode-image > :is(img, .duel-fan, .vote-illustration) {
+    height: 100%;
+  }
+  .modes .mode-image.dialogue::before {
+    left: 50%;
+    transform: translateX(-50%);
+    height: 105%;
+  }
+  .modes .mode-image.dialogue::after {
+    display: none;
+  }
+  .modes .duel-fan .topic-art {
+    height: 100%;
+    width: 82px;
+    flex-shrink: 0;
+  }
+  .modes .vote-illustration svg {
+    width: 65%;
+  }
+  .modes .mode-info {
+    padding: 12px;
+    gap: 4px;
+  }
+  .modes .start {
+    font-size: 0.84rem;
   }
 }

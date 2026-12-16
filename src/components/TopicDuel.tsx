@@ -1,104 +1,94 @@
-import { useEffect, useState } from 'react';
-import { ArrowRight, BookOpen, RotateCcw } from 'lucide-react';
-import { LEADS } from '../data/candidates';
+import { useState } from 'react';
+import { ArrowLeft, ArrowRight, Check, Plus } from 'lucide-react';
 import { DEFAULT_TOPICS } from '../data/topics';
-import { playChoose, playTap, prefersReducedMotion } from '../lib/sound';
+import { playChoose, playTurn } from '../lib/sound';
 import { shuffled } from '../lib/shuffle';
-import type { TopicCard } from '../types';
+import { useStep } from '../lib/useStep';
 import { FinalBallot } from './FinalBallot';
 import type { RoundProps } from './PlayView';
 import { PlaySummary } from './PlaySummary';
 import { RoundBar, useRound } from './Round';
-import { DuelTable } from './DuelTable';
+import { TopicArt } from './TopicGraphic';
 import '../styles/duel.css';
 
 export default function TopicDuel(props: RoundProps) {
   const [deck] = useState(() => shuffled(DEFAULT_TOPICS));
-  const [winners, setWinners] = useState<typeof deck>([]);
-  const [chosen, setChosen] = useState<TopicCard>();
-  const ballot = useRound(props);
-  const { saving, receipt } = ballot;
-  const round = winners.length;
-  const total = Math.ceil(deck.length / 2);
-  const bar = <RoundBar role={props.role} onExit={props.onExit} label="Snabbduellen" disabled={saving} />;
-
-  useEffect(() => {
-    if (!chosen) return;
-    const timer = window.setTimeout(
-      () => {
-        setWinners((previous) => [...previous, chosen]);
-        setChosen(undefined);
-      },
-      prefersReducedMotion() ? 0 : 340,
-    );
-    return () => clearTimeout(timer);
-  }, [chosen]);
-
-  function revise(next: TopicCard[]) {
-    setWinners(next);
-  }
-
-  function undo() {
-    playTap();
-    revise(winners.slice(0, -1));
-  }
-
-  const reading = (
-    <ol className="duel-reading">
-      {winners.map((topic, i) => (
-        <li key={i}>
-          <button
-            type="button"
-            className="text-button"
-            onClick={() => props.onArticles(topic.id, LEADS[topic.id])}
-          >
-            <BookOpen size={16} aria-hidden />
-            <span className="sr">Visa i artikelbanken </span>
-            {topic.title}
-            <ArrowRight size={16} aria-hidden />
-          </button>
-        </li>
-      ))}
-    </ol>
-  );
-  if (receipt)
+  const [saved, setSaved] = useState<string[]>([]);
+  const [step, setStep] = useState(0);
+  const title = useStep(step);
+  const round = useRound(props);
+  const total = Math.ceil(deck.length / 3);
+  const cards = deck.slice(step * 3, step * 3 + 3);
+  const bar = <RoundBar {...props} label="Snabbduellen" disabled={round.saving} />;
+  if (round.receipt) return <PlaySummary {...props} receipt={round.receipt} />;
+  if (step === total)
     return (
-      <PlaySummary {...props} receipt={receipt}>
-        <details className="panel round-history">
-          <summary>Artiklar från dina åtta dueller</summary>
-          {reading}
-        </details>
-      </PlaySummary>
+      <FinalBallot {...props} bar={bar} round={round} shortlist={saved} onReturn={() => setStep(total - 1)} />
     );
-  if (round === total)
-    return (
-      <FinalBallot onArticles={props.onArticles} round={ballot} role={props.role} bar={bar}>
-        <p>Välj ett ämne för att se artikeln i artikelbanken.</p>
-        {reading}
-        <button className="text-button" onClick={undo}>
-          <RotateCcw size={16} aria-hidden />
-          Gör om sista duellen
-        </button>
-      </FinalBallot>
-    );
-
+  function toggle(id: string) {
+    playChoose();
+    setSaved((prev) => (prev.includes(id) ? prev.filter((s) => s !== id) : [...prev, id]));
+  }
+  const picked = cards.some((t) => saved.includes(t.id));
   return (
-    <DuelTable
-      deck={deck}
-      winners={winners}
-      chosen={chosen}
-      onUndo={undo}
-      onChoose={(topic) => {
-        if (chosen) return;
-        playChoose();
-        setChosen(topic);
-      }}
-      onChange={(index, topic) => {
-        playChoose();
-        revise(winners.map((original, i) => (i === index ? topic : original)));
-      }}
-    >
-      {bar}
-    </DuelTable>
+    <section className="duel-stage">
+      <div className="duel-table">
+        {bar}
+        <h1 ref={title} tabIndex={-1}>
+          <span className="eyebrow">
+            Grupp {step + 1} av {total}
+          </span>
+          Vad väcker ditt intresse?
+        </h1>
+        <p className="duel-intro">
+          Spara valfria kort eller hoppa över gruppen. Du röstar efter sista gruppen.
+        </p>
+        <div className="duel-progress" aria-hidden>
+          {Array.from({ length: total }, (_, i) => (
+            <i key={i} className={i <= step ? 'filled' : ''} />
+          ))}
+        </div>
+        <div className="duel-grid" key={step}>
+          {cards.map((t) => {
+            const selected = saved.includes(t.id);
+            return (
+              <button
+                key={t.id}
+                type="button"
+                className="duel-option"
+                aria-pressed={selected}
+                onClick={() => toggle(t.id)}
+              >
+                <TopicArt id={t.id} />
+                <strong>{t.title}</strong>
+                <span className="pick">
+                  {selected ? <Check aria-hidden size={18} /> : <Plus aria-hidden size={18} />}
+                  {selected ? 'Sparat' : 'Spara'}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+        <div className="duel-tools row">
+          <button className="text-button" disabled={!step} onClick={() => setStep(step - 1)}>
+            <ArrowLeft size={17} aria-hidden />
+            Tillbaka
+          </button>
+          <span role="status">
+            {saved.length} {saved.length === 1 ? 'sparat' : 'sparade'}
+          </span>
+          <button
+            className="btn"
+            onClick={() => {
+              playTurn();
+              setStep(step + 1);
+            }}
+          >
+            {step === total - 1 ? 'Till röstning' : picked ? 'Nästa grupp' : 'Hoppa över'}
+            <ArrowRight size={18} aria-hidden />
+          </button>
+        </div>
+      </div>
+    </section>
   );
 }
