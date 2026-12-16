@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, KeyRound, LockKeyhole, RefreshCw, ShieldCheck } from 'lucide-react';
 import { DEFAULT_TOPICS } from '../data/topics';
 import { ROLES } from '../data/roles';
-import { SCENARIOS } from '../data/scenarios';
+import { reportedQuestions } from '../data/scenarios';
 import { getCandidate } from '../data/candidates';
 import { rankReadings } from '../lib/readings';
 import { Reference } from './ArticleLinks';
@@ -133,36 +133,46 @@ function Results({ report }: { report: AdminReport }) {
       </section>
       <details className="panel">
         <summary>Läsförslag per ämne · alla röster</summary>
-        <p>Här ingår även små grupper. Därför kan förslagen skilja sig från Insikter.
-          Poäng för dialog (50), kliniska vinklar (30) och redaktionell bedömning (20)
-          påverkar bara artikeln inom ämnet.</p>
-        {DEFAULT_TOPICS.filter(t => report.topics[t.id].votes > 0)
-          .sort((a,b) => report.topics[b.id].votes - report.topics[a.id].votes)
-          .map(t => {
+        <p>
+          Här ingår även små grupper. Därför kan förslagen skilja sig från Insikter. Poäng för dialog (30),
+          kliniska vinklar (50) och redaktionell bedömning (20) påverkar bara artikeln inom ämnet.
+        </p>
+        {DEFAULT_TOPICS.filter((t) => report.topics[t.id].votes > 0)
+          .sort((a, b) => report.topics[b.id].votes - report.topics[a.id].votes)
+          .map((t) => {
             const best = rankReadings(t.id, report)[0];
-            return <div key={t.id}>
-              <h3>{t.title} · {report.topics[t.id].votes} röster</h3>
-              <Reference study={best.study} label={best.study.focus} />
-              <p className="small">Dialog {best.dialogue.toFixed(1)} · Kliniska vinklar {best.angles.toFixed(1)} · Redaktion {best.editorial}</p>
-            </div>;
+            return (
+              <div key={t.id}>
+                <h3>
+                  {t.title} · {report.topics[t.id].votes} röster
+                </h3>
+                <Reference study={best.study} label={best.study.focus} />
+                <p className="small">
+                  Dialog {best.dialogue.toFixed(1)} · Kliniska vinklar {best.angles.toFixed(1)} · Redaktion{' '}
+                  {best.editorial}
+                </p>
+              </div>
+            );
           })}
       </details>
       <section className="panel admin-angles">
         <h2>Kliniska vinklar</h2>
         <p>
           {report.direct
-            ? report.direct + ' direkta svar. Frågorna påverkar inte ämnesrösterna.'
+            ? report.direct +
+              ' svar med följdfrågor. Varje ämne har sin egen svarssumma. Äldre scenarier redovisas separat och påverkar inte artikelvalet.'
             : 'Inga direkta svar på följdfrågorna under perioden.'}
         </p>
         {report.direct > 0 &&
-          SCENARIOS.map((s) => (
+          reportedQuestions(report.angles).map((s) => (
             <details key={s.id}>
               <summary>{s.title}</summary>
               {s.options.map((option) => (
                 <div key={option.id}>
                   <Reference label={option.label} study={getCandidate(option.candidateId)} />
                   <strong>
-                    {report.angles[s.id]?.[option.id] ?? 0} av {report.direct}
+                    {report.angles[s.id]?.[option.id] ?? 0} av{' '}
+                    {Object.values(report.angles[s.id]).reduce((a, b) => a + b, 0)}
                   </strong>
                 </div>
               ))}

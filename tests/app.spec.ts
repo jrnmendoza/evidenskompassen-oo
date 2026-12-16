@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { test as base, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { DEFAULT_SYNC_CONFIG as config } from '../src/config';
-import { getCandidate, LEADS } from '../src/data/candidates';
+import { getCandidate, LEADS, CANDIDATE_ARTICLES } from '../src/data/candidates';
 import { WORKDAY_SCENES } from '../src/data/dialogueCampaign';
 import { startDay } from '../src/lib/workday';
 import { ROLES } from '../src/data/roles';
@@ -57,14 +57,24 @@ const test = base.extend<{
             apikey: config.supabaseAnonKey,
             authorization: 'Bearer ' + config.supabaseAnonKey,
             prefer: 'return=minimal',
-            'x-client-info': 'evidenskompassen/2',
+            'x-client-info': 'evidenskompassen/3',
           });
           const body = req.postDataJSON();
-          expect(Object.keys(body).sort()).toEqual(['created_at', ...(body.dialogue ? ['dialogue'] : []), 'id', 'role', 'scenarios', 'votes']);
+          expect(Object.keys(body).sort()).toEqual([
+            'created_at',
+            ...(body.dialogue ? ['dialogue'] : []),
+            'id',
+            'role',
+            'scenarios',
+            'votes',
+          ]);
           expect(body.id).toMatch(/^[a-f0-9-]{36}$/);
           expect(new Date(body.created_at).toISOString()).toBe(body.created_at);
           expect(Object.keys(body.votes).sort()).toEqual(DEFAULT_TOPICS.map((t) => t.id).sort());
-          expect(Object.values(body.votes).filter((v) => v !== 'skip')).toHaveLength(3);
+          const votes = Object.entries(body.votes).filter(([, v]) => v !== 'skip');
+          expect(votes.length).toBeGreaterThan(0);
+          expect(votes.length).toBeLessThanOrEqual(3);
+          expect(Object.keys(body.scenarios).sort()).toEqual(votes.map(([id]) => 'angle-' + id).sort());
           expect(
             Object.values(body.votes).every((v) => ['skip', 'whole_team', 'my_role'].includes(String(v))),
           ).toBe(true);
@@ -214,11 +224,17 @@ test('dialogue, branch references, undo, article return, direct questions and ma
       await checkPage(page);
       await page.getByRole('button', { name: /Visa i artikelbanken/ }).click();
       await expect(page.locator('.paper').first()).toContainText('PMID 39164036');
-      await expect(page.locator('article')).toHaveCount(6);
+      await expect(page.locator('article')).toHaveCount(8);
       await page.getByText('Spela', { exact: true }).click();
       await page.locator('.log-button').click();
       await expect(page.getByRole('dialog').locator('.own')).toHaveCount(2);
       await page.keyboard.press('Escape');
+    }
+    if (i === 0) {
+      await page.locator('.conversation summary').click();
+      await page.locator('.conversation').getByText('Blåskontroll vid höftfraktur').click();
+      await page.locator('.conversation').getByText(SCENARIOS[4].options[1].reply).click();
+      await expect(page.locator('.conversation a')).toHaveAttribute('href', /38831267/);
     }
     await expect(page.locator('.evidence h3')).toContainText('Relaterad forskning');
     await expect(page.locator('.evidence .row a')).toHaveAttribute('href', /pubmed.ncbi.nlm.nih.gov/);
@@ -236,7 +252,7 @@ test('dialogue, branch references, undo, article return, direct questions and ma
   for (let i = 0; i < 3; i++)
     await page
       .locator('.scenario-choice')
-      .nth(2 - i)
+      .filter({ hasText: SCENARIOS[i].options[2 - i].label })
       .click();
   await page.getByText('Spara mitt svar').click();
   await expect(page.locator('.thanks')).toContainText('Tack för din röst');
@@ -246,15 +262,15 @@ test('dialogue, branch references, undo, article return, direct questions and ma
   expect(backend.rows[0]).toMatchObject({
     role: 'op_ssk',
     scenarios: {
-      'scen-positioning': 'pos-ergo-materials',
-      'scen-fasting-prep': 'prep-ward-handover',
-      'scen-pediatric-team': 'ped-calm-hypothermia',
+      'angle-fasting-thirst-prep': '40688262',
+      'angle-positioning-safety': '21841719',
+      'angle-amputation-gabapentin': '41089633',
     },
   });
   const ids = backend.rows[0].dialogue as string[];
   expect(ids).toEqual([...new Set(ids)].sort());
-  expect(ids).toEqual(['28437261','32501251','34299991','35876723','38187220','38581363','39164036','41089633']);
-  expect(ids.length).toBeLessThanOrEqual(8);
+  expect(ids).toEqual(['28437261', '38187220', '38581363', '38831267', '41089633']);
+  expect(ids.length).toBeLessThanOrEqual(12);
   await page.locator('.chronicle summary').click();
   await expect(references).toHaveCount(4);
   await expect(references.last()).toHaveAttribute('href', /41089633/);
@@ -334,7 +350,7 @@ test('each scene in the material, supervision and follow-up route opens its own 
     if (i === 1) {
       await checkPage(page);
       await page.getByText('Återställ filter').click();
-      await expect(page.locator('.paper')).toHaveCount(87);
+      await expect(page.locator('.paper')).toHaveCount(CANDIDATE_ARTICLES.length);
       await expect(page.locator('.paper[data-featured]')).toHaveCount(0);
     }
     await page.getByText('Spela', { exact: true }).click();
@@ -395,7 +411,7 @@ test('eight duels cover 15 topics, scenario back preserves votes and keyboard sh
   for (let i = 0; i < 3; i++) {
     await expect(page.locator('.scenario-choice')).toHaveCount(3);
     if (!i) await checkPage(page);
-    await page.locator('.scenario-choice').nth(i).press('Enter');
+    await page.locator('.scenario-choice').filter({ hasText: SCENARIOS[i].options[i].label }).press('Enter');
   }
   expect(backend.posts).toBe(0);
   await page.getByText('Spara mitt svar').press('Enter');
@@ -404,9 +420,9 @@ test('eight duels cover 15 topics, scenario back preserves votes and keyboard sh
   expect(backend.rows[0]).toMatchObject({
     role: 'an_ssk',
     scenarios: {
-      'scen-positioning': 'pos-roles',
-      'scen-fasting-prep': 'prep-ward-handover',
-      'scen-pediatric-team': 'ped-workflow-team',
+      'angle-fasting-thirst-prep': '41257406',
+      'angle-positioning-safety': '21841719',
+      'angle-amputation-gabapentin': '41041431',
     },
   });
   await page.getByText('Till starten').click();
@@ -430,7 +446,7 @@ test('all nine clinical article buttons open the right paper without picking an 
   const options = page.locator('.scenario-option');
   const review = page.locator('.scenario-readings li');
   const backToGame = () => page.getByText('Spela', { exact: true }).click();
-  for (const [index, question] of SCENARIOS.entries()) {
+  for (const [index, question] of SCENARIOS.slice(0, 3).entries()) {
     await expect(options).toHaveCount(3);
     await expect(options.locator('.role-example')).toHaveCount(0);
     const examples = page.getByRole('button', { name: 'Visa exempel för alla alternativ' });
@@ -439,8 +455,8 @@ test('all nine clinical article buttons open the right paper without picking an 
     await page.getByRole('button', { name: 'Dölj exempel' }).click();
     await expect(options.locator('.role-example')).toHaveCount(0);
     await examples.click();
-    for (const [j, option] of question.options.entries()) {
-      const card = options.nth(j);
+    for (const option of question.options) {
+      const card = options.filter({ hasText: option.label });
       const study = getCandidate(option.candidateId);
       await expect(card).toContainText(option.label);
       await expect(card.locator('.role-example')).toContainText(option.examples.op_ssk);
@@ -453,13 +469,15 @@ test('all nine clinical article buttons open the right paper without picking an 
       await expect(card).toContainText(option.label);
       await expect(page.locator('.scenario-choice[aria-pressed=true]')).toHaveCount(0);
     }
-    await options.nth(index).locator('.scenario-choice').click();
+    await options.filter({ hasText: question.options[index].label }).locator('.scenario-choice').click();
   }
   await expect(review).toHaveCount(3);
   await checkPage(page);
   await page.getByText('Tillbaka', { exact: true }).click();
-  await expect(options.last().locator('.scenario-choice')).toHaveAttribute('aria-pressed', 'true');
-  await options.first().locator('.scenario-choice').click();
+  await expect(
+    options.filter({ hasText: SCENARIOS[2].options[2].label }).locator('.scenario-choice'),
+  ).toHaveAttribute('aria-pressed', 'true');
+  await options.filter({ hasText: SCENARIOS[2].options[0].label }).locator('.scenario-choice').click();
   const chosen = [SCENARIOS[0].options[0], SCENARIOS[1].options[1], SCENARIOS[2].options[0]];
   for (const [i, answer] of chosen.entries()) {
     await expect(review.nth(i)).toContainText(answer.label);
@@ -468,18 +486,15 @@ test('all nine clinical article buttons open the right paper without picking an 
       getCandidate(answer.candidateId).pubmedUrl,
     );
   }
-  await review.nth(1).locator('.companion button').click();
-  await expect(page.locator('.paper').first()).toContainText('PMID 29112028');
-  await backToGame();
   await review.nth(1).locator('.row button').click();
-  await expect(page.locator('.paper').first()).toContainText('PMID 22773891');
+  await expect(page.locator('.paper').first()).toContainText('PMID 21841719');
   await backToGame();
   await expect(page.locator('.scenario .vote-topic')).toHaveCount(3);
   expect(backend.posts).toBe(0);
   await page.getByText('Spara mitt svar').click();
   await expect(page.locator('.thanks')).toBeVisible();
   expect(backend.rows[0].scenarios).toEqual(
-    Object.fromEntries(SCENARIOS.map((q, i) => [q.id, chosen[i].id])),
+    Object.fromEntries(SCENARIOS.slice(0, 3).map((q, i) => [q.id, chosen[i].id])),
   );
   await expect(review).toHaveCount(3);
   for (const [i, answer] of chosen.entries()) {
@@ -490,7 +505,7 @@ test('all nine clinical article buttons open the right paper without picking an 
     );
   }
   await review.last().locator('.row button').click();
-  await expect(page.locator('.paper').first()).toContainText('PMID 41612559');
+  await expect(page.locator('.paper').first()).toContainText('PMID 41089633');
   await backToGame();
   await expect(page.locator('.thanks')).toBeVisible();
   expect(backend.posts).toBe(1);
@@ -511,18 +526,18 @@ test('separate example data, cross-role filters, library search and archive', as
   await page.locator('.compare > details > summary').first().click();
   await page.locator('.angles summary').first().click();
   await expect(page.locator('.angles details').first().locator('a')).toHaveCount(3);
-  await expect(page.locator('.angles a').first()).toHaveAttribute('href', /38888365/);
+  await expect(page.locator('.angles a').first()).toHaveAttribute('href', /33314605/);
   await checkPage(page);
   await page.getByText(/Visa riktiga svar/).click();
   await expect(page.locator('.empty')).toBeVisible();
   await page.getByText('Artiklar', { exact: true }).click();
-  await expect(page.locator('.paper')).toHaveCount(87);
+  await expect(page.locator('.paper')).toHaveCount(CANDIDATE_ARTICLES.length);
   await page.getByRole('searchbox').fill('39164036');
   await expect(page.locator('.paper')).toHaveCount(1);
   await checkPage(page);
   await page.getByText('Återställ filter').click();
   await page.getByLabel('Svenska studier').check();
-  await expect(page.locator('.paper')).toHaveCount(18);
+  await expect(page.locator('.paper')).toHaveCount(21);
   await page.getByText(/Diskuterade \(/).click();
   await expect(page.locator('.paper')).toHaveCount(8);
   await checkPage(page);
@@ -540,9 +555,9 @@ test('CSV contains visible aggregates only and ignores old local records', async
   await page.getByText('Insikter', { exact: true }).click();
   await expect(page.locator('.source')).toContainText('36 mottagna svar');
   await expect(page.getByLabel(/som JSON/)).toHaveCount(0);
-  await expect(page.locator('.top-topics .reading > a').first()).toHaveAttribute('href', /39164036/);
+  await expect(page.locator('.top-topics .reading > a').first()).toHaveAttribute('href', /21841719/);
   await page.locator('.top-topics .reading summary').first().click();
-  await expect(page.locator('.top-topics .reading').first()).toContainText('Dialog 34.4 av 50');
+  await expect(page.locator('.top-topics .reading').first()).toContainText('Dialog 20.6 av 30');
   await expect(page.getByText('Äldre röster ingår', { exact: false })).toBeVisible();
   await expect(page.locator('.meeting li')).toHaveCount(6);
   const csvDownload = page.waitForEvent('download');
@@ -553,7 +568,7 @@ test('CSV contains visible aggregates only and ignores old local records', async
   expect(csv).not.toContain('existing');
   await page.locator('.top-topics .reading button').first().click();
   await expect(page.locator('.paper').first()).toContainText('Läsförslag från Insikter');
-  await expect(page.locator('.paper').first()).toContainText('39164036');
+  await expect(page.locator('.paper').first()).toContainText('21841719');
 });
 
 test('keyboard focus and storage fallback when the network is unavailable', async ({ page, browserName }) => {
@@ -607,7 +622,7 @@ test('keyboard focus and storage fallback when the network is unavailable', asyn
   }
   await page.locator('.vote-options button').first().press('Space');
   await page.locator('.vote-actions .primary').press('Enter');
-  for (let i = 0; i < 3; i++) await page.locator('.scenario-choice').first().press('Enter');
+  await page.locator('.scenario-choice').first().press('Enter');
   await page.getByText('Spara mitt svar').press('Enter');
   await expect(page.locator('.thanks h1')).toHaveText('Sparat på den här enheten');
   await page.reload();
@@ -1000,13 +1015,109 @@ test('blink layers follow the portrait and head motion follows the speaker only 
 
 test('article preferences stay within topic and fall back to all 15 editorial leads', () => {
   for (const topic of DEFAULT_TOPICS) {
-    expect(rankReadings(topic.id, {angles:{}})[0].study.pmid).toBe(LEADS[topic.id]);
-    expect(rankReadings(topic.id, SAMPLE_REPORT).every(r=>r.study.topicId===topic.id)).toBe(true);
+    expect(rankReadings(topic.id, { angles: {} })[0].study.pmid).toBe(LEADS[topic.id]);
+    expect(rankReadings(topic.id, SAMPLE_REPORT).every((r) => r.study.topicId === topic.id)).toBe(true);
   }
-  const angles = { 'scen-positioning': {'pos-roles':30,'pos-nerve-skin':3,'pos-ergo-materials':3} };
-  const top = rankReadings('positioning-safety',{angles})[0];
-  expect(top.study.pmid).toBe('38888365');
-  expect(top.angles).toBe(25);
-  expect(rankReadings('positioning-safety',{angles,dialogue:{'39164036':{chosen:9,total:12}}})[0].study.pmid).toBe('39164036');
-  expect(rankReadings('workflow-roles',SAMPLE_REPORT)[0].study.pmid).toBe('38922824');
+  expect(SCENARIOS.map((q) => q.topicId)).toEqual(DEFAULT_TOPICS.map((t) => t.id));
+  for (const q of SCENARIOS) {
+    expect(q.options).toHaveLength(3);
+    expect(new Set(q.options.map((o) => o.id)).size).toBe(3);
+    expect(rankReadings(q.topicId, { angles: {} })).toHaveLength(3);
+    for (const option of q.options) {
+      const article = getCandidate(option.candidateId);
+      expect(article.topicId).toBe(q.topicId);
+      expect(article.pmid).toBe(option.id);
+      const angles = { [q.id]: Object.fromEntries(q.options.map((o) => [o.id, o === option ? 24 : 3])) };
+      const best = rankReadings(q.topicId, { angles })[0];
+      expect(best.study.pmid).toBe(option.id);
+      expect(best.angles).toBe(40);
+      const dialogue = { [option.id]: { chosen: 27, total: 30 } };
+      expect(rankReadings(q.topicId, { angles: {}, dialogue })[0].study.pmid).toBe(option.id);
+    }
+  }
+  expect(
+    rankReadings('positioning-safety', { angles: {}, dialogue: { '39164036': { chosen: 27, total: 30 } } })[0]
+      .study.pmid,
+  ).toBe('33314605');
+});
+
+test('changing two votes replaces obsolete angles before submission', async ({ page, backend }) => {
+  await page.goto('/');
+  await page.locator('.role-card').last().click();
+  await page.locator('.modes button').last().click();
+  for (let n = 0; n < 8; n++) await page.locator('.duel-option').first().click();
+  const pick = (n: number) => page.locator('.vote-row').nth(n).locator('button').first().click();
+  const next = () => page.locator('.vote-actions .primary').click();
+  await pick(4);
+  await pick(12);
+  await next();
+  await page.locator('.scenario-choice').first().click();
+  for (let n = 0; n < 2; n++) await page.getByText('Tillbaka', { exact: true }).click();
+  await pick(4);
+  await pick(14);
+  await next();
+  for (const n of [12, 14]) {
+    await expect(page.locator('.scenario h1')).toContainText(DEFAULT_TOPICS[n].title);
+    await page.locator('.scenario-choice').last().click();
+  }
+  await expect(page.locator('.scenario-readings li')).toHaveCount(2);
+  await page.getByText('Spara mitt svar').click();
+  await expect(page.locator('.thanks')).toBeVisible();
+  expect(Object.keys(backend.rows[0].scenarios as object)).toEqual([SCENARIOS[12].id, SCENARIOS[14].id]);
+});
+
+test('all 45 optional dialogue replies lead to their own paper without voting', async ({ page, backend }) => {
+  test.setTimeout(120000);
+  await page.goto('/');
+  await page.locator('.role-card').first().click();
+  await page.locator('.modes button').first().click();
+  const panel = page.locator('.conversation');
+  const seen = new Set<string>();
+  for (let scene = 1; scene <= 4; scene++) {
+    for (let i = 0; i < 18; i++) {
+      await page.locator('.continue, .choice, .conversation').first().waitFor();
+      if (await panel.count()) break;
+      await page.locator('.continue, .choice').first().click();
+    }
+    await panel.locator('summary').click();
+    for (const q of SCENARIOS.filter((q) => q.scene === scene)) {
+      await panel.getByText(q.title, { exact: true }).click();
+      for (const o of q.options) {
+        await panel.getByRole('button', { name: o.reply, exact: true }).click();
+        await expect(panel.locator('a')).toHaveAttribute('href', getCandidate(o.candidateId).pubmedUrl);
+        seen.add(o.id);
+      }
+    }
+    await panel.getByText('Ta bort svaret').click();
+    await expect(panel.locator('a')).toHaveCount(0);
+    await page.locator('.next-turn .primary').click();
+  }
+  expect(seen.size).toBe(45);
+  expect(backend.posts).toBe(0);
+});
+
+test('all 15 ballots show exactly their three linked readings', async ({ page, backend }) => {
+  test.setTimeout(150000);
+  await page.goto('/');
+  await page.locator('.role-card').nth(1).click();
+  await page.locator('.modes button').last().click();
+  for (let n = 0; n < 8; n++) await page.locator('.duel-option').first().click();
+  for (const [i, q] of SCENARIOS.entries()) {
+    const pick = () => page.locator('.vote-row').nth(i).locator('button').first().click();
+    await pick();
+    await page.locator('.vote-actions .primary').click();
+    await expect(page.locator('.scenario h1')).toContainText(q.title);
+    for (const o of q.options) {
+      const option = page.locator('.scenario-option').filter({ hasText: o.label });
+      await option.locator('.scenario-paper').click();
+      await expect(page.locator('.paper[data-featured] a').first()).toHaveAttribute(
+        'href',
+        getCandidate(o.candidateId).pubmedUrl,
+      );
+      await page.getByText('Spela', { exact: true }).click();
+    }
+    await page.getByText('Tillbaka', { exact: true }).click();
+    await pick();
+  }
+  expect(backend.posts).toBe(0);
 });

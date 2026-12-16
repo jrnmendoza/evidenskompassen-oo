@@ -4,9 +4,9 @@ En mobilanpassad app för att välja ämnen till två Journal Club-träffar per 
 
 ## Användning
 
-- **Spela**. Välj yrkesroll och följ fyra vägval i En dag på OO · Dialog, eller jämför alla 15 ämnen i åtta dueller. Båda sätten börjar med noll valda ämnen och ger upp till tre röster. Båda visar samma lista med 15 ämnen och tre frågor om kliniska vinklar. Endast dina uttryckliga val i slutet räknas. Granska svaren innan du sparar.
+- **Spela**. Välj yrkesroll och följ fyra vägval i En dag på OO · Dialog, eller jämför alla 15 ämnen i åtta dueller. Båda sätten börjar med noll valda ämnen och ger upp till tre röster. Båda visar samma lista med 15 ämnen och en klinisk fråga per valt ämne. Endast dina uttryckliga val i slutet räknas. Granska svaren innan du sparar.
 - **Insikter**. Se antal röster och andelar per yrkesgrupp, hitta diskussionsfrågor och öppna artiklar i PubMed. Exempeldata visas separat och ingår aldrig i exporterna.
-- **Artiklar**. Sök lokalt bland 87 kandidatartiklar och åtta tidigare diskuterade artiklar. Du kan öppna fliken under en runda och sedan återgå via Spela. En omladdning avslutar den pågående rundan.
+- **Artiklar**. Sök lokalt bland 103 kandidatartiklar och åtta tidigare diskuterade artiklar. Du kan öppna fliken under en runda och sedan återgå via Spela. En omladdning avslutar den pågående rundan.
 
 ## En dag på OO · Dialog
 
@@ -22,14 +22,14 @@ Välj ett av två illustrerade ämnen genom att trycka på kortet eller använda
 
 ## Kliniska vinklar
 
-Alla ser samma tre avslutande frågor och svarsalternativ. Välj **Visa exempel för alla alternativ** om du vill se ett exempel per svar utifrån din yrkesroll. Det finns en **Artikel**-knapp bredvid varje svar. Knappen öppnar en artikel i artikelbanken. Välj **Spela** för att gå tillbaka till samma fråga. För att välja ett svar trycker du på själva alternativet. Läsförslagen för dina tre svar finns också på granskningssidan och i bekräftelsen efter att du har sparat.
+Du får en följdfråga per valt ämne med tre alternativ i blandad ordning. Ändrar du dina ämnesval tas inaktuella svar bort. Välj **Visa exempel för alla alternativ** om du vill se ett exempel per svar utifrån din yrkesroll. Det finns en **Artikel**-knapp bredvid varje svar. Knappen öppnar en artikel i artikelbanken. Välj **Spela** för att gå tillbaka till samma fråga. För att välja ett svar trycker du på själva alternativet. Läsförslagen för dina svar finns också på granskningssidan och i bekräftelsen efter att du har sparat.
 
 ## Artikelurval från 16 december 2026
 
-Ämnesrösterna avgör fortfarande vilka ämnen som går vidare. Inom varje ämne rangordnas artiklar för sig. Alla redovisade svar under terminen bidrar oavsett vilka ämnen deltagaren röstat på.
+Ämnesrösterna avgör fortfarande vilka ämnen som går vidare. Inom varje ämne rangordnas artiklar för sig. [De 45 huvudartiklarna](docs/huvudartiklar.md) är de enda som kan vinna. Efter varje scen kan alla roller välja **Prata vidare med kollegan**. Ett frivilligt svar per scen bidrar tillsammans med ordinarie vägval som motsvarar huvudartiklar. Samma artikel räknas en gång per svar. Kliniska vinklar räknas bara för valda ämnen.
 
-- Dialog ger upp till 50 poäng per artikel, proportionellt mot andelen avslutade och inskickade dialogrundor med artikeln bland sina vägval. Bara roller som kan få artikeln ingår i nämnaren. I den publika rapporten krävs minst tre med artikeln och tre utan, samt minst tre svar från varje yrkesgrupp totalt.
-- Kliniska vinklar ger upp till 30 poäng utifrån andelen för det länkade svarsalternativet i respektive fråga. Endast direkta svar räknas. Alla tre alternativen behöver minst tre svar för att synas offentligt.
+- Dialog ger upp till 30 poäng per artikel, proportionellt mot andelen avslutade och inskickade dialogrundor med artikeln bland sina vägval. Bara roller som kan få artikeln ingår i nämnaren. I den publika rapporten krävs minst tre med artikeln och tre utan, samt minst tre svar från varje yrkesgrupp totalt.
+- Kliniska vinklar ger upp till 50 poäng utifrån andelen för det länkade svarsalternativet i respektive fråga. Endast direkta svar räknas. Alla tre alternativen behöver minst tre svar för att synas offentligt.
 - Redaktionellt ges 10 poäng för grundförslaget, 5 för systematisk översikt, metaanalys eller randomiserad studie och 5 för relevans för alla yrken. Detta är en förenklad urvalsregel. Granska alltid studiens kvalitet och överförbarhet i gruppen.
 - Dolda eller saknade uppgifter ger inga poäng. Vid lika resultat prioriteras grundförslaget, sedan utgivningsår och lägst PMID. Utan underlag blir grundförslaget kvar. Admin använder även små grupper och kan därför visa andra läsförslag.
 
@@ -47,7 +47,7 @@ Jämför [frågorna och artiklarna för varje vägval](docs/artikelurval.md). Ro
 
 Rollbeskrivningarna utgår från [operationssjukvård](https://swenurse.se/publikationer/kompetensbeskrivning-for-sjukskoterskor-inom-operationssjukvard), [anestesisjukvård](https://aniva.se/wp-content/uploads/2021/01/Kompetensbeskrivning-Anestesi.pdf#page=7) och [Region Skånes beskrivning av undersköterskans arbete på OO i Malmö, C337617](https://www.skane.se/jobb-och-utbildning/lediga-jobb/id/?assign=d37744ef-c3cd-48a2-a4a2-608c2e773762&parentQueryReferer=true). Exemplen är fiktiva. Stäm av handlingarna med alla tre yrkesgrupperna och följ lokal arbetsfördelning och aktuella PM.
 
-De 15 ämnena, tre frågorna och nio svaren har samma id som tidigare. Frågor har avgränsats och exemplen kan påverka hur deltagarna svarar. Tolka därför förändringar över tid med försiktighet. Uppdateringen kräver ingen ändring av Supabase, tabeller, rapporter eller tidigare röster.
+De 15 ämnena behåller sina id:n. Äldre direkta följdsvar redovisas under sina ursprungliga frågor utan poäng i den nya rankningen.
 
 ## Tolkning av svaren
 
@@ -58,7 +58,7 @@ Rapporten gäller den aktuella insamlingsperioden i svensk tid. December–maj r
 - I den offentliga vyn visas före tre svar per yrkesgrupp enbart det sammanlagda antalet svar. Varje ämne kräver minst tre val och tre avståenden. Rollfördelning kräver detsamma per roll. Mellan egen roll och team visas fördelningen först vid minst tre av varje. För följdfrågorna krävs minst tre per alternativ.
 - Dolda ämnen kan vara populära. Tolka förslagen som preliminära och be teamet bekräfta dem. Vid lika antal röster avgör det oavrundade snittet av de tre rollernas andelar endast om alla jämförda ämnen har synliga rollandelar. Alla delade placeringar vid gränsen för de två träffarna lyfts till en separat omröstning.
 - Gemensamt intresse kräver minst en tredjedel i varje grupp. Särskilt intresse kräver minst 25 procentenheters försprång framför nästa grupp. Det är gränser för planering, utan statistisk signifikansprövning.
-- CSV innehåller bara redovisade ämnen. Utskriftsvyn ger ett mötesunderlag. [Urvalet av huvudartiklar](docs/artikelurval.md) är avsett för kritisk granskning. Förslag till ändrade rutiner går till ansvariga enligt lokala arbetssätt.
+- CSV innehåller bara redovisade ämnen. Utskriftsvyn ger ett mötesunderlag. [Urvalet av huvudartiklar](docs/huvudartiklar.md) är avsett för kritisk granskning. Förslag till ändrade rutiner går till ansvariga enligt lokala arbetssätt.
 
 ## Admin
 
@@ -89,7 +89,7 @@ npm test
 
 ## Data och publicering
 
-Klienten skickar de fem ursprungliga fälten `id, role, votes, scenarios, created_at` till `public.jc_responses` med `Prefer: return=minimal`. Versionsmarkören `x-client-info: evidenskompassen/2` skiljer direkta följdsvar från äldre svar. Den verifierar ingen identitet. I dialogläget skickas även fältet `dialogue` med högst åtta unika, sorterade PMID från båda besluten per scen. De kan indirekt avslöja vägval. Kompletterande artiklar, lokala mätare och fritext skickas inte. Rapporten läses via `GET /rest/v1/rpc/jc_summary`. Den har ingen radgräns för underlaget och tar inga filter. Begränsningarna minskar insyn i enskilda svar men ger ingen garanti mot återidentifiering eller upprepade inlämningar. En databasadministratör kan läsa originalrader.
+Klienten skickar de fem ursprungliga fälten `id, role, votes, scenarios, created_at` till `public.jc_responses` med `Prefer: return=minimal`. Versionsmarkören `x-client-info: evidenskompassen/3` kräver exakt en giltig artikel per valt ämne och tillåter högst tolv olika huvudartiklar som dialogval. Äldre klienter kan fortsätta skicka version 2. Den verifierar ingen identitet. I dialogläget skickas även fältet `dialogue` med unika, sorterade PMID från spelet och frivilliga samtal. De kan indirekt avslöja vägval. Kompletterande artiklar, lokala mätare och fritext skickas inte. Rapporten läses via `GET /rest/v1/rpc/jc_summary`. Den har ingen radgräns för underlaget och tar inga filter. Begränsningarna minskar insyn i enskilda svar men ger ingen garanti mot återidentifiering eller upprepade inlämningar. En databasadministratör kan läsa originalrader.
 
 Vid utebliven bekräftelse sparas om möjligt en kopia i `oo_jc_submissions_v1`. I kvittot kan man försöka igen med samma id så att samma svar högst kan registreras en gång. Lokala kopior kan ligga kvar på en delad enhet. `oo_jc_pending_v2` markerar obekräftade försök. Inga gamla svar skickas om automatiskt eller läggs till i rapporten. Den publicerade appen använder alltid Supabase enligt `src/config.ts`.
 
@@ -98,5 +98,5 @@ Vid utebliven bekräftelse sparas om möjligt en kopia i `oo_jc_submissions_v1`.
 1. **Endast ny installation** – kör [grundschemat](docs/supabase-schema.sql). Befintlig installation behåller tabell, id:n och alla svar.
 2. Kör [01-summary.sql](docs/01-summary.sql) i rätt Supabase-projekt. Kontrollera antal och sammanställning. Håll `jc_internal` utanför de scheman som exponeras av Data API.
 3. Kör [02-private.sql](docs/02-private.sql). Verifiera nekad radläsning, fungerande sammanställning, oförändrade befintliga svar och behörighet för nya inskick. Äldre klienter kan fortfarande skicka giltiga svar men måste laddas om för att se Insikter. Vid återställning behöver klienten behålla det nya rapportanropet.
-4. Kör [03-admin.sql](docs/03-admin.sql) och därefter [04-article-interest.sql](docs/04-article-interest.sql) före publicering. Kör 04 igen om rapportfunktionerna installerats om.
+4. Kör [03-admin.sql](docs/03-admin.sql) och därefter [04-article-interest.sql](docs/04-article-interest.sql) och [05-adaptive-readings.sql](docs/05-adaptive-readings.sql) före publicering. På en befintlig installation med 04 räcker det att köra 05.
 5. En push till `main` publicerar via [GitHub Actions](.github/workflows/deploy.yml) på [GitHub Pages](https://jrnmendoza.github.io/evidenskompassen-oo/). Verifiera att den nya klienten hämtar `jc_summary` och att rätt antal visas.

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { ArrowRight, BookOpen, ExternalLink, Users, Search } from 'lucide-react';
+import { getCandidatesForTopic } from '../data/candidates';
 import { rankReadings, type ReadingData } from '../lib/readings';
 import { ROLE_MAP, ROLES } from '../data/roles';
 import { byVotes, planMeetings, type TopicAggregate } from '../lib/analytics';
@@ -33,7 +34,8 @@ function Reading({ row, data, onArticles }: Omit<ReportProps, 'rows'> & { row: T
   if (!best) return null;
   const { study } = best;
   const pair = comparison[row.topic.id];
-  const other = studies.find((c) => c.study.pmid === pair?.[0] && c.study !== study)?.study;
+  const bank = getCandidatesForTopic(row.topic.id);
+  const other = bank.find((c) => c.pmid === pair?.[0] && c !== study) ?? studies[1]?.study;
   const hasInput = studies.some((s) => s.dialogue || s.angles);
   return (
     <div className="reading">
@@ -50,11 +52,15 @@ function Reading({ row, data, onArticles }: Omit<ReportProps, 'rows'> & { row: T
       </a>
       <details>
         <summary>Varför denna artikel?</summary>
-        <p>{hasInput
-          ? 'Högst poäng inom ämnet utifrån synliga svar och redaktionell bedömning.'
-          : 'Förvalt läsförslag. Det finns ännu inget synligt underlag för artikelvalet i detta ämne.'}</p>
-        <p>Dialog {best.dialogue.toFixed(1)} av 50 · Kliniska vinklar {best.angles.toFixed(1)} av 30 ·
-          Redaktionell bedömning {best.editorial} av 20</p>
+        <p>
+          {hasInput
+            ? 'Högst poäng inom ämnet utifrån synliga svar och redaktionell bedömning.'
+            : 'Förvalt läsförslag. Det finns ännu inget synligt underlag för artikelvalet i detta ämne.'}
+        </p>
+        <p>
+          Dialog {best.dialogue.toFixed(1)} av 30 · Kliniska vinklar {best.angles.toFixed(1)} av 50 ·
+          Redaktionell bedömning {best.editorial} av 20
+        </p>
         <p className="small">Dolda eller saknade svar ger inga poäng. Läs mer under Så räknar vi.</p>
       </details>
       <details>
@@ -63,12 +69,13 @@ function Reading({ row, data, onArticles }: Omit<ReportProps, 'rows'> & { row: T
         <p>{study.discussionPrompt}</p>
         {other && (
           <a href={other.pubmedUrl} target="_blank" rel="noopener noreferrer">
-            Fördjupning · {pair[1]} ({other.year}) <ExternalLink size={14} aria-hidden />
+            Fördjupning · {other.pmid === pair?.[0] ? pair[1] : (other.focus ?? other.studyType)} (
+            {other.year}) <ExternalLink size={14} aria-hidden />
           </a>
         )}
       </details>
       <button className="text-button" onClick={() => onArticles(row.topic.id, study.pmid)}>
-        Alla {studies.length} artiklar<span className="sr"> om {row.topic.title}</span>
+        Alla {bank.length} artiklar<span className="sr"> om {row.topic.title}</span>
         <ArrowRight size={16} aria-hidden />
       </button>
     </div>

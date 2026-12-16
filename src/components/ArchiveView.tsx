@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { BookOpen, ExternalLink, MessageCircle, RotateCcw } from 'lucide-react';
+import { eligibleIds } from '../data/scenarios';
 import { PAST_ARTICLES } from '../data/articles';
 import { CANDIDATE_ARTICLES, LEADS, getCandidatesForTopic } from '../data/candidates';
 import { PILLAR_LABELS, ROLE_MAP, ROLES } from '../data/roles';
@@ -10,7 +11,15 @@ import '../styles/archive.css';
 const topicById = new Map(DEFAULT_TOPICS.map((topic) => [topic.id, topic]));
 type Article = CandidateArticle | PastArticle;
 
-function Paper({ article, featured = false, fromReport }: { article: Article; featured?: boolean; fromReport?: boolean }) {
+function Paper({
+  article,
+  featured = false,
+  fromReport,
+}: {
+  article: Article;
+  featured?: boolean;
+  fromReport?: boolean;
+}) {
   const candidate = 'pmid' in article;
   return (
     <article className="paper card" data-featured={featured || undefined}>
@@ -19,10 +28,14 @@ function Paper({ article, featured = false, fromReport }: { article: Article; fe
           {candidate ? (
             <>
               {featured
-                ? (fromReport ? 'Läsförslag från Insikter · ' : 'Från ditt vägval · ')
+                ? fromReport
+                  ? 'Läsförslag från Insikter · '
+                  : 'Från ditt vägval · '
                 : LEADS[article.topicId] === article.pmid
                   ? 'Grundförslag · '
-                  : ''}
+                  : eligibleIds.has(article.pmid)
+                    ? 'Huvudartikel · '
+                    : 'Bakgrund / fördjupning · '}
               {article.focus ?? topicById.get(article.topicId)?.title}
             </>
           ) : (
@@ -160,9 +173,9 @@ export default function ArchiveView({
         </div>
       </div>
       <p className="small">
-        ”Grundförslag” visar det redaktionella urvalet. I Insikter påverkar även gruppens svar läsförslaget. Övriga artiklar ger andra
-        perspektiv. Yrkesrollerna visar vem artikeln kan vara relevant för. Vilka som deltog framgår av
-        studien. Följ gällande PM i det kliniska arbetet.
+        ”Grundförslag” visar det redaktionella urvalet. I Insikter påverkar även gruppens svar läsförslaget.
+        Grundförslaget och två andra huvudartiklar per ämne kan väljas. Yrkesrollerna visar vem artikeln kan
+        vara relevant för. Vilka som deltog framgår av studien. Följ gällande PM i det kliniska arbetet.
       </p>
       {featured && <Paper article={featured} fromReport={fromReport} featured />}
       <div className="panel filters">

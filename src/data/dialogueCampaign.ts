@@ -93,6 +93,7 @@ export interface DialogueState {
   balance: WorkdayBalance;
   flags: Record<string, boolean>;
   sceneOutcomes: Record<string, DialogueTurn2Choice>;
+  conversations?: Record<string, string | undefined>;
 }
 
 export const INITIAL_WORKDAY_BALANCE: WorkdayBalance = {

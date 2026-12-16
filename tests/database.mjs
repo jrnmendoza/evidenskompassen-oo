@@ -1,5 +1,5 @@
 import { WORKDAY_SCENES } from '../src/data/dialogueCampaign.ts';
-import { SCENARIOS } from '../src/data/scenarios.ts';
+import { SCENARIOS as adaptive, LEGACY_SCENARIOS as SCENARIOS } from '../src/data/scenarios.ts';
 import { DEFAULT_TOPICS } from '../src/data/topics.ts';
 import { PGlite } from '@electric-sql/pglite';
 import fs from 'node:fs';
@@ -150,36 +150,91 @@ try {
   const migrate = () => exec(file('docs/04-article-interest.sql'));
   await migrate();
   await migrate();
-  assert.deepEqual(await q('select id,role,votes,scenarios,created_at from public.jc_responses order by id'), all);
+  assert.deepEqual(
+    await q('select id,role,votes,scenarios,created_at from public.jc_responses order by id'),
+    all,
+  );
   for (const role of roles) {
-    const expected = new Set(WORKDAY_SCENES.flatMap(s =>
-      s.getTurn1Choices({role,flags:{}}).flatMap(a => a.followUpChoices()
-        .flatMap(b => [b.firstArticleId.slice(5),b.candidateId.slice(5)]))));
-    const [row] = await q('select jc_internal.dialogue_options($1) as ids',[role]);
+    const expected = new Set(
+      WORKDAY_SCENES.flatMap((s) =>
+        s
+          .getTurn1Choices({ role, flags: {} })
+          .flatMap((a) =>
+            a.followUpChoices().flatMap((b) => [b.firstArticleId.slice(5), b.candidateId.slice(5)]),
+          ),
+      ),
+    );
+    const [row] = await q('select jc_internal.dialogue_options($1) as ids', [role]);
     assert.deepEqual(row.ids.sort(), [...expected].sort());
   }
   await exec('set role anon');
-  assert.deepEqual(await report(), {...updated,dialogue:{}});
-  assert.deepEqual(await adminReport(), {...admin,dialogue:{}});
-  await assert.rejects(adminReport('bad'), {code:'PT403'});
-  await assert.rejects(q('select jc_internal.dialogue_totals(current_date,true)'), {code:'42501'});
-  await assert.rejects(q('select dialogue from public.jc_responses'), {code:'42501'});
-  const send = (ids, role='op_ssk') => q(
-    'insert into public.jc_responses(id,role,votes,scenarios,dialogue) values($1,$2,$3,$4,$5)',
-    [randomUUID(),role,JSON.stringify(votes(1)),JSON.stringify(answers),ids]);
-  for (const ids of [[],['99999999'],['38600519','38600519'],['37303377'],[null]])
-    await assert.rejects(send(ids), {code:'23514'});
-  for(let i=0;i<3;i++) {
-    await send(['38600519','39164036']);
-    await send(['39164036'],'usk');
+  assert.deepEqual(await report(), { ...updated, dialogue: {} });
+  assert.deepEqual(await adminReport(), { ...admin, dialogue: {} });
+  await assert.rejects(adminReport('bad'), { code: 'PT403' });
+  await assert.rejects(q('select jc_internal.dialogue_totals(current_date,true)'), { code: '42501' });
+  await assert.rejects(q('select dialogue from public.jc_responses'), { code: '42501' });
+  const send = (ids, role = 'op_ssk') =>
+    q('insert into public.jc_responses(id,role,votes,scenarios,dialogue) values($1,$2,$3,$4,$5)', [
+      randomUUID(),
+      role,
+      JSON.stringify(votes(1)),
+      JSON.stringify(answers),
+      ids,
+    ]);
+  for (const ids of [[], ['99999999'], ['38600519', '38600519'], ['37303377'], [null]])
+    await assert.rejects(send(ids), { code: '23514' });
+  for (let i = 0; i < 3; i++) {
+    await send(['38600519', '39164036']);
+    await send(['39164036'], 'usk');
   }
-  assert.deepEqual((await report()).dialogue,{});
-  assert.deepEqual((await adminReport()).dialogue['38600519'],{chosen:3,total:3});
-  for(let i=0;i<3;i++) await send(['40767307']);
-  assert.deepEqual((await report()).dialogue['38600519'],{chosen:3,total:6});
-  assert.deepEqual((await report()).dialogue['39164036'],{chosen:6,total:9});
-  assert.deepEqual((await adminReport(adminKey,true)).dialogue,{});
-  assert.equal((await report()).total,updated.total+9);
+  assert.deepEqual((await report()).dialogue, {});
+  assert.deepEqual((await adminReport()).dialogue['38600519'], { chosen: 3, total: 3 });
+  for (let i = 0; i < 3; i++) await send(['40767307']);
+  assert.deepEqual((await report()).dialogue['38600519'], { chosen: 3, total: 6 });
+  assert.deepEqual((await report()).dialogue['39164036'], { chosen: 6, total: 9 });
+  assert.deepEqual((await adminReport(adminKey, true)).dialogue, {});
+  assert.equal((await report()).total, updated.total + 9);
+  await exec('reset role');
+  const snapshot = await q('select * from public.jc_responses order by id');
+  await exec(file('docs/05-adaptive-readings.sql'));
+  await exec(file('docs/05-adaptive-readings.sql'));
+  assert.deepEqual(await q('select * from public.jc_responses order by id'), snapshot);
+  const map = Object.fromEntries(adaptive.map((s) => [s.topicId, s.options.map((o) => o.id)]));
+  assert.deepEqual((await q('select jc_internal.reading_choices() as ids'))[0].ids, map);
+  await exec('set role anon');
+  await send(['38600519']);
+  await exec(`set request.headers = '{"x-client-info":"evidenskompassen/3"}'`);
+  await assert.rejects(add(votes(1), answers), { code: '23514' });
+  const one = { [adaptive[0].id]: adaptive[0].options[0].id };
+  await assert.rejects(add(votes(2), one), { code: '23514' });
+  await assert.rejects(add(votes(1), { ...one, [adaptive[1].id]: adaptive[1].options[0].id }), {
+    code: '23514',
+  });
+  await assert.rejects(add(votes(1), { [adaptive[0].id]: adaptive[1].options[0].id }), { code: '23514' });
+  await add(votes(2), { ...one, [adaptive[1].id]: adaptive[1].options[0].id });
+  await add(votes(3), Object.fromEntries(adaptive.slice(0, 3).map((s) => [s.id, s.options[0].id])));
+  const submit = (s, o, role, ids) =>
+    q('insert into public.jc_responses(id,role,votes,scenarios,dialogue) values($1,$2,$3,$4,$5)', [
+      randomUUID(),
+      role,
+      JSON.stringify({ ...votes(0), [s.topicId]: 'my_role' }),
+      JSON.stringify({ [s.id]: o.id }),
+      ids,
+    ]);
+  for (const ids of [['99999999'], ['33314605', '33314605'], ['39164036']])
+    await assert.rejects(submit(adaptive[0], adaptive[0].options[0], 'op_ssk', ids), { code: '23514' });
+  for (const s of adaptive)
+    for (const o of s.options) for (const role of roles) await submit(s, o, role, [o.id]);
+  const finalReport = await report();
+  for (const s of adaptive)
+    for (const o of s.options) {
+      assert(finalReport.angles[s.id][o.id] >= 3);
+      assert(finalReport.dialogue[o.id].chosen >= 3);
+    }
+  await assert.rejects(q('select * from public.jc_responses'), { code: '42501' });
+  await assert.rejects(adminReport('bad'), { code: 'PT403' });
+  assert.equal((await adminReport()).total, finalReport.total);
+  console.log('PASS all 45 adaptive answers in three roles', finalReport.total);
   console.log('PASS', updated.start, updated.end, updated.total, 'including all prior ballots');
 } catch (e) {
   console.error(e.message, e.position, e.where, e.actual, e.expected);

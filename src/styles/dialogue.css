@@ -118,3 +118,24 @@
     display: none;
   }
 }
+
+.conversation {
+  margin-block: 1rem;
+  padding: .85rem;
+  background: #eef7f4;
+  color: #173c38;
+  border-radius: 1rem;
+}
+.conversation summary { cursor: pointer; font-weight: 700; }
+.conversation p { margin-block: .75rem; }
+.conversation button[aria-pressed] {
+  background: white;
+  border: 1px solid #87aba5;
+  border-radius: .65rem;
+  color: #173c38;
+  padding: .7rem;
+  min-height: 44px;
+  text-align: left;
+}
+.conversation > button { display: block; width: 100%; margin-top: .5rem; }
+.conversation button[aria-pressed=true] { background: #125950; color: white; }

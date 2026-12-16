@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react';
-import { SCENARIOS } from '../data/scenarios';
+import { shuffled } from '../lib/shuffle';
+import { SCENARIOS, questionsFor } from '../data/scenarios';
 import { playChoose } from '../lib/sound';
 import { useStep } from '../lib/useStep';
 import { Ballot } from './Ballot';
@@ -22,6 +23,8 @@ export function FinalBallot({
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const { picks, setPicks, saving, save } = round;
   const title = useStep(question);
+  const [order] = useState(() => new Map(SCENARIOS.map((q) => [q.id, shuffled(q.options)])));
+  const questions = questionsFor(picks);
   return (
     <section className="narrow stack enter duel-ballot">
       {bar}
@@ -31,14 +34,24 @@ export function FinalBallot({
             Din röst inför nästa termin
           </h1>
           <p>
-            Alla yrkesgrupper röstar på samma 15 ämnen. Dina val i spelet ger inga röster. Sedan får du tre
-            frågor om vad du vill fördjupa dig i. Dialogval och kliniska svar hjälper oss välja artikel inom varje ämne.
+            Alla yrkesgrupper röstar på samma 15 ämnen. Dina val i spelet ger inga röster. Du får en
+            följdfråga per valt ämne. Dialogval och kliniska svar hjälper oss välja artikel inom varje ämne.
           </p>
           <details className="round-history">
             <summary>Se dina vägval i spelet</summary>
             {children}
           </details>
-          <Ballot picks={picks} setPicks={setPicks} busy={saving} onContinue={() => setQuestion(0)} />
+          <Ballot
+            picks={picks}
+            setPicks={setPicks}
+            busy={saving}
+            onContinue={() => {
+              setAnswers(
+                Object.fromEntries(questions.filter((q) => answers[q.id]).map((q) => [q.id, answers[q.id]])),
+              );
+              setQuestion(0);
+            }}
+          />
         </>
       ) : (
         <ScenarioRound
@@ -46,16 +59,21 @@ export function FinalBallot({
           role={role}
           onArticles={onArticles}
           index={question}
+          options={order.get(questions[question]?.id) ?? []}
           answers={answers}
           picks={picks}
           busy={saving}
           onSelect={(id) => {
             playChoose();
-            setAnswers({ ...answers, [SCENARIOS[question].id]: id });
+            setAnswers({ ...answers, [questions[question].id]: id });
             setQuestion(question + 1);
           }}
           onBack={() => setQuestion(question - 1)}
-          onSubmit={() => save(answers)}
+          onSubmit={() => {
+            if (questions.every((q) => answers[q.id])) {
+              void save(Object.fromEntries(questions.map((q) => [q.id, answers[q.id]])));
+            }
+          }}
         />
       )}
     </section>

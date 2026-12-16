@@ -35,7 +35,7 @@ const modes = [
     id: 'duel',
     title: 'Snabbduellen',
     time: '3–5 min',
-    detail: 'Jämför ämnen i åtta dueller, välj dina toppval och svara på tre frågor.',
+    detail: 'Jämför ämnen i åtta dueller, välj dina toppval och svara på en fråga per valt ämne.',
   },
 ] as const;
 
@@ -118,7 +118,7 @@ function RolePicker({ onChoose }: { onChoose: (id: RoleId) => void }) {
       </div>
       <p className="privacy">
         <ShieldCheck size={18} aria-hidden />
-        Inget namn eller konto behövs. Vi sparar yrkesroll, ämnesval och tre svar med slumpat id och tidpunkt.
+        Inget namn eller konto behövs. Vi sparar yrkesroll, ämnesval och följdsvar med slumpat id och tidpunkt.
         I dialogläget sparas även artikelnummer från dina val för att föreslå läsning inom varje ämne.
         Små grupper döljs offentligt. Administratören kan se antalet röster per yrkesroll även i små grupper.
       </p>
@@ -152,7 +152,7 @@ function ModePicker({
       <h1 ref={title} tabIndex={-1}>
         Hur vill du välja ämnen?
       </h1>
-      <p>Båda avslutas med samma 15 ämnen, upp till 3 röster och tre frågor. Rösta en gång per period.</p>
+      <p>Båda avslutas med samma 15 ämnen, upp till 3 röster och en fråga per valt ämne. Rösta en gång per period.</p>
       <div className="modes">
         {modes.map((m) => (
           <button key={m.id} onClick={() => onChoose(m.id)}>

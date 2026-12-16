@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { WORKDAY_SCENES, summarizeWorkdayStyle } from '../data/dialogueCampaign';
+import { eligibleIds } from '../data/scenarios';
 import { playTurn } from '../lib/sound';
 import { startDay } from '../lib/workday';
 import { FinalBallot } from './FinalBallot';
@@ -18,7 +19,8 @@ export default function DialogueShiftView(props: RoundProps) {
   const papers = Object.values(day.sceneOutcomes).flatMap((choice) =>
     [choice.firstArticleId, choice.candidateId].map((id) => id.slice(5)),
   );
-  const ballot = useRound(props, [...new Set(papers)].sort());
+  for (const id of Object.values(day.conversations ?? {})) if (id) papers.push(id);
+  const ballot = useRound(props, [...new Set(papers.filter(id => eligibleIds.has(id)))].sort());
   const { saving, receipt } = ballot;
   const scene = WORKDAY_SCENES[index];
 

@@ -1,4 +1,5 @@
 import { BookOpen, Gauge, HeartPulse, Leaf, Shield } from 'lucide-react';
+import { SCENARIOS } from '../data/scenarios';
 import { getCandidate } from '../data/candidates';
 import type { RoundProps } from './PlayView';
 import {
@@ -136,6 +137,15 @@ export function Chronicle({ day, onArticles }: Pick<RoundProps, 'onArticles'> & 
     <details className="panel chronicle">
       <summary>Dagens fyra vägval och relaterad forskning</summary>
       <Balance balance={day.balance} />
+      {SCENARIOS.flatMap((q) => q.options)
+        .filter((o) => Object.values(day.conversations ?? {}).includes(o.id))
+        .map((o) => (
+          <div key={o.id}>
+            <strong>Från samtalet · {o.label}</strong>
+            <p>{o.detail}</p>
+            <ArticleLinks study={getCandidate(o.candidateId)} onArticles={onArticles} />
+          </div>
+        ))}
       {buildWorkdayConsequences(day).map(({ title, choice }) => (
         <div key={choice.id}>
           <h2>{title}</h2>

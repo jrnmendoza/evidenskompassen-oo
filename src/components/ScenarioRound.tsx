@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { ArrowLeft, BookOpen, Check } from 'lucide-react';
 import { TopicArt } from './TopicGraphic';
-import { SCENARIOS } from '../data/scenarios';
+import { SCENARIOS, questionsFor } from '../data/scenarios';
 import { getCandidate } from '../data/candidates';
 import { ArticleLinks, RelatedReading } from './ArticleLinks';
 import type { RoundProps } from './PlayView';
@@ -21,6 +21,7 @@ export function ScenarioReadings({ answers, onArticles, role }: ReadingProps) {
         if (!option) return null;
         return (
           <li key={s.id}>
+            <h3>{s.title}</h3>
             <strong>{option.label}</strong>
             <p>{option.examples[role]}</p>
             <p>{option.evidenceNote}</p>
@@ -37,6 +38,7 @@ export function ScenarioReadings({ answers, onArticles, role }: ReadingProps) {
 
 interface ScenarioProps extends ReadingProps {
   index: number;
+  options: (typeof SCENARIOS)[number]['options'];
   picks: Selection;
   busy: boolean;
   onSelect: (id: string) => void;
@@ -47,6 +49,7 @@ interface ScenarioProps extends ReadingProps {
 export function ScenarioRound({
   role,
   index,
+  options,
   answers,
   picks,
   busy,
@@ -57,7 +60,8 @@ export function ScenarioRound({
 }: ScenarioProps) {
   const [showExamples, setShowExamples] = useState(false);
   const title = useStep(index);
-  const scenario = SCENARIOS[index];
+  const questions = questionsFor(picks);
+  const scenario = questions[index];
   return (
     <div className="panel stack enter scenario">
       {scenario ? (
@@ -66,11 +70,11 @@ export function ScenarioRound({
             <TopicArt id={scenario.topicId} />
             <div>
               <div className="eyebrow">
-                Klinisk vinkel · {index + 1} av {SCENARIOS.length}
+                Klinisk vinkel · {index + 1} av {questions.length}
               </div>
               <h1 ref={title} tabIndex={-1}>
                 <span className="sr">Fråga {index + 1}. </span>
-                {scenario.title.split(' · ')[1]}
+                {scenario.title}
               </h1>
             </div>
           </div>
@@ -84,7 +88,7 @@ export function ScenarioRound({
           >
             {showExamples ? 'Dölj exempel' : 'Visa exempel för alla alternativ'}
           </button>
-          {scenario.options.map((opt, i) => {
+          {options.map((opt, i) => {
             const selected = answers[scenario.id] === opt.id;
             const study = getCandidate(opt.candidateId);
             return (
@@ -134,10 +138,11 @@ export function ScenarioRound({
           <h2>Kliniska vinklar och relaterad forskning</h2>
           <ScenarioReadings role={role} answers={answers} onArticles={onArticles} />
           <p>
-            När du sparar skickas din roll, dina ämnesval och tre svar med ett slumpat id och en tidpunkt till
-            Supabase. I dialogläget skickas även artikelnummer från dina vägval utan ordningsföljd.
-            Vägval och kliniska svar påverkar läsförslagen inom varje ämne. Administratören kan se röstetal även för små yrkesgrupper. Om
-            överföringen inte bekräftas sparas svaret om möjligt på enheten.
+            När du sparar skickas din roll, dina ämnesval och dina följdsvar med ett slumpat id och en
+            tidpunkt till Supabase. I dialogläget skickas även artikelnummer från dina vägval utan
+            ordningsföljd. Vägval och kliniska svar påverkar läsförslagen inom varje ämne. Administratören kan
+            se röstetal även för små yrkesgrupper. Om överföringen inte bekräftas sparas svaret om möjligt på
+            enheten.
           </p>
         </>
       )}

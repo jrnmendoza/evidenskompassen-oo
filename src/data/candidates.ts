@@ -1608,6 +1608,310 @@ const articles = [
     discussionPrompt:
       'Hur försäkrar vi oss om att en kollega tagit över en uppgift som annars riskerar att falla bort?',
   },
+  {
+    id: 'cand-40688262',
+    pmid: '40688262',
+    title:
+      'The safety and effect of preoperative reduced fasting time by oral clear liquid administration in adult surgery patients: a randomized controlled trial',
+    authors: 'Lee D, Kim SJ, Chang WB.',
+    journal: 'Ann Surg Treat Res',
+    year: 2025,
+    doi: '10.4174/astr.2025.109.1.1',
+    pubmedUrl: 'https://pubmed.ncbi.nlm.nih.gov/40688262/',
+    studyType: 'Randomiserad studie',
+    topicId: 'fasting-thirst-prep',
+    focus: 'Törst och hunger',
+    primaryRoles: ['op_ssk', 'an_ssk', 'usk'],
+    swedishSummary:
+      'Vuxna som fick dricka klar vätska närmare operationen beskrev mindre törst och hunger. Studien kan inte avgöra risken för sällsynta komplikationer.',
+    discussionPrompt: 'Hur påverkas obehaget av kortare vätskefasta? Vad skulle vi behöva följa upp på OO?',
+  },
+  {
+    id: 'cand-21841719',
+    pmid: '21841719',
+    title:
+      'An RCT to determine the effect of a heel elevation device in pressure ulcer prevention post-hip fracture',
+    authors: 'Donnelly J, Winder J, Kernohan WG, Stevenson M.',
+    journal: 'J Wound Care',
+    year: 2011,
+    doi: '10.12968/jowc.2011.20.7.309',
+    pubmedUrl: 'https://pubmed.ncbi.nlm.nih.gov/21841719/',
+    studyType: 'Randomiserad studie',
+    topicId: 'positioning-safety',
+    focus: 'Avlastning vid höftfraktur',
+    primaryRoles: ['op_ssk', 'an_ssk', 'usk'],
+    swedishSummary:
+      'I en studie efter höftfraktur fick färre patienter tryckskador med hälavlastning. Studien gäller vården kring frakturen och isolerar inte tiden på operationsbordet.',
+    discussionPrompt:
+      'Vad visar en jämförelse av hälavlastning och vanlig vård? Vad skulle vi behöva följa upp på OO?',
+  },
+  {
+    id: 'cand-27091274',
+    isSwedish: true,
+    pmid: '27091274',
+    title:
+      'Prevention of heel pressure ulcers among older patients--from ambulance care to hospital discharge: A multi-centre randomized controlled trial',
+    authors: 'Bååth C, Engström M, Gunningberg L, Muntlin Athlin Å.',
+    journal: 'Appl Nurs Res',
+    year: 2016,
+    doi: '10.1016/j.apnr.2015.10.003',
+    pubmedUrl: 'https://pubmed.ncbi.nlm.nih.gov/27091274/',
+    studyType: 'Randomiserad multicenterstudie',
+    topicId: 'positioning-safety',
+    focus: 'Tidigt skydd',
+    primaryRoles: ['op_ssk', 'an_ssk', 'usk'],
+    swedishSummary:
+      'Äldre som fick tidig hälavlastning från ambulansen och vidare i vårdkedjan fick färre tryckskador på hälarna under vårdtiden. En enskild vårdfas kan inte bedömas separat.',
+    discussionPrompt:
+      'Vad händer om avlastningen börjar redan i ambulansen? Vad skulle vi behöva följa upp på OO?',
+  },
+  {
+    id: 'cand-37878246',
+    pmid: '37878246',
+    title:
+      'Effect of preoperative warming on intraoperative hypothermia and postoperative functional recovery in total hip arthroplasty: a randomized clinical trial',
+    authors: 'Carella M, Beck F, Piette N, Lecoq JP, Bonhomme VL.',
+    journal: 'Minerva Anestesiol',
+    year: 2024,
+    doi: '10.23736/s0375-9393.23.17555-9',
+    pubmedUrl: 'https://pubmed.ncbi.nlm.nih.gov/37878246/',
+    studyType: 'Randomiserad studie',
+    topicId: 'perioperative-hypothermia',
+    focus: 'Höftprotes',
+    primaryRoles: ['op_ssk', 'an_ssk', 'usk'],
+    swedishSummary:
+      'Hos 40 patienter som fick höftprotes sågs mindre värmeförlust under operation efter förvärmning. Komforten förbättrades också. Studien var liten.',
+    discussionPrompt:
+      'Hur hänger förvärmning ihop med värmeförlust och återhämtning? Vad skulle vi behöva följa upp på OO?',
+  },
+  {
+    id: 'cand-39352371',
+    pmid: '39352371',
+    title:
+      'The Effect of Active Warming Before Total Knee Arthroplasty on Intraoperative Body Temperature and Comfort: A Randomized Control Trial',
+    authors: 'Özsoy H, Dolgun E.',
+    journal: 'J Perianesth Nurs',
+    year: 2025,
+    doi: '10.1016/j.jopan.2024.06.116',
+    pubmedUrl: 'https://pubmed.ncbi.nlm.nih.gov/39352371/',
+    studyType: 'Randomiserad studie',
+    topicId: 'perioperative-hypothermia',
+    focus: 'Knäprotes',
+    primaryRoles: ['op_ssk', 'an_ssk', 'usk'],
+    swedishSummary:
+      'Vid knäprotesoperation var temperaturen och skattad komfort högre i gruppen med uppvärmning före och under ingreppet. Läs vilka insatser kontrollgruppen fick.',
+    discussionPrompt:
+      'Hur skiljer sig uppmätt temperatur från upplevd komfort? Vad skulle vi behöva följa upp på OO?',
+  },
+  {
+    id: 'cand-31955896',
+    pmid: '31955896',
+    title:
+      'Cohort Study on the Implementation of a Surgical Checklist from the Operating Room to the Postanesthesia Care Unit',
+    authors: 'López-Parra M, Porcar-Andreu L, Arizu-Puigvert M, Pujol-Caballé G.',
+    journal: 'J Perianesth Nurs',
+    year: 2020,
+    doi: '10.1016/j.jopan.2019.08.015',
+    pubmedUrl: 'https://pubmed.ncbi.nlm.nih.gov/31955896/',
+    studyType: 'Kohortstudie',
+    topicId: 'safe-surgery-handover',
+    focus: 'Avbrott och tid',
+    primaryRoles: ['op_ssk', 'an_ssk', 'usk'],
+    swedishSummary:
+      'Med en strukturerad checklista minskade störningarna vid överrapportering till postop. Rapporterna tog längre tid och de flesta i personalen upplevde stödet som användbart.',
+    discussionPrompt:
+      'Vad händer med störningar och tidsåtgång när en checklista införs? Vad skulle vi behöva följa upp på OO?',
+  },
+  {
+    id: 'cand-23683085',
+    pmid: '23683085',
+    title:
+      'Handoff checklists improve the reliability of patient handoffs in the operating room and postanesthesia care unit',
+    authors: 'Boat AC, Spaeth JP.',
+    journal: 'Paediatr Anaesth',
+    year: 2013,
+    doi: '10.1111/pan.12199',
+    pubmedUrl: 'https://pubmed.ncbi.nlm.nih.gov/23683085/',
+    studyType: 'Förbättringsarbete',
+    topicId: 'safe-surgery-handover',
+    focus: 'Samma struktur varje gång',
+    primaryRoles: ['op_ssk', 'an_ssk', 'usk'],
+    swedishSummary:
+      'Ett team följde hur ofta rapporten till postop uppfyllde överenskomna krav. Följsamheten ökade efter införandet av en checklista. Studien mäter rapportprocessen.',
+    discussionPrompt:
+      'Hur följer teamet upp att checklistan används över tid? Vad skulle vi behöva följa upp på OO?',
+  },
+  {
+    id: 'cand-42838340',
+    isSwedish: true,
+    pmid: '42838340',
+    title:
+      'Impact of door openings, staff members and operation length on particle contamination and surgical site infections during acute and elective orthopedic implant surgery: An observational study',
+    authors: 'Stålfelt F, Seth Caous J, Malchau H, Svensson Malchau K.',
+    journal: 'Am J Infect Control',
+    year: 2026,
+    doi: '10.1016/j.ajic.2026.10.002',
+    pubmedUrl: 'https://pubmed.ncbi.nlm.nih.gov/42838340/',
+    studyType: 'Observationsstudie',
+    topicId: 'infection-implants',
+    focus: 'Ortopediska implantat',
+    primaryRoles: ['op_ssk', 'an_ssk', 'usk'],
+    swedishSummary:
+      'Vid ortopediska implantatingrepp noterades fler dörröppningar och längre operationstid bland patienter som fick infektion. Studien kan inte fastställa orsak.',
+    discussionPrompt:
+      'Hur samvarierar partiklar, operationstid, dörröppningar och infektion? Vad skulle vi behöva följa upp på OO?',
+  },
+  {
+    id: 'cand-33788226',
+    pmid: '33788226',
+    title: 'OR Traffic and Surgical Site Infections: A Quality Improvement Project',
+    authors: 'Parent M.',
+    journal: 'AORN J',
+    year: 2021,
+    doi: '10.1002/aorn.13355',
+    pubmedUrl: 'https://pubmed.ncbi.nlm.nih.gov/33788226/',
+    studyType: 'Förbättringsarbete',
+    topicId: 'infection-implants',
+    focus: 'Förändrat arbetssätt',
+    primaryRoles: ['op_ssk', 'an_ssk', 'usk'],
+    swedishSummary:
+      'Dörrtrafiken minskade efter ett lokalt förbättringsarbete. Uppföljningen av infektioner var för kort för säkra slutsatser om effekten.',
+    discussionPrompt:
+      'Hur följde ett team upp trafik och infektioner efter ett förbättringsarbete? Vad skulle vi behöva följa upp på OO?',
+  },
+  {
+    id: 'cand-30686309',
+    pmid: '30686309',
+    title: 'Challenging authority and speaking up in the operating room environment: a narrative synthesis',
+    authors: 'Pattni N, Arzola C, Malavade A, Varmani S, Krimus L, Friedman Z.',
+    journal: 'Br J Anaesth',
+    year: 2019,
+    doi: '10.1016/j.bja.2018.10.056',
+    pubmedUrl: 'https://pubmed.ncbi.nlm.nih.gov/30686309/',
+    studyType: 'Narrativ syntes',
+    topicId: 'psych-safety',
+    focus: 'Hierarki och auktoritet',
+    primaryRoles: ['op_ssk', 'an_ssk', 'usk'],
+    swedishSummary:
+      'Översikten lyfter hierarki, kultur och utbildning som återkommande teman när personal på sal ifrågasätter beslut. En del av underlaget kommer från simulering.',
+    discussionPrompt:
+      'Vad påverkar möjligheten att ifrågasätta ett beslut? Vad skulle vi behöva följa upp på OO?',
+  },
+  {
+    id: 'cand-42645699',
+    pmid: '42645699',
+    title:
+      'Exploring the perspectives of operating room nurses about speaking up in a tertiary hospital in Jordan: A qualitative study',
+    authors:
+      'Albsoul RA, Alshyyab MA, Nada RM, Taweel LR, Flefil SA, Alkubaisi FA, Alkhawaldeh M, Harhash RJM, Ebbini MAS, Taha H, Hughes J, FitzGerald G.',
+    journal: 'J Healthc Risk Manag',
+    year: 2026,
+    doi: '10.1002/jhrm.70035',
+    pubmedUrl: 'https://pubmed.ncbi.nlm.nih.gov/42645699/',
+    studyType: 'Intervjustudie',
+    topicId: 'psych-safety',
+    focus: 'Arbetsbelastning',
+    primaryRoles: ['op_ssk', 'an_ssk', 'usk'],
+    swedishSummary:
+      'Operationssjuksköterskor i Jordanien beskrev hög arbetsbelastning och hierarki som hinder för att säga ifrån. Vilka erfarenheter går att överföra till oss?',
+    discussionPrompt:
+      'Vilka hinder beskriver operationssjuksköterskor när de vill säga ifrån? Vad skulle vi behöva följa upp på OO?',
+  },
+  {
+    id: 'cand-16754502',
+    pmid: '16754502',
+    title: 'Ergonomic evaluation of the work area of the scrub nurse',
+    authors: 'Gerbrands, Albayrak, Kazemier.',
+    journal: 'Minim Invasive Ther Allied Technol',
+    year: 2004,
+    doi: '10.1080/13645700410033184',
+    pubmedUrl: 'https://pubmed.ncbi.nlm.nih.gov/16754502/',
+    studyType: 'Ergonomisk analys',
+    topicId: 'ergonomics-radiation',
+    focus: 'Räckavstånd och sikt',
+    primaryRoles: ['op_ssk', 'an_ssk', 'usk'],
+    swedishSummary:
+      'Analysen beskriver hur räckavstånd och sikt påverkar arbetsställningar kring instrumentbordet. Förslagen till ändrad utformning är inte bevis för färre skador.',
+    discussionPrompt:
+      'Vilka arbetsställningar uppstår när vi sträcker oss efter instrument? Vad skulle vi behöva följa upp på OO?',
+  },
+  {
+    id: 'cand-35061169',
+    pmid: '35061169',
+    title:
+      'Measuring and evaluating standardization of scrub nurse instrument table setups: a multi-center study',
+    authors: 'Glaser B, Schellenberg T, Neumann J, Hofer M, Modemann S, Dubach P, Neumuth T.',
+    journal: 'Int J Comput Assist Radiol Surg',
+    year: 2022,
+    doi: '10.1007/s11548-021-02556-1',
+    pubmedUrl: 'https://pubmed.ncbi.nlm.nih.gov/35061169/',
+    studyType: 'Multicenterstudie',
+    topicId: 'ergonomics-radiation',
+    focus: 'Instrumentens placering',
+    primaryRoles: ['op_ssk', 'an_ssk', 'usk'],
+    swedishSummary:
+      'Forskarna jämförde hur instrument placerades på olika bord. Metoden mäter variation i uppdukning, inte belastningsskador.',
+    discussionPrompt:
+      'Hur går det att jämföra uppdukningar mellan salar? Vad skulle vi behöva följa upp på OO?',
+  },
+  {
+    id: 'cand-42199110',
+    pmid: '42199110',
+    title: 'Setting the Stage for Surgical Success: Enhancing the Perioperative Orientation Program',
+    authors: 'Jaganjac A, Taveras K, Moiso M, Manaloto E, Livingstone C.',
+    journal: 'AORN J',
+    year: 2026,
+    doi: '10.1002/aorn.70087',
+    pubmedUrl: 'https://pubmed.ncbi.nlm.nih.gov/42199110/',
+    studyType: 'Förbättringsarbete',
+    topicId: 'supervision-rotation',
+    focus: 'Uppföljning med handledare',
+    primaryRoles: ['op_ssk', 'an_ssk', 'usk'],
+    swedishSummary:
+      'Ett lokalt introduktionsprogram omfattade återkommande avstämningar med handledare. Verksamheten rapporterade kortare introduktionstid och fler som stannade kvar. Enskilda insatsers effekt är osäker.',
+    discussionPrompt:
+      'Hur organiserades avstämningar under introduktionen? Vad skulle vi behöva följa upp på OO?',
+  },
+  {
+    id: 'cand-38944887',
+    isSwedish: true,
+    pmid: '38944887',
+    title:
+      'Quick returns, sleep, sleepiness and stress - An intra-individual field study on objective sleep and diary data',
+    authors: 'Öster K, Tucker P, Söderström M, Dahlgren A.',
+    journal: 'Scand J Work Environ Health',
+    year: 2024,
+    doi: '10.5271/sjweh.4175',
+    pubmedUrl: 'https://pubmed.ncbi.nlm.nih.gov/38944887/',
+    studyType: 'Fältstudie',
+    topicId: 'recovery-oncall',
+    focus: 'Sömn mellan två pass',
+    primaryRoles: ['op_ssk', 'an_ssk', 'usk'],
+    swedishSummary:
+      'Vid kort dygnsvila sov deltagarna sämre och uppgav mer sömnighet på arbetet än efter två dagpass. Forskarna jämförde samma personer vid olika passkombinationer.',
+    discussionPrompt:
+      'Hur skiljer sig sömnen hos samma person efter olika passkombinationer? Vad skulle vi behöva följa upp på OO?',
+  },
+  {
+    id: 'cand-41892502',
+    pmid: '41892502',
+    title:
+      "Translation, Cultural Adaptation, and Validation of the Greek Version of the 4 'A's Test for Delirium Screening in Elderly Patients with Hip Fracture",
+    authors:
+      'Spyraki M, Dimitriou E, Antzoulas P, Karpetas G, Mulita F, Leivaditis V, Shaska E, Lakoumentas J, Aretha D, Panagopoulos A.',
+    journal: 'Clin Pract',
+    year: 2026,
+    doi: '10.3390/clinpract16030058',
+    pubmedUrl: 'https://pubmed.ncbi.nlm.nih.gov/41892502/',
+    studyType: 'Diagnostisk valideringsstudie',
+    topicId: 'geriatric-delirium',
+    focus: '4AT vid höftfraktur',
+    primaryRoles: ['op_ssk', 'an_ssk', 'usk'],
+    swedishSummary:
+      'En grekisk version av 4AT undersöktes hos äldre med höftfraktur. Resultaten gäller denna språkversion och patientgrupp. Hur skiljer sig underlaget från svenska studier?',
+    discussionPrompt:
+      'Hur träffsäkert var 4AT i en grekisk höftfrakturgrupp? Vad skulle vi behöva följa upp på OO?',
+  },
 ] as const satisfies CandidateArticle[];
 
 // Derive the permitted story references from the bank itself.

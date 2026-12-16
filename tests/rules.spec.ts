@@ -3,7 +3,7 @@ import { DUEL_CARDS } from '../src/data/duelCards';
 import { test, expect } from '@playwright/test';
 import { WORKDAY_SCENES, buildWorkdayConsequences } from '../src/data/dialogueCampaign';
 import { CANDIDATE_ARTICLES, getCandidate, LEADS } from '../src/data/candidates';
-import { SCENARIOS } from '../src/data/scenarios';
+import { LEGACY_SCENARIOS as SCENARIOS } from '../src/data/scenarios';
 import { DEFAULT_TOPICS } from '../src/data/topics';
 import { SAMPLE_REPORT } from '../src/data/sampleResponses';
 import {
@@ -20,8 +20,8 @@ test('all shared endings preserve their own matching research and scope notes wi
   const topics = new Set(DEFAULT_TOPICS.map((t) => t.id));
   const studies = new Set(CANDIDATE_ARTICLES.map((c) => c.id));
   expect(topics.size).toBe(15);
-  expect(studies.size).toBe(87);
-  expect(new Set(CANDIDATE_ARTICLES.map((c) => c.pmid)).size).toBe(87);
+  expect(studies.size).toBe(103);
+  expect(new Set(CANDIDATE_ARTICLES.map((c) => c.pmid)).size).toBe(103);
   for (const article of CANDIDATE_ARTICLES) {
     expect(article.id).toBe('cand-' + article.pmid);
     expect(article.pubmedUrl).toBe('https://pubmed.ncbi.nlm.nih.gov/' + article.pmid + '/');
@@ -86,7 +86,7 @@ test('each possible four-scene route keeps the articles from the chosen branches
   }
 });
 
-test('each of the nine clinical answers keeps its ballot ID and its own verified article', () => {
+test('each of the nine legacy clinical answers keeps its ballot ID and its own verified article', () => {
   const papers: Record<string, string> = {
     'pos-roles': '38888365',
     'pos-nerve-skin': '33314605',

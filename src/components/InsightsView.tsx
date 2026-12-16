@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { ArrowRight, Download, LockKeyhole, Printer, RefreshCw, Users } from 'lucide-react';
 import { ROLES } from '../data/roles';
-import { SCENARIOS } from '../data/scenarios';
+import { reportedQuestions } from '../data/scenarios';
 import { getCandidate } from '../data/candidates';
 import { Reference } from './ArticleLinks';
 import { DEFAULT_TOPICS } from '../data/topics';
@@ -27,10 +27,11 @@ function Angles({ data }: { data: Report }) {
     <section className="panel angles">
       <h2>Kliniska vinklar</h2>
       <p>
-        Här räknas bara de tre frågor som deltagarna själva besvarat i den nya versionen. De påverkar inte
-        ämnesrösterna. Varje alternativ behöver minst tre svar för att fördelningen ska visas.
+        Varje deltagare får en fråga per valt ämne. Äldre scenarier visas separat och påverkar inte
+        artikelvalet. Svaren påverkar inte ämnesrösterna. Varje alternativ behöver minst tre svar för att
+        fördelningen ska visas.
       </p>
-      {SCENARIOS.map((s) => {
+      {reportedQuestions(data.angles).map((s) => {
         const counts = data.angles[s.id];
         const visible = counts && s.options.every((o) => counts[o.id] >= MIN_GROUP_SIZE);
         const total = visible ? s.options.reduce((n, o) => n + counts[o.id], 0) : 0;
@@ -214,21 +215,22 @@ export default function InsightsView({
           </p>
           <h3>Så väljs artikeln inom varje ämne</h3>
           <p>
-            Alla synliga svar under terminen bidrar, även om man röstat på ett annat ämne.
-            Dialogen ger upp till 50 poäng utifrån andelen dialogrundor där artikeln hörde till
-            ett vägval. Varje artikel räknas en gång per svar och bara yrken som kan få valet ingår.
-            Minst tre behöver ha fått artikeln och tre behöver ha fått andra artiklar.
+            Tre huvudartiklar per ämne kan väljas. Bakgrund och fördjupning får inga poäng. Dialogen ger upp
+            till 30 poäng utifrån andelen dialogrundor där artikeln hörde till ett vägval eller ett frivilligt
+            samtal, även om man röstat på ett annat ämne. Varje artikel räknas en gång per svar och bara yrken
+            som kan få valet ingår. Minst tre dialogrundor behöver innehålla artikeln och minst tre måste
+            sakna den.
           </p>
           <p>
-            Kliniska vinklar ger upp till 30 poäng utifrån andelen som valt svaret som länkar till artikeln.
-            Bara huvudartikeln för varje val räknas. Äldre svar utan dialog och Snabbduellen ingår
-            bara i de delar som besvarats. Vi registrerar inte vilka artiklar som öppnas.
+            Kliniska vinklar ger upp till 50 poäng utifrån andelen som valt svaret som länkar till artikeln.
+            Bara den nya frågan för det valda ämnet räknas. Äldre svar utan dialog och Snabbduellen ingår bara
+            i de delar som besvarats. Vi registrerar inte vilka artiklar som öppnas.
           </p>
           <p>
-            Redaktionellt får grundförslaget 10 poäng. Systematiska översikter, metaanalyser och
-            randomiserade studier får 5 poäng. Relevans för alla tre yrken ger 5 poäng.
-            Det är ett planeringsstöd, ingen formell kvalitetsgranskning. Vid lika poäng går
-            grundförslaget först, sedan nyare artiklar och därefter lägst PubMed-id.
+            Redaktionellt får grundförslaget 10 poäng. Systematiska översikter, metaanalyser och randomiserade
+            studier får 5 poäng. Relevans för alla tre yrken ger 5 poäng. Det är ett planeringsstöd, ingen
+            formell kvalitetsgranskning. Vid lika poäng går grundförslaget först, sedan nyare artiklar och
+            därefter lägst PubMed-id.
           </p>
           <p>
             Gemensamt intresse kräver minst en tredjedel i varje grupp. Särskilt intresse kräver ett försprång

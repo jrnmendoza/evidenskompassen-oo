@@ -16,6 +16,7 @@ import { playChoose, playTap } from '../lib/sound';
 import { shuffled } from '../lib/shuffle';
 import { applyChoice } from '../lib/workday';
 import { RoundBar } from './Round';
+import { Conversation } from './Conversation';
 import { Balance, Choices, Outcome } from './Workday';
 import type { RoundProps } from './PlayView';
 import '../styles/novel.css';
@@ -159,6 +160,7 @@ export function VisualNovel({ scene, day, onArticles, onFinish, onExit }: StoryP
   const [first, setFirst] = useState<DialogueTurn1Choice>();
   const [second, setSecond] = useState<DialogueTurn2Choice>();
   // -1 opens the room. Each turn ends with a choice or the reflection.
+  const [extra, setExtra] = useState<string>();
   const [cursor, setCursor] = useState(-1);
   const stage = useRef<HTMLElement>(null);
   const opening = scene.getOpeningLines(day);
@@ -193,6 +195,7 @@ export function VisualNovel({ scene, day, onArticles, onFinish, onExit }: StoryP
     setCursor(cursor + 1);
   }
   function undo() {
+    setExtra(undefined);
     playTap();
     if (second && first) {
       setSecond(undefined);
@@ -326,7 +329,15 @@ export function VisualNovel({ scene, day, onArticles, onFinish, onExit }: StoryP
               }}
             />
           ) : (
-            <Outcome choice={second} onArticles={onArticles} />
+            <>
+              <Outcome choice={second} onArticles={onArticles} />
+              <Conversation
+                scene={scene.stepNumber}
+                selected={extra}
+                choose={setExtra}
+                onArticles={onArticles}
+              />
+            </>
           )}
         </div>
         <div className="row next-turn">
@@ -343,7 +354,12 @@ export function VisualNovel({ scene, day, onArticles, onFinish, onExit }: StoryP
             </button>
           )}
           {!reading && second && (
-            <button className="btn primary" onClick={() => onFinish(current)}>
+            <button
+              className="btn primary"
+              onClick={() =>
+                onFinish({ ...current, conversations: { ...day.conversations, [scene.id]: extra } })
+              }
+            >
               {next ? 'Nästa vägval · ' + next.time : 'Summera och rösta'}
               <ArrowRight size={17} aria-hidden />
             </button>

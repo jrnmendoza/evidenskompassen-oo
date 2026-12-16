@@ -24,13 +24,12 @@ export const SAMPLE_REPORT: Report = {
     'green-or-materials': { total: 36, votes: 6, roles: null },
   },
   dialogue: {
-    '39164036': { chosen: 22, total: 32 },
-    '38922824': { chosen: 7, total: 10 },
+    '21841719': { chosen: 22, total: 32 },
+    '38922824': { chosen: 17, total: 32 },
     '34275484': { chosen: 6, total: 32 },
   },
   angles: {
-    'scen-positioning': { 'pos-roles': 14, 'pos-nerve-skin': 12, 'pos-ergo-materials': 10 },
-    'scen-fasting-prep': { 'prep-fasting-thirst': 9, 'prep-ward-handover': 18, 'prep-pain-amputation': 9 },
-    'scen-pediatric-team': { 'ped-calm-hypothermia': 12, 'ped-airway-safety': 6, 'ped-workflow-team': 18 },
+    'angle-positioning-safety': { '33314605': 4, '21841719': 12, '27091274': 4 },
+    'angle-workflow-roles': { '34275484': 3, '38922824': 10, '28437261': 4 },
   },
 };

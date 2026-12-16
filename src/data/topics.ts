@@ -32,7 +32,7 @@ export const DEFAULT_TOPICS: TopicCard[] = [
   {
     id: 'positioning-safety',
     title: 'Tryckskador på hälar',
-    subtitle: 'Vad är känt om att förebygga tryckskador på hälar vid längre operationer?',
+    subtitle: 'Vad är känt om att förebygga tryckskador på hälar i samband med operation och under vårdtiden?',
     whyNow: 'Olika yrkesroller ser olika delar av läggningen. Vem följer upp huden efter ingreppet?',
     pillar: 'clinical_safety',
     origin: 'both_forums',
@@ -249,7 +249,7 @@ export const DEFAULT_TOPICS: TopicCard[] = [
   {
     id: 'ergonomics-radiation',
     title: 'Ergonomi vid instrumentbordet',
-    subtitle: 'Vilka arbetsmoment blir lättare eller tyngre när vi byter instrumentbord?',
+    subtitle: 'Hur påverkar instrumentbordets utformning och uppdukning arbetet på sal?',
     whyNow: 'Ett bord kan avlasta en kroppsdel och belasta en annan. Vilka arbetsmoment vill vi jämföra?',
     pillar: 'ergonomics_recovery',
     origin: 'past_jc',
