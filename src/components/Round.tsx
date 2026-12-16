@@ -8,7 +8,7 @@ import type { RoundProps } from './PlayView';
 import '../styles/round.css';
 import '../styles/play-stage.css';
 
-export function useRound({ role, submit }: RoundProps) {
+export function useRound({ role, submit }: RoundProps, dialogue?: string[]) {
   const [picks, setPicks] = useState<Selection>({});
   const [receipt, setReceipt] = useState<Receipt>();
   const [saving, setSaving] = useState(false);
@@ -18,7 +18,7 @@ export function useRound({ role, submit }: RoundProps) {
     if (savingRef.current || count < 1 || count > MAX_TOKENS) return;
     savingRef.current = true;
     setSaving(true);
-    const result = await submit({ role, votes: completeVotes(picks), scenarios });
+    const result = await submit({ role, votes: completeVotes(picks), scenarios, dialogue });
     setReceipt(result);
     setSaving(false);
     if (result.synced || result.stored) {

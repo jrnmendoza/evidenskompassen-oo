@@ -23,6 +23,11 @@ export const SAMPLE_REPORT: Report = {
     'psych-safety': topic(3, 3, 3),
     'green-or-materials': { total: 36, votes: 6, roles: null },
   },
+  dialogue: {
+    '39164036': { chosen: 22, total: 32 },
+    '38922824': { chosen: 7, total: 10 },
+    '34275484': { chosen: 6, total: 32 },
+  },
   angles: {
     'scen-positioning': { 'pos-roles': 14, 'pos-nerve-skin': 12, 'pos-ergo-materials': 10 },
     'scen-fasting-prep': { 'prep-fasting-thirst': 9, 'prep-ward-handover': 18, 'prep-pain-amputation': 9 },

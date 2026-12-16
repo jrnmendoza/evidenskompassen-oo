@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { ArrowRight, BookOpen, ExternalLink, Users, Search } from 'lucide-react';
-import { LEADS, getCandidatesForTopic } from '../data/candidates';
+import { rankReadings, type ReadingData } from '../lib/readings';
 import { ROLE_MAP, ROLES } from '../data/roles';
 import { byVotes, planMeetings, type TopicAggregate } from '../lib/analytics';
 import type { RoleId } from '../types';
@@ -22,29 +22,41 @@ const comparison: Record<string, [string, string]> = {
   'geriatric-delirium': ['34663229', 'Svenska 4AT i en bredare patientgrupp'],
 };
 type ReportProps = {
+  data: ReadingData;
   rows: TopicAggregate[];
-  onArticles: (id: string) => void;
+  onArticles: (id: string, pmid?: string) => void;
 };
 
-function Reading({ row, onArticles }: Pick<ReportProps, 'onArticles'> & { row: TopicAggregate }) {
-  const studies = getCandidatesForTopic(row.topic.id);
-  const study = studies.find((c) => c.pmid === LEADS[row.topic.id]);
-  if (!study) return null;
+function Reading({ row, data, onArticles }: Omit<ReportProps, 'rows'> & { row: TopicAggregate }) {
+  const studies = rankReadings(row.topic.id, data);
+  const best = studies[0];
+  if (!best) return null;
+  const { study } = best;
   const pair = comparison[row.topic.id];
-  const other = studies.find((c) => c.pmid === pair?.[0]);
+  const other = studies.find((c) => c.study.pmid === pair?.[0] && c.study !== study)?.study;
+  const hasInput = studies.some((s) => s.dialogue || s.angles);
   return (
     <div className="reading">
       <strong>
         <BookOpen size={16} aria-hidden />
         Läs först · {study.studyType}
       </strong>
-      <p>{row.topic.subtitle}</p>
+      <p>{study.focus ?? row.topic.subtitle}</p>
       <a href={study.pubmedUrl} target="_blank" rel="noopener noreferrer">
         <span lang="en">{study.title}</span> ({study.year}){' '}
         <span>
           PubMed <ExternalLink size={14} aria-hidden />
         </span>
       </a>
+      <details>
+        <summary>Varför denna artikel?</summary>
+        <p>{hasInput
+          ? 'Högst poäng inom ämnet utifrån synliga svar och redaktionell bedömning.'
+          : 'Förvalt läsförslag. Det finns ännu inget synligt underlag för artikelvalet i detta ämne.'}</p>
+        <p>Dialog {best.dialogue.toFixed(1)} av 50 · Kliniska vinklar {best.angles.toFixed(1)} av 30 ·
+          Redaktionell bedömning {best.editorial} av 20</p>
+        <p className="small">Dolda eller saknade svar ger inga poäng. Läs mer under Så räknar vi.</p>
+      </details>
       <details>
         <summary>Resultat och diskussionsfråga</summary>
         <p>{study.swedishSummary}</p>
@@ -55,7 +67,7 @@ function Reading({ row, onArticles }: Pick<ReportProps, 'onArticles'> & { row: T
           </a>
         )}
       </details>
-      <button className="text-button" onClick={() => onArticles(row.topic.id)}>
+      <button className="text-button" onClick={() => onArticles(row.topic.id, study.pmid)}>
         Alla {studies.length} artiklar<span className="sr"> om {row.topic.title}</span>
         <ArrowRight size={16} aria-hidden />
       </button>
@@ -77,7 +89,7 @@ function Signals({ row }: { row: TopicAggregate }) {
   );
 }
 
-export function Priorities({ rows, onArticles }: ReportProps) {
+export function Priorities({ rows, data, onArticles }: ReportProps) {
   const { shortlist: top, runoff } = planMeetings(rows);
   const shared = rows
     .filter((r) => r.bridge)
@@ -155,7 +167,7 @@ export function Priorities({ rows, onArticles }: ReportProps) {
             </h3>
             <Signals row={row} />
             <RoleBars row={row} />
-            <Reading row={row} onArticles={onArticles} />
+            <Reading data={data} row={row} onArticles={onArticles} />
           </article>
         ))}
       </div>
@@ -185,7 +197,7 @@ function matrixRows(rows: TopicAggregate[], filter: Filter) {
   }
 }
 
-export function RoleComparison({ rows, onArticles }: ReportProps) {
+export function RoleComparison({ rows, data, onArticles }: ReportProps) {
   const [filter, setFilter] = useState<Filter>('all');
   const filtered = matrixRows(rows, filter);
   return (
@@ -242,7 +254,7 @@ export function RoleComparison({ rows, onArticles }: ReportProps) {
               </p>
               <RoleBars row={row} detailed />
             </div>
-            <Reading row={row} onArticles={onArticles} />
+            <Reading data={data} row={row} onArticles={onArticles} />
           </div>
         </details>
       ))}

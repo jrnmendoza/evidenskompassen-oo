@@ -73,6 +73,7 @@ export interface GameSubmission {
   role: RoleId;
   votes: Record<string, VoteChoice>;
   scenarios: Record<string, string>;
+  dialogue?: string[];
   createdAt: string;
   source?: 'local' | 'remote' | 'sample';
 }

@@ -5,7 +5,7 @@ import type { RoleId } from '../types';
 import type { GroupTotals, Report } from './sync';
 
 type Cell = { total: number; votes: number; mine: number };
-export interface AdminReport extends Pick<Report, 'start' | 'end' | 'total' | 'angles'> {
+export interface AdminReport extends Pick<Report, 'start' | 'end' | 'total' | 'angles' | 'dialogue'> {
   counts: GroupTotals;
   direct: number;
   topics: Record<string, { total: number; votes: number; roles: Record<RoleId, Cell> }>;

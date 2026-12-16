@@ -32,7 +32,7 @@ export function FinalBallot({
           </h1>
           <p>
             Alla yrkesgrupper röstar på samma 15 ämnen. Dina val i spelet ger inga röster. Sedan får du tre
-            frågor om vad du vill fördjupa dig i.
+            frågor om vad du vill fördjupa dig i. Dialogval och kliniska svar hjälper oss välja artikel inom varje ämne.
           </p>
           <details className="round-history">
             <summary>Se dina vägval i spelet</summary>

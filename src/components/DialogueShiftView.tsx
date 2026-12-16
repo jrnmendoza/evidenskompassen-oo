@@ -14,7 +14,11 @@ export default function DialogueShiftView(props: RoundProps) {
   const { role, onExit, onArticles } = props;
   const [day, setDay] = useState(() => startDay(role));
   const [index, setIndex] = useState(0);
-  const ballot = useRound(props);
+  // The final outcomes contain both decisions. Undo never adds a second signal.
+  const papers = Object.values(day.sceneOutcomes).flatMap((choice) =>
+    [choice.firstArticleId, choice.candidateId].map((id) => id.slice(5)),
+  );
+  const ballot = useRound(props, [...new Set(papers)].sort());
   const { saving, receipt } = ballot;
   const scene = WORKDAY_SCENES[index];
 

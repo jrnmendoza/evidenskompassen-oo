@@ -17,7 +17,7 @@ const pages = [
 
 export default function App() {
   const [tab, setTab] = useState<AppTab>(() => (location.hash === '#admin' ? 'admin' : 'play'));
-  const [archive, setArchive] = useState<{ initialTopicId: string; initialPmid?: string }>({
+  const [archive, setArchive] = useState<{ initialTopicId: string; initialPmid?: string; fromReport?: boolean }>({
     initialTopicId: 'all',
   });
   const [sound, setSound] = useState(isSoundEnabled);
@@ -29,7 +29,7 @@ export default function App() {
     if (tab === 'admin' && next !== 'admin' && location.hash === '#admin')
       history.replaceState(null, '', location.pathname + location.search);
     if (tab === 'play') playPosition.current = window.scrollY;
-    if (next === 'archive') setArchive({ initialTopicId, initialPmid });
+    if (next === 'archive') setArchive({ initialTopicId, initialPmid, fromReport: tab === 'insights' });
     if (next !== tab) setTab(next);
     else main.current?.focus();
   }

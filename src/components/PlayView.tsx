@@ -119,6 +119,7 @@ function RolePicker({ onChoose }: { onChoose: (id: RoleId) => void }) {
       <p className="privacy">
         <ShieldCheck size={18} aria-hidden />
         Inget namn eller konto behövs. Vi sparar yrkesroll, ämnesval och tre svar med slumpat id och tidpunkt.
+        I dialogläget sparas även artikelnummer från dina val för att föreslå läsning inom varje ämne.
         Små grupper döljs offentligt. Administratören kan se antalet röster per yrkesroll även i små grupper.
       </p>
     </section>

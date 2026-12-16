@@ -19,7 +19,7 @@ interface InsightsProps {
   refreshing: boolean;
   refresh: () => void;
   onPlay: () => void;
-  onArticles: (id: string) => void;
+  onArticles: (id: string, pmid?: string) => void;
 }
 
 function Angles({ data }: { data: Report }) {
@@ -212,6 +212,24 @@ export default function InsightsView({
             andelar före avrundning, om samtliga jämförda ämnen har synliga rollandelar. Annars kvarstår lika
             resultat.
           </p>
+          <h3>Så väljs artikeln inom varje ämne</h3>
+          <p>
+            Alla synliga svar under terminen bidrar, även om man röstat på ett annat ämne.
+            Dialogen ger upp till 50 poäng utifrån andelen dialogrundor där artikeln hörde till
+            ett vägval. Varje artikel räknas en gång per svar och bara yrken som kan få valet ingår.
+            Minst tre behöver ha fått artikeln och tre behöver ha fått andra artiklar.
+          </p>
+          <p>
+            Kliniska vinklar ger upp till 30 poäng utifrån andelen som valt svaret som länkar till artikeln.
+            Bara huvudartikeln för varje val räknas. Äldre svar utan dialog och Snabbduellen ingår
+            bara i de delar som besvarats. Vi registrerar inte vilka artiklar som öppnas.
+          </p>
+          <p>
+            Redaktionellt får grundförslaget 10 poäng. Systematiska översikter, metaanalyser och
+            randomiserade studier får 5 poäng. Relevans för alla tre yrken ger 5 poäng.
+            Det är ett planeringsstöd, ingen formell kvalitetsgranskning. Vid lika poäng går
+            grundförslaget först, sedan nyare artiklar och därefter lägst PubMed-id.
+          </p>
           <p>
             Gemensamt intresse kräver minst en tredjedel i varje grupp. Särskilt intresse kräver ett försprång
             på minst {ROLE_LEAD} procentenheter. Gränserna är planeringsstöd och små skillnader kan bero på
@@ -223,8 +241,8 @@ export default function InsightsView({
         <>
           {rows.length > 0 && (
             <>
-              <Priorities rows={rows} onArticles={onArticles} />
-              <RoleComparison key={String(preview)} rows={rows} onArticles={onArticles} />
+              <Priorities data={data} rows={rows} onArticles={onArticles} />
+              <RoleComparison key={String(preview)} data={data} rows={rows} onArticles={onArticles} />
             </>
           )}
           <Angles data={data} />

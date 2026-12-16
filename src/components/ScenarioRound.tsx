@@ -135,7 +135,8 @@ export function ScenarioRound({
           <ScenarioReadings role={role} answers={answers} onArticles={onArticles} />
           <p>
             När du sparar skickas din roll, dina ämnesval och tre svar med ett slumpat id och en tidpunkt till
-            Supabase. Spelvägen skickas inte. Administratören kan se röstetal även för små yrkesgrupper. Om
+            Supabase. I dialogläget skickas även artikelnummer från dina vägval utan ordningsföljd.
+            Vägval och kliniska svar påverkar läsförslagen inom varje ämne. Administratören kan se röstetal även för små yrkesgrupper. Om
             överföringen inte bekräftas sparas svaret om möjligt på enheten.
           </p>
         </>

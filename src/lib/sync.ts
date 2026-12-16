@@ -18,6 +18,7 @@ export async function pushSubmissionRemote(
     role: submission.role,
     votes: submission.votes,
     scenarios: submission.scenarios,
+    dialogue: submission.dialogue,
     created_at: submission.createdAt,
   };
 
@@ -76,6 +77,7 @@ export interface Report {
   total: number;
   counts: GroupTotals | null;
   hasLegacy: boolean;
+  dialogue?: Record<string, { chosen: number; total: number }>;
   topics: Record<
     string,
     {
@@ -134,6 +136,7 @@ export function normalizeRows(rows: unknown[], source: 'remote' | 'local' = 'rem
 
     results.push({
       id: String(item.id),
+      dialogue: Array.isArray(item.dialogue) ? item.dialogue : undefined,
       role: role as GameSubmission['role'],
       votes:
         votes && typeof votes === 'object' && !Array.isArray(votes) ? (votes as GameSubmission['votes']) : {},

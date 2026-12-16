@@ -1,3 +1,4 @@
+import { WORKDAY_SCENES } from '../src/data/dialogueCampaign.ts';
 import { SCENARIOS } from '../src/data/scenarios.ts';
 import { DEFAULT_TOPICS } from '../src/data/topics.ts';
 import { PGlite } from '@electric-sql/pglite';
@@ -146,6 +147,39 @@ try {
     all.filter((row) => earlierIds.has(row.id)),
     existing,
   );
+  const migrate = () => exec(file('docs/04-article-interest.sql'));
+  await migrate();
+  await migrate();
+  assert.deepEqual(await q('select id,role,votes,scenarios,created_at from public.jc_responses order by id'), all);
+  for (const role of roles) {
+    const expected = new Set(WORKDAY_SCENES.flatMap(s =>
+      s.getTurn1Choices({role,flags:{}}).flatMap(a => a.followUpChoices()
+        .flatMap(b => [b.firstArticleId.slice(5),b.candidateId.slice(5)]))));
+    const [row] = await q('select jc_internal.dialogue_options($1) as ids',[role]);
+    assert.deepEqual(row.ids.sort(), [...expected].sort());
+  }
+  await exec('set role anon');
+  assert.deepEqual(await report(), {...updated,dialogue:{}});
+  assert.deepEqual(await adminReport(), {...admin,dialogue:{}});
+  await assert.rejects(adminReport('bad'), {code:'PT403'});
+  await assert.rejects(q('select jc_internal.dialogue_totals(current_date,true)'), {code:'42501'});
+  await assert.rejects(q('select dialogue from public.jc_responses'), {code:'42501'});
+  const send = (ids, role='op_ssk') => q(
+    'insert into public.jc_responses(id,role,votes,scenarios,dialogue) values($1,$2,$3,$4,$5)',
+    [randomUUID(),role,JSON.stringify(votes(1)),JSON.stringify(answers),ids]);
+  for (const ids of [[],['99999999'],['38600519','38600519'],['37303377'],[null]])
+    await assert.rejects(send(ids), {code:'23514'});
+  for(let i=0;i<3;i++) {
+    await send(['38600519','39164036']);
+    await send(['39164036'],'usk');
+  }
+  assert.deepEqual((await report()).dialogue,{});
+  assert.deepEqual((await adminReport()).dialogue['38600519'],{chosen:3,total:3});
+  for(let i=0;i<3;i++) await send(['40767307']);
+  assert.deepEqual((await report()).dialogue['38600519'],{chosen:3,total:6});
+  assert.deepEqual((await report()).dialogue['39164036'],{chosen:6,total:9});
+  assert.deepEqual((await adminReport(adminKey,true)).dialogue,{});
+  assert.equal((await report()).total,updated.total+9);
   console.log('PASS', updated.start, updated.end, updated.total, 'including all prior ballots');
 } catch (e) {
   console.error(e.message, e.position, e.where, e.actual, e.expected);

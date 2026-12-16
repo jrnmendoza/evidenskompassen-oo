@@ -1,3 +1,4 @@
+import { rankReadings } from '../src/lib/readings';
 import { readFile } from 'node:fs/promises';
 import { test as base, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
@@ -59,7 +60,7 @@ const test = base.extend<{
             'x-client-info': 'evidenskompassen/2',
           });
           const body = req.postDataJSON();
-          expect(Object.keys(body).sort()).toEqual(['created_at', 'id', 'role', 'scenarios', 'votes']);
+          expect(Object.keys(body).sort()).toEqual(['created_at', ...(body.dialogue ? ['dialogue'] : []), 'id', 'role', 'scenarios', 'votes']);
           expect(body.id).toMatch(/^[a-f0-9-]{36}$/);
           expect(new Date(body.created_at).toISOString()).toBe(body.created_at);
           expect(Object.keys(body.votes).sort()).toEqual(DEFAULT_TOPICS.map((t) => t.id).sort());
@@ -250,6 +251,10 @@ test('dialogue, branch references, undo, article return, direct questions and ma
       'scen-pediatric-team': 'ped-calm-hypothermia',
     },
   });
+  const ids = backend.rows[0].dialogue as string[];
+  expect(ids).toEqual([...new Set(ids)].sort());
+  expect(ids).toEqual(['28437261','32501251','34299991','35876723','38187220','38581363','39164036','41089633']);
+  expect(ids.length).toBeLessThanOrEqual(8);
   await page.locator('.chronicle summary').click();
   await expect(references).toHaveCount(4);
   await expect(references.last()).toHaveAttribute('href', /41089633/);
@@ -535,7 +540,9 @@ test('CSV contains visible aggregates only and ignores old local records', async
   await page.getByText('Insikter', { exact: true }).click();
   await expect(page.locator('.source')).toContainText('36 mottagna svar');
   await expect(page.getByLabel(/som JSON/)).toHaveCount(0);
-  await expect(page.locator('.top-topics .reading > a').first()).toHaveAttribute('href', /33314605/);
+  await expect(page.locator('.top-topics .reading > a').first()).toHaveAttribute('href', /39164036/);
+  await page.locator('.top-topics .reading summary').first().click();
+  await expect(page.locator('.top-topics .reading').first()).toContainText('Dialog 34.4 av 50');
   await expect(page.getByText('Äldre röster ingår', { exact: false })).toBeVisible();
   await expect(page.locator('.meeting li')).toHaveCount(6);
   const csvDownload = page.waitForEvent('download');
@@ -544,6 +551,9 @@ test('CSV contains visible aggregates only and ignores old local records', async
   expect(csv.split('\n')).toHaveLength(7);
   expect(csv).toContain('Antal röster');
   expect(csv).not.toContain('existing');
+  await page.locator('.top-topics .reading button').first().click();
+  await expect(page.locator('.paper').first()).toContainText('Läsförslag från Insikter');
+  await expect(page.locator('.paper').first()).toContainText('39164036');
 });
 
 test('keyboard focus and storage fallback when the network is unavailable', async ({ page, browserName }) => {
@@ -986,4 +996,17 @@ test('blink layers follow the portrait and head motion follows the speaker only 
   await expect(page.locator('.choices')).toBeVisible();
   await expect(heads.first()).toHaveCSS('display', 'none');
   await expect(blinks.last()).toHaveCSS('animation-name', 'none');
+});
+
+test('article preferences stay within topic and fall back to all 15 editorial leads', () => {
+  for (const topic of DEFAULT_TOPICS) {
+    expect(rankReadings(topic.id, {angles:{}})[0].study.pmid).toBe(LEADS[topic.id]);
+    expect(rankReadings(topic.id, SAMPLE_REPORT).every(r=>r.study.topicId===topic.id)).toBe(true);
+  }
+  const angles = { 'scen-positioning': {'pos-roles':30,'pos-nerve-skin':3,'pos-ergo-materials':3} };
+  const top = rankReadings('positioning-safety',{angles})[0];
+  expect(top.study.pmid).toBe('38888365');
+  expect(top.angles).toBe(25);
+  expect(rankReadings('positioning-safety',{angles,dialogue:{'39164036':{chosen:9,total:12}}})[0].study.pmid).toBe('39164036');
+  expect(rankReadings('workflow-roles',SAMPLE_REPORT)[0].study.pmid).toBe('38922824');
 });

@@ -10,7 +10,7 @@ import '../styles/archive.css';
 const topicById = new Map(DEFAULT_TOPICS.map((topic) => [topic.id, topic]));
 type Article = CandidateArticle | PastArticle;
 
-function Paper({ article, featured = false }: { article: Article; featured?: boolean }) {
+function Paper({ article, featured = false, fromReport }: { article: Article; featured?: boolean; fromReport?: boolean }) {
   const candidate = 'pmid' in article;
   return (
     <article className="paper card" data-featured={featured || undefined}>
@@ -19,9 +19,9 @@ function Paper({ article, featured = false }: { article: Article; featured?: boo
           {candidate ? (
             <>
               {featured
-                ? 'Från ditt vägval · '
+                ? (fromReport ? 'Läsförslag från Insikter · ' : 'Från ditt vägval · ')
                 : LEADS[article.topicId] === article.pmid
-                  ? 'Läs först · '
+                  ? 'Grundförslag · '
                   : ''}
               {article.focus ?? topicById.get(article.topicId)?.title}
             </>
@@ -94,9 +94,11 @@ function Paper({ article, featured = false }: { article: Article; featured?: boo
 export default function ArchiveView({
   initialTopicId,
   initialPmid,
+  fromReport,
 }: {
   initialTopicId: string;
   initialPmid?: string;
+  fromReport?: boolean;
 }) {
   const [past, setPast] = useState(false);
   const [topic, setTopic] = useState(initialTopicId);
@@ -158,11 +160,11 @@ export default function ArchiveView({
         </div>
       </div>
       <p className="small">
-        ”Läs först” markerar en artikel som passar den avgränsade frågan. Övriga artiklar ger andra
+        ”Grundförslag” visar det redaktionella urvalet. I Insikter påverkar även gruppens svar läsförslaget. Övriga artiklar ger andra
         perspektiv. Yrkesrollerna visar vem artikeln kan vara relevant för. Vilka som deltog framgår av
         studien. Följ gällande PM i det kliniska arbetet.
       </p>
-      {featured && <Paper article={featured} featured />}
+      {featured && <Paper article={featured} fromReport={fromReport} featured />}
       <div className="panel filters">
         <label>
           Sök i artikelbanken

@@ -4,7 +4,7 @@ import type { GameSubmission } from '../types';
 import { pendingBallots, markPending, saveLocalSubmission } from './storage';
 import { fetchReport, type Report, pushSubmissionRemote } from './sync';
 
-export type Ballot = Pick<GameSubmission, 'role' | 'votes' | 'scenarios'>;
+export type Ballot = Pick<GameSubmission, 'role' | 'votes' | 'scenarios' | 'dialogue'>;
 export type Receipt = { submission: GameSubmission; synced: boolean; stored: boolean };
 
 function newId() {
@@ -39,12 +39,13 @@ export function useResponses() {
     if (!lastRequest.current) void refresh();
   }, [refresh]);
 
-  const submit = async ({ role, votes, scenarios }: Ballot, retryId?: string): Promise<Receipt> => {
+  const submit = async ({ role, votes, scenarios, dialogue }: Ballot, retryId?: string): Promise<Receipt> => {
     const submission: GameSubmission = {
       id: retryId ?? newId(),
       role,
       votes,
       scenarios,
+      dialogue,
       createdAt: new Date().toISOString(),
       source: 'local',
     };

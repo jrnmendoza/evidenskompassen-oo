@@ -24,9 +24,18 @@ Välj ett av två illustrerade ämnen genom att trycka på kortet eller använda
 
 Alla ser samma tre avslutande frågor och svarsalternativ. Välj **Visa exempel för alla alternativ** om du vill se ett exempel per svar utifrån din yrkesroll. Det finns en **Artikel**-knapp bredvid varje svar. Knappen öppnar en artikel i artikelbanken. Välj **Spela** för att gå tillbaka till samma fråga. För att välja ett svar trycker du på själva alternativet. Läsförslagen för dina tre svar finns också på granskningssidan och i bekräftelsen efter att du har sparat.
 
+## Artikelurval från 16 december 2026
+
+Ämnesrösterna avgör fortfarande vilka ämnen som går vidare. Inom varje ämne rangordnas artiklar för sig. Alla redovisade svar under terminen bidrar oavsett vilka ämnen deltagaren röstat på.
+
+- Dialog ger upp till 50 poäng per artikel, proportionellt mot andelen avslutade och inskickade dialogrundor med artikeln bland sina vägval. Bara roller som kan få artikeln ingår i nämnaren. I den publika rapporten krävs minst tre med artikeln och tre utan, samt minst tre svar från varje yrkesgrupp totalt.
+- Kliniska vinklar ger upp till 30 poäng utifrån andelen för det länkade svarsalternativet i respektive fråga. Endast direkta svar räknas. Alla tre alternativen behöver minst tre svar för att synas offentligt.
+- Redaktionellt ges 10 poäng för grundförslaget, 5 för systematisk översikt, metaanalys eller randomiserad studie och 5 för relevans för alla yrken. Detta är en förenklad urvalsregel. Granska alltid studiens kvalitet och överförbarhet i gruppen.
+- Dolda eller saknade uppgifter ger inga poäng. Vid lika resultat prioriteras grundförslaget, sedan utgivningsår och lägst PMID. Utan underlag blir grundförslaget kvar. Admin använder även små grupper och kan därför visa andra läsförslag.
+
 ## Uppdatering 15 december 2026
 
-De 36 gemensamma handlingarna och de nio kliniska exemplen har anpassats till tre yrkesroller. Vid morgonstarten och lunchavlösningen får du tre gemensamma alternativ och ett för din yrkesroll med två egna fortsättningar. Alla alternativ visas på samma sätt utan yrkesetiketter. Spelet blandar ordningen vid första vägvalet i varje scen och behåller den när du ångrar dig. Varken vägval eller lästa artiklar skickas med rösten.
+De 36 gemensamma handlingarna och de nio kliniska exemplen har anpassats till tre yrkesroller. Vid morgonstarten och lunchavlösningen får du tre gemensamma alternativ och ett för din yrkesroll med två egna fortsättningar. Alla alternativ visas på samma sätt utan yrkesetiketter. Spelet blandar ordningen vid första vägvalet i varje scen och behåller den när du ångrar dig. Öppnade artiklar registreras inte. Se artikelurvalet nedan för hur vägvalen används.
 
 | Yrkesroll | Morgonstart | Lunchavlösning |
 | --- | --- | --- |
@@ -80,7 +89,7 @@ npm test
 
 ## Data och publicering
 
-Klienten skickar de fem ursprungliga fälten `id, role, votes, scenarios, created_at` till `public.jc_responses` med `Prefer: return=minimal`. Versionsmarkören `x-client-info: evidenskompassen/2` skiljer direkta följdsvar från äldre svar. Den verifierar ingen identitet. Spelval, lokala mätare och fritext skickas inte. Rapporten läses via `GET /rest/v1/rpc/jc_summary`. Den har ingen radgräns för underlaget och tar inga filter. Begränsningarna minskar insyn i enskilda svar men ger ingen garanti mot återidentifiering eller upprepade inlämningar. En databasadministratör kan läsa originalrader.
+Klienten skickar de fem ursprungliga fälten `id, role, votes, scenarios, created_at` till `public.jc_responses` med `Prefer: return=minimal`. Versionsmarkören `x-client-info: evidenskompassen/2` skiljer direkta följdsvar från äldre svar. Den verifierar ingen identitet. I dialogläget skickas även fältet `dialogue` med högst åtta unika, sorterade PMID från båda besluten per scen. De kan indirekt avslöja vägval. Kompletterande artiklar, lokala mätare och fritext skickas inte. Rapporten läses via `GET /rest/v1/rpc/jc_summary`. Den har ingen radgräns för underlaget och tar inga filter. Begränsningarna minskar insyn i enskilda svar men ger ingen garanti mot återidentifiering eller upprepade inlämningar. En databasadministratör kan läsa originalrader.
 
 Vid utebliven bekräftelse sparas om möjligt en kopia i `oo_jc_submissions_v1`. I kvittot kan man försöka igen med samma id så att samma svar högst kan registreras en gång. Lokala kopior kan ligga kvar på en delad enhet. `oo_jc_pending_v2` markerar obekräftade försök. Inga gamla svar skickas om automatiskt eller läggs till i rapporten. Den publicerade appen använder alltid Supabase enligt `src/config.ts`.
 
@@ -88,5 +97,6 @@ Vid utebliven bekräftelse sparas om möjligt en kopia i `oo_jc_submissions_v1`.
 
 1. **Endast ny installation** – kör [grundschemat](docs/supabase-schema.sql). Befintlig installation behåller tabell, id:n och alla svar.
 2. Kör [01-summary.sql](docs/01-summary.sql) i rätt Supabase-projekt. Kontrollera antal och sammanställning. Håll `jc_internal` utanför de scheman som exponeras av Data API.
-3. En push till `main` publicerar via [GitHub Actions](.github/workflows/deploy.yml) på [GitHub Pages](https://jrnmendoza.github.io/evidenskompassen-oo/). Verifiera att den nya klienten hämtar `jc_summary` och att rätt antal visas.
-4. Kör [02-private.sql](docs/02-private.sql). Verifiera nekad radläsning, fungerande sammanställning, oförändrade befintliga svar och behörighet för nya inskick. Äldre klienter kan fortfarande skicka giltiga svar men måste laddas om för att se Insikter. Vid återställning behöver klienten behålla det nya rapportanropet.
+3. Kör [02-private.sql](docs/02-private.sql). Verifiera nekad radläsning, fungerande sammanställning, oförändrade befintliga svar och behörighet för nya inskick. Äldre klienter kan fortfarande skicka giltiga svar men måste laddas om för att se Insikter. Vid återställning behöver klienten behålla det nya rapportanropet.
+4. Kör [03-admin.sql](docs/03-admin.sql) och därefter [04-article-interest.sql](docs/04-article-interest.sql) före publicering. Kör 04 igen om rapportfunktionerna installerats om.
+5. En push till `main` publicerar via [GitHub Actions](.github/workflows/deploy.yml) på [GitHub Pages](https://jrnmendoza.github.io/evidenskompassen-oo/). Verifiera att den nya klienten hämtar `jc_summary` och att rätt antal visas.

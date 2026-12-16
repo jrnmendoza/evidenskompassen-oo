@@ -4,6 +4,7 @@ import { DEFAULT_TOPICS } from '../data/topics';
 import { ROLES } from '../data/roles';
 import { SCENARIOS } from '../data/scenarios';
 import { getCandidate } from '../data/candidates';
+import { rankReadings } from '../lib/readings';
 import { Reference } from './ArticleLinks';
 import { amount, fetchAdminReport, type AdminReport, type Scope } from '../lib/admin';
 import { useStep } from '../lib/useStep';
@@ -130,6 +131,22 @@ function Results({ report }: { report: AdminReport }) {
           </tbody>
         </table>
       </section>
+      <details className="panel">
+        <summary>Läsförslag per ämne · alla röster</summary>
+        <p>Här ingår även små grupper. Därför kan förslagen skilja sig från Insikter.
+          Poäng för dialog (50), kliniska vinklar (30) och redaktionell bedömning (20)
+          påverkar bara artikeln inom ämnet.</p>
+        {DEFAULT_TOPICS.filter(t => report.topics[t.id].votes > 0)
+          .sort((a,b) => report.topics[b.id].votes - report.topics[a.id].votes)
+          .map(t => {
+            const best = rankReadings(t.id, report)[0];
+            return <div key={t.id}>
+              <h3>{t.title} · {report.topics[t.id].votes} röster</h3>
+              <Reference study={best.study} label={best.study.focus} />
+              <p className="small">Dialog {best.dialogue.toFixed(1)} · Kliniska vinklar {best.angles.toFixed(1)} · Redaktion {best.editorial}</p>
+            </div>;
+          })}
+      </details>
       <section className="panel admin-angles">
         <h2>Kliniska vinklar</h2>
         <p>
