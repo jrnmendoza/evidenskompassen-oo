@@ -418,3 +418,10 @@
     animation: none !important;
   }
 }
+.reading .reading-warning {
+  background: #fff3d4;
+  color: #604410;
+  padding: 10px 12px;
+  border-radius: 9px;
+  margin: 12px 0;
+}

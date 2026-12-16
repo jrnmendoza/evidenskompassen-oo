@@ -215,22 +215,29 @@ export default function InsightsView({
           </p>
           <h3>Så väljs artikeln inom varje ämne</h3>
           <p>
-            Tre huvudartiklar per ämne kan väljas. Bakgrund och fördjupning får inga poäng. Dialogen ger upp
-            till 20 poäng utifrån andelen dialogrundor där artikeln hörde till ett vägval, även om man röstat
-            på ett annat ämne. Varje artikel räknas en gång per svar. Äldre dialogval ingår också. Minst tre
-            dialogrundor behöver innehålla artikeln och minst tre måste sakna den.
+            Varje ämne har tre huvudartiklar. Om ett alternativ får mer än hälften av de synliga kliniska
+            svaren vinner dess artikel direkt. Annars avgör poängen. Alla tre spellägen väger lika i den
+            kliniska frågan.
           </p>
           <p>
-            Kliniska vinklar ger upp till 60 poäng utifrån andelen som valt svaret som länkar till artikeln.
-            Samma fråga gäller i alla tre lägen. Om ämnet saknar synliga dialogval får kliniska vinklar upp
-            till 75 poäng och redaktionell bedömning upp till 25 poäng. Då multipliceras redaktionens
-            grundpoäng med 1,25. Vi registrerar inte vilka artiklar som öppnas.
+            Kliniska vinklar ger 80–85 poäng gånger artikelns andel av svaren på frågan. Alla tre alternativ
+            måste ha minst tre svar var för att fördelningen ska synas. Om den saknas är läsförslaget
+            preliminärt.
           </p>
           <p>
-            Redaktionellt får grundförslaget 10 poäng. Systematiska översikter, metaanalyser och randomiserade
-            studier får 5 poäng. Relevans för alla tre yrken ger 5 poäng. Det är ett planeringsstöd, ingen
-            formell kvalitetsgranskning. Vid lika poäng går grundförslaget först, sedan nyare artiklar och
-            därefter lägst PubMed-id.
+            Dialogen kan ge upp till 5 poäng. Varje artikel får 5 gånger andelen av periodens alla svar där
+            artikeln ingick i ett vägval, oavsett ämnesröst. Varje artikel räknas en gång per svar. För att
+            synas krävs minst tre dialogrundor med och tre utan artikeln.
+          </p>
+          <p>
+            Om en femtedel av alla svar kommer från dialogen får dialogen högst 1 poäng och kliniska vinklar
+            84. Utan synliga dialogval för ämnet får kliniska vinklar hela utrymmet på 85 poäng.
+          </p>
+          <p>
+            Redaktionens grundförslag får 7,5 poäng. En systematisk översikt, metaanalys eller randomiserad
+            studie får 3,75 poäng. Relevans för alla tre yrken ger 3,75 poäng. Vid lika poäng prioriteras
+            grundförslaget, sedan nyare artiklar och därefter lägst PubMed-id. Bedömningen är ett stöd för
+            planeringen. Vi registrerar inte vilka artiklar som öppnas.
           </p>
           <p>
             Gemensamt intresse kräver minst en tredjedel i varje grupp. Särskilt intresse kräver ett försprång

@@ -531,7 +531,7 @@ test('CSV contains visible aggregates only and ignores old local records', async
   await expect(page.getByLabel(/som JSON/)).toHaveCount(0);
   await expect(page.locator('.top-topics .reading > a').first()).toHaveAttribute('href', /21841719/);
   await page.locator('.top-topics .reading summary').first().click();
-  await expect(page.locator('.top-topics .reading').first()).toContainText('Kliniska vinklar 45.0 av 75');
+  await expect(page.locator('.top-topics .reading').first()).toContainText('Kliniska vinklar 51 av 85');
   await expect(page.getByText('Äldre röster ingår', { exact: false })).toBeVisible();
   await expect(page.locator('.meeting li')).toHaveCount(6);
   const csvDownload = page.waitForEvent('download');
@@ -812,6 +812,66 @@ test('admin requires a key, shows small groups and zero counts, and keeps public
   expect(backend.posts).toBe(0);
 });
 
+test('one story in twenty ballots has a quarter point and a protected breakdown', async ({
+  page,
+  context,
+  backend,
+}) => {
+  const report = exampleAdminReport();
+  report.total = report.direct = 20;
+  report.counts = { op_ssk: 7, an_ssk: 7, usk: 6 };
+  for (const [id, t] of Object.entries(report.topics)) {
+    const all = id === 'amputation-gabapentin';
+    t.total = 20;
+    t.votes = all ? 20 : 0;
+    t.roles = { op_ssk: cell(7, all ? 7 : 0), an_ssk: cell(7, all ? 7 : 0), usk: cell(6, all ? 6 : 0) };
+  }
+  await context.route(adminEndpoint, (route) =>
+    route.fulfill({
+      json: {
+        ...report,
+        angles: { 'angle-amputation-gabapentin': { '41089633': 6, '17065896': 3, '41041431': 11 } },
+        dialogue: { '41089633': { chosen: 1, total: 1 } },
+      },
+    }),
+  );
+  await page.goto('/#admin');
+  const input = page.getByLabel('Administratörsnyckel');
+  await input.fill(testKey);
+  await input.press('Enter');
+  await page.getByText('Läsförslag per ämne · alla röster').click();
+  const section = page.locator('.admin-reading');
+  await expect(section.locator('.score-reason')).toContainText('Majoritet · 11 av 20');
+  await section.locator('summary').click();
+  await expect(section.locator('.score-list li')).toHaveCount(3);
+  await expect(section.locator('.score-list li a').first()).toHaveAttribute('href', /41041431/);
+  await expect(section.locator('.score-list li').nth(1).locator('dd')).toHaveText([
+    '25,43 p',
+    '0,25 p',
+    '11,25 p',
+  ]);
+  await expect(section).toContainText('84,75');
+  await checkPage(page);
+  await page.getByText('Lås vyn').click();
+  await expect(section).toHaveCount(0);
+  expect(backend.posts).toBe(0);
+});
+
+test('a suppressed distribution marks public reading suggestions as preliminary', async ({
+  page,
+  backend,
+}) => {
+  backend.report = { ...SAMPLE_REPORT, start: '2026-12-01', end: '2027-05-31', angles: {}, dialogue: {} };
+  await page.goto('/');
+  await page.getByText('Insikter', { exact: true }).click();
+  const readings = page.locator('.top-topics .reading');
+  await expect(readings.first().locator('.reading-warning')).toBeVisible();
+  await expect(readings.first()).toContainText('redaktionens grundförslag');
+  await expect(readings.first().locator('a').first()).toHaveAttribute('href', /33314605/);
+  await expect(readings.first()).not.toContainText('Majoritet');
+  await checkPage(page);
+});
+
 test('direct admin link locks on inactivity, page exit and refresh', async ({ page, context }) => {
   await context.route(adminEndpoint, (route) => route.fulfill({ json: exampleAdminReport() }));
   await page.clock.install();
@@ -960,33 +1020,36 @@ test('blink layers follow the portrait and head motion follows the speaker only 
 
 test('article preferences stay within topic and fall back to all 15 editorial leads', () => {
   for (const topic of DEFAULT_TOPICS) {
-    expect(rankReadings(topic.id, { angles: {} })[0].study.pmid).toBe(LEADS[topic.id]);
+    expect(rankReadings(topic.id, { total: 0, angles: {} })[0].study.pmid).toBe(LEADS[topic.id]);
     expect(rankReadings(topic.id, SAMPLE_REPORT).every((r) => r.study.topicId === topic.id)).toBe(true);
   }
   expect(SCENARIOS.map((q) => q.topicId)).toEqual(DEFAULT_TOPICS.map((t) => t.id));
   for (const q of SCENARIOS) {
     expect(q.options).toHaveLength(3);
     expect(new Set(q.options.map((o) => o.id)).size).toBe(3);
-    expect(rankReadings(q.topicId, { angles: {} })).toHaveLength(3);
+    expect(rankReadings(q.topicId, { total: 0, angles: {} })).toHaveLength(3);
     for (const option of q.options) {
       const article = getCandidate(option.candidateId);
       expect(article.topicId).toBe(q.topicId);
       expect(article.pmid).toBe(option.id);
       const angles = { [q.id]: Object.fromEntries(q.options.map((o) => [o.id, o === option ? 24 : 3])) };
-      const best = rankReadings(q.topicId, { angles })[0];
+      const best = rankReadings(q.topicId, { total: 30, angles })[0];
       expect(best.study.pmid).toBe(option.id);
-      expect(best.angles).toBe(60);
-      expect(best.weights).toEqual({ dialogue: 0, angles: 75, editorial: 25 });
+      expect(best.angles).toBe(68);
+      expect(best.weights).toEqual({ dialogue: 0, angles: 85, editorial: 15 });
       const dialogue = { [option.id]: { chosen: 27, total: 30 } };
-      const mixed = rankReadings(q.topicId, { angles, dialogue })[0];
+      const mixed = rankReadings(q.topicId, { total: 30, angles, dialogue })[0];
       expect(mixed.study.pmid).toBe(option.id);
-      expect(mixed.dialogue).toBe(18);
-      expect(mixed.angles).toBe(48);
+      expect(mixed.dialogue).toBe(4.5);
+      expect(mixed.angles).toBe(64);
     }
   }
   expect(
-    rankReadings('positioning-safety', { angles: {}, dialogue: { '39164036': { chosen: 27, total: 30 } } })[0]
-      .study.pmid,
+    rankReadings('positioning-safety', {
+      total: 30,
+      angles: {},
+      dialogue: { '39164036': { chosen: 27, total: 30 } },
+    })[0].study.pmid,
   ).toBe('33314605');
 });
 

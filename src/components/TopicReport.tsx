@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { ArrowRight, BookOpen, ExternalLink, Users, Search } from 'lucide-react';
 import { getCandidatesForTopic } from '../data/candidates';
-import { rankReadings, type ReadingData } from '../lib/readings';
+import { points, rankReadings, type ReadingData } from '../lib/readings';
 import { ROLE_MAP, ROLES } from '../data/roles';
 import { byVotes, planMeetings, type TopicAggregate } from '../lib/analytics';
 import type { RoleId } from '../types';
@@ -36,12 +36,11 @@ function Reading({ row, data, onArticles }: Omit<ReportProps, 'rows'> & { row: T
   const pair = comparison[row.topic.id];
   const bank = getCandidatesForTopic(row.topic.id);
   const other = bank.find((c) => c.pmid === pair?.[0] && c !== study) ?? studies[1]?.study;
-  const hasInput = studies.some((s) => s.dialogue || s.angles);
   return (
     <div className="reading">
       <strong>
         <BookOpen size={16} aria-hidden />
-        Läs först · {study.studyType}
+        {best.clinicalTotal ? 'Läs först' : 'Preliminär läsning'} · {study.studyType}
       </strong>
       <p>{study.focus ?? row.topic.subtitle}</p>
       <a href={study.pubmedUrl} target="_blank" rel="noopener noreferrer">
@@ -50,19 +49,28 @@ function Reading({ row, data, onArticles }: Omit<ReportProps, 'rows'> & { row: T
           PubMed <ExternalLink size={14} aria-hidden />
         </span>
       </a>
+      {!best.clinicalTotal && (
+        <p className="reading-warning">
+          <b>Kliniska svar kan inte visas.</b> Varje alternativ behöver minst tre svar.
+          {best.rounds
+            ? ' Förslaget bygger på synliga dialogval och redaktionell bedömning.'
+            : ' Här visas redaktionens grundförslag.'}
+        </p>
+      )}
       <details>
         <summary>Varför denna artikel?</summary>
+        {best.majority ? (
+          <p>
+            Majoritet · {best.chosen} av {best.clinicalTotal} kliniska svar. Mer än hälften avgör artikelvalet
+            oavsett poäng.
+          </p>
+        ) : (
+          best.clinicalTotal > 0 && <p>Ingen majoritet. Artikeln fick högst poäng efter sammanvägning.</p>
+        )}
         <p>
-          {hasInput
-            ? 'Högst poäng inom ämnet utifrån synliga svar och redaktionell bedömning.'
-            : 'Förvalt läsförslag. Det finns ännu inget synligt underlag för artikelvalet i detta ämne.'}
-        </p>
-        <p>
-          {best.weights.dialogue
-            ? `Dialog ${best.dialogue.toFixed(1)} av 20 · `
-            : 'Inga synliga dialogval för ämnet. '}
-          Kliniska vinklar {best.angles.toFixed(1)} av {best.weights.angles} · Redaktionell bedömning{' '}
-          {best.editorial} av {best.weights.editorial}
+          Kliniska vinklar {points(best.angles)} av {points(best.weights.angles)} · Dialog{' '}
+          {points(best.dialogue)} av {points(best.weights.dialogue)} · Redaktionell bedömning{' '}
+          {points(best.editorial)} av 15.
         </p>
         <p className="small">Dolda eller saknade svar ger inga poäng. Läs mer under Så räknar vi.</p>
       </details>

@@ -32,10 +32,11 @@ Du får en följdfråga per valt ämne med tre alternativ i blandad ordning. Än
 
 Ämnesrösterna avgör fortfarande vilka ämnen som går vidare. Inom varje ämne rangordnas artiklar för sig. [De 45 huvudartiklarna](docs/huvudartiklar.md) är de enda som kan vinna. Vägval som motsvarar huvudartiklar bidrar med högst en träff per artikel och svar. Tidigare inskickade vägval finns kvar. Kliniska vinklar räknas bara för valda ämnen.
 
-- Dialog ger upp till 20 poäng per artikel, proportionellt mot andelen avslutade och inskickade dialogrundor med artikeln bland sina vägval. Snabbduellen och Rösta direkt ingår inte i nämnaren. I den publika rapporten krävs minst tre med artikeln och tre utan, samt minst tre svar från varje yrkesgrupp totalt.
-- Kliniska vinklar ger upp till 60 poäng utifrån andelen för det länkade svarsalternativet i respektive fråga. Endast direkta svar räknas. Alla tre alternativen behöver minst tre svar för att synas offentligt.
-- Redaktionellt ges 10 poäng för grundförslaget, 5 för systematisk översikt, metaanalys eller randomiserad studie och 5 för relevans för alla yrken. Detta är en förenklad urvalsregel. Granska alltid studiens kvalitet och överförbarhet i gruppen.
-- Saknas synliga dialogval för ämnet får kliniska vinklar upp till 75 poäng och redaktionell bedömning upp till 25 (grundpoäng gånger 1,25). Dolda eller saknade uppgifter ger inga poäng. Vid lika resultat prioriteras grundförslaget, sedan utgivningsår och lägst PMID. Utan underlag blir grundförslaget kvar. Admin använder även små grupper och kan därför visa andra läsförslag.
+- Mer än hälften av de synliga kliniska svaren på ett ämne ger artikeln företräde oavsett poäng. Exakt hälften räcker inte. Ämnesröster och artikelpoäng räknas separat.
+- Dialogens utrymme är 5 gånger andelen dialogrundor av periodens alla inskickade svar, inklusive Rösta direkt och Snabbduellen i nämnaren. Finns inget synligt dialogval för ämnet blir utrymmet noll. Vid olika underlag för äldre yrkesgrenar används det största synliga antalet rundor för ämnet. Varje artikel får 5 gånger antalet svar med just den artikeln i dialogen delat med periodens alla svar.
+- Kliniska vinklar får 85 poäng minus dialogens utrymme. Varje artikel får sin andel av svaren på ämnets följdfråga multiplicerad med det utrymmet. Vid 1 dialogrunda bland 20 svar ger detta högst 0,25 dialogpoäng och 84,75 kliniska poäng.
+- Redaktionellt ges 7,5 poäng för grundförslaget, 3,75 för systematisk översikt, metaanalys eller randomiserad studie och 3,75 för relevans för alla yrken. Vid lika poäng prioriteras grundförslaget, sedan utgivningsår och lägst PMID. Utan underlag blir grundförslaget kvar.
+- Offentliga svar döljs tills varje yrkesgrupp har minst tre svar. Ämnet behöver minst tre som valt det och tre som avstått. Varje kliniskt alternativ behöver minst tre svar. En artikel behöver minst tre dialogrundor med och tre utan träff. Dolda uppgifter ger inga poäng. Förslag utan synliga kliniska svar markeras som preliminära. Admin visar även små grupper och alla tre artiklarnas poäng per valt ämne.
 
 ## Uppdatering 15 december 2026
 

@@ -4,7 +4,7 @@ import { DEFAULT_TOPICS } from '../data/topics';
 import { ROLES } from '../data/roles';
 import { reportedQuestions } from '../data/scenarios';
 import { getCandidate } from '../data/candidates';
-import { rankReadings } from '../lib/readings';
+import { points, rankReadings } from '../lib/readings';
 import { Reference } from './ArticleLinks';
 import { amount, fetchAdminReport, type AdminReport, type Scope } from '../lib/admin';
 import { useStep } from '../lib/useStep';
@@ -134,25 +134,85 @@ function Results({ report }: { report: AdminReport }) {
       <details className="panel">
         <summary>Läsförslag per ämne · alla röster</summary>
         <p>
-          Här ingår även små grupper. Därför kan förslagen skilja sig från Insikter. Poäng för dialog (20),
-          kliniska vinklar (60) och redaktionell bedömning (20) påverkar bara artikeln inom ämnet. Utan
-          dialogval för ämnet blir fördelningen 75 poäng för kliniska vinklar och 25 för redaktionell
-          bedömning.
+          Här ingår även små grupper. Mer än hälften av de kliniska svaren avgör artikelvalet. Annars vinner
+          högst poäng. Beräkningen gäller hela perioden oavsett filtret ovan.
+        </p>
+        <p className="small">
+          En artikel får 5 gånger andelen av periodens alla svar där den ingick i dialogen. Utrymmet för
+          dialog beror på andelen dialogrundor. Resten går till kliniska vinklar. Poängen visas avrundade.
         </p>
         {DEFAULT_TOPICS.filter((t) => report.topics[t.id].votes > 0)
           .sort((a, b) => report.topics[b.id].votes - report.topics[a.id].votes)
           .map((t) => {
-            const best = rankReadings(t.id, report)[0];
+            const ranked = rankReadings(t.id, report);
+            const best = ranked[0];
+            const votes = report.topics[t.id].votes;
             return (
-              <div key={t.id}>
+              <div key={t.id} className="admin-reading">
                 <h3>
-                  {t.title} · {report.topics[t.id].votes} röster
+                  {t.title} · {votes} {votes === 1 ? 'röst' : 'röster'}
                 </h3>
-                <Reference study={best.study} label={best.study.focus} />
-                <p className="small">
-                  Dialog {best.dialogue.toFixed(1)} · Kliniska vinklar {best.angles.toFixed(1)} · Redaktion{' '}
-                  {best.editorial}
+                <Reference study={best.study} label={best.label} />
+                <p className="score-reason">
+                  {best.majority
+                    ? 'Majoritet · ' +
+                      best.chosen +
+                      ' av ' +
+                      best.clinicalTotal +
+                      ' kliniska svar. Majoritet går före poäng.'
+                    : best.clinicalTotal
+                      ? 'Ingen majoritet · högst poäng avgör.'
+                      : best.rounds
+                        ? 'Preliminärt förslag utifrån dialog och redaktionell bedömning. Kliniska svar saknas.'
+                        : 'Redaktionens grundförslag. Kliniska svar och dialogval saknas.'}
                 </p>
+                <details>
+                  <summary>Jämför poäng för alla tre artiklar</summary>
+                  <p className="small">
+                    {best.rounds
+                      ? best.rounds + ' av ' + report.total + ' svar ingår i dialogunderlaget för ämnet.'
+                      : 'Inga dialogval för ämnet.'}{' '}
+                    Maxpoäng för kliniska vinklar {points(best.weights.angles)}, dialog{' '}
+                    {points(best.weights.dialogue)} och redaktionell bedömning 15.
+                  </p>
+                  <ol className="score-list">
+                    {ranked.map((r, i) => (
+                      <li key={r.study.pmid}>
+                        <div>
+                          <Reference study={r.study} label={r.label} />
+                          <strong>{points(r.score)} p</strong>
+                        </div>
+                        {i === 0 && <b>Vald artikel</b>}
+                        <dl>
+                          <div>
+                            <dt>
+                              Kliniska vinklar{' '}
+                              {r.clinicalTotal > 0 && (
+                                <small>
+                                  ({r.chosen} av {r.clinicalTotal})
+                                </small>
+                              )}
+                            </dt>
+                            <dd>{points(r.angles)} p</dd>
+                          </div>
+                          <div>
+                            <dt>
+                              Dialog{' '}
+                              <small>
+                                ({r.matches} av {report.total})
+                              </small>
+                            </dt>
+                            <dd>{points(r.dialogue)} p</dd>
+                          </div>
+                          <div>
+                            <dt>Redaktionell bedömning</dt>
+                            <dd>{points(r.editorial)} p</dd>
+                          </div>
+                        </dl>
+                      </li>
+                    ))}
+                  </ol>
+                </details>
               </div>
             );
           })}
