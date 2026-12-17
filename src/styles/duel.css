@@ -128,23 +128,55 @@
   line-height: 1.2;
   text-wrap: balance;
 }
-.duel-option .pick {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin-top: auto;
-  border-radius: 20px;
-  background: #d9ebe5;
-  padding: 6px 14px;
-  font-weight: 650;
-}
-.duel-option[aria-pressed='true'] {
+.duel-option[data-selected='true'] {
   border-color: #ffcd70;
   background: #fff0c8;
 }
-.duel-option[aria-pressed='true'] .pick {
+.duel-option .vote-options {
+  width: 100%;
+  margin-top: auto;
+}
+.duel-option .vote-options button {
+  min-width: 0;
+  padding: 4px;
+  background: white;
+  gap: 3px;
+  line-height: 1.15;
+}
+.duel-option .vote-options button[aria-pressed='true'] {
   background: #124f4a;
   color: white;
+}
+.duel-option .vote-options button:disabled {
+  background: #eceeea;
+  color: #536264;
+}
+.duel-option .vote-options button:focus-visible {
+  outline-color: #045dbe;
+}
+.picked-topics {
+  margin: 14px auto;
+  text-align: center;
+  font-size: 0.875rem;
+}
+.picked-topics p {
+  margin-bottom: 6px;
+  color: #d5eeea;
+}
+.picked-topics button {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  padding: 8px 12px;
+  border-radius: 20px;
+  margin: 3px;
+  background: #ffffff14;
+  border: 1px solid #ffffff50;
+  min-height: 40px;
+}
+.picked-topics button svg {
+  flex-shrink: 0;
+  color: var(--gold);
 }
 .duel-tools {
   margin-top: 24px;
@@ -161,8 +193,9 @@
   font-size: 0.92rem;
 }
 @media (hover: hover) {
-  .duel-option:hover {
-    transform: translateY(-4px);
+  .duel-option button:enabled:hover {
+    border-color: var(--teal);
+    box-shadow: 0 0 0 1px var(--teal);
   }
 }
 @media (max-width: 680px) {
@@ -182,23 +215,25 @@
   }
   .duel-option {
     display: grid;
-    grid-template-columns: clamp(60px, 21vw, 95px) 1fr auto;
+    grid-template-columns: clamp(58px, 20vw, 92px) minmax(0, 1fr);
     text-align: left;
-    gap: 10px;
-    padding: 6px;
+    gap: 6px 10px;
+    padding: 8px;
     border-radius: 15px;
   }
   .duel-option strong {
     font-size: 1rem;
     overflow-wrap: anywhere;
   }
-  .duel-option .pick {
-    margin: auto 0;
-    flex-direction: column;
-    gap: 2px;
-    font-size: 0.75rem;
-    padding: 6px;
-    border-radius: 10px;
+  .duel-option .topic-art {
+    grid-row: span 2;
+  }
+  .duel-option .vote-options button {
+    font-size: 0.84rem;
+    min-height: 44px;
+  }
+  .duel-option .vote-options button svg {
+    width: 13px;
   }
   .duel-tools {
     margin-top: 14px;
@@ -211,6 +246,22 @@
   }
   .duel-tools [role='status'] {
     font-size: 0.8rem;
+  }
+}
+@media (max-width: 365px) {
+  .duel-option .vote-options button {
+    font-size: 0.78rem;
+  }
+  .duel-option .vote-options button svg {
+    display: none;
+  }
+  .duel-tools .btn,
+  .duel-tools .text-button {
+    padding-inline: 4px;
+  }
+  .duel-tools .btn svg,
+  .duel-tools .text-button svg {
+    display: none;
   }
 }
 @media (prefers-reduced-motion: reduce) {

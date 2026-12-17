@@ -160,7 +160,7 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
             speaker: 'colleague_team',
             expression: 'concerned',
             listeners: { astrid: 'warm' },
-            text: 'Vi ligger nu 35 minuter efter. Känn här, draglakanet verkar skört. Hur gör vi med förflyttningen?',
+            text: 'Vi ligger 35 minuter efter. Känn här, draglakanet verkar skört.',
           },
         ],
         followUpChoices: followUps('cand-32501251', [
@@ -244,7 +244,7 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
             speaker: 'colleague_team',
             expression: 'concerned',
             listeners: { astrid: 'concerned' },
-            text: 'Grannsalen väntar på narkosläkaren. Hur får vi arbetsro inför sövningen?',
+            text: 'Grannsalen väntar på narkosläkaren och Astrid har svårt att höra oss.',
           },
         ],
         followUpChoices: followUps('cand-31097486', [
@@ -430,7 +430,7 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
         speaker: 'colleague_team',
         expression: 'speaking',
         listeners: { leo_parent: 'concerned' },
-        text: 'Sal 18 behöver ute-teamet vid bytet. Vilket stöd behöver vi här?',
+        text: 'Vi är tre här inne. Sal 18 behöver ute-teamet vid bytet.',
       },
     ],
     getTurn1Choices: ({ role }) => [
@@ -630,7 +630,7 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
           {
             speaker: 'colleague_team',
             expression: 'speaking',
-            text: 'Ingreppet kan ändras. Ska vi ha reservmaterial här inne eller hämta det vid behov?',
+            text: 'Ingreppet kan ändras. Reservmaterialet ligger kvar i förrådet.',
           },
         ],
         followUpChoices: followUps('cand-34299991', [
@@ -748,7 +748,7 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
           {
             speaker: 'colleague_team',
             expression: 'concerned',
-            text: 'Nu öppnades dörren en tredje gång. När tar vi upp det?',
+            text: 'Nu öppnades dörren en tredje gång.',
           },
         ],
         followUpChoices: followUps('cand-35777184', [
@@ -832,7 +832,7 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
           {
             speaker: 'colleague_new',
             expression: 'concerned',
-            text: 'Jag känner mig ensam när det blir tungt. Vem kan jag stämma av med?',
+            text: 'Jag känner mig lite ensam när det blir så tungt.',
           },
         ],
         followUpChoices: followUps('cand-28437261', [
@@ -1113,7 +1113,7 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
           {
             speaker: 'surgeon',
             expression: 'concerned',
-            text: 'Jag behöver väga risken med att vänta mot bemanningen i kväll. Vem tar frågan om nattens smärtplan?',
+            text: 'Jag behöver besked om bemanningen i kväll och en plan för smärtan i natt.',
           },
         ],
         followUpChoices: followUps('cand-33648740', [
@@ -1200,7 +1200,7 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
           {
             speaker: 'surgeon',
             expression: 'concerned',
-            text: 'Jag behöver besked om kvällens bemanning inom tio minuter. Vad tar vi vidare om smärtan?',
+            text: 'Jag behöver besked om kvällens bemanning inom tio minuter.',
           },
         ],
         followUpChoices: followUps('cand-38581363', [

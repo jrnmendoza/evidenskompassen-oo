@@ -164,7 +164,7 @@ export function VisualNovel({ scene, day, onArticles, onFinish, onExit }: StoryP
   const opening = scene.getOpeningLines(day);
   const replies = second ? [second.closingReply] : first ? first.characterReactions : opening;
   const intro = cursor === -1;
-  const reading = cursor < replies.length;
+  const reading = cursor < replies.length - 1;
   const line = replies[cursor];
   const last = second ?? first;
   const next = WORKDAY_SCENES[scene.stepNumber];
@@ -196,10 +196,10 @@ export function VisualNovel({ scene, day, onArticles, onFinish, onExit }: StoryP
     playTap();
     if (second && first) {
       setSecond(undefined);
-      setCursor(first.characterReactions.length);
+      setCursor(first.characterReactions.length - 1);
     } else {
       setFirst(undefined);
-      setCursor(opening.length);
+      setCursor(opening.length - 1);
     }
   }
   function back() {
@@ -265,47 +265,48 @@ export function VisualNovel({ scene, day, onArticles, onFinish, onExit }: StoryP
               {scene.time} · {scene.title}
             </h1>
           )}
-          {reading ? (
-            <div className="dialogue-page">
-              {intro ? (
-                <>
-                  <span className="nameplate">
-                    Vägval {scene.stepNumber} av {WORKDAY_SCENES.length} · {occasion}
+          <div className={reading ? 'dialogue-page' : 'decision-line'}>
+            {intro ? (
+              <>
+                <span className="nameplate">
+                  Vägval {scene.stepNumber} av {WORKDAY_SCENES.length} · {occasion}
+                </span>
+                <h1 id="scene-title" tabIndex={-1} aria-describedby="situation">
+                  <span className="sr">
+                    {scene.time} · {scene.location}.{' '}
                   </span>
-                  <h1 id="scene-title" tabIndex={-1} aria-describedby="situation">
-                    <span className="sr">
-                      {scene.time} · {scene.location}.{' '}
-                    </span>
-                    {scene.title}
-                  </h1>
-                  <div id="situation">
-                    <Context day={day} scene={scene} />
+                  {scene.title}
+                </h1>
+                <div id="situation">
+                  <Context day={day} scene={scene} />
+                </div>
+              </>
+            ) : (
+              <>
+                <h2
+                  className="nameplate"
+                  id="speaker"
+                  tabIndex={-1}
+                  aria-describedby={reading && last && !cursor ? 'last-action spoken' : 'spoken'}
+                >
+                  {CHARACTERS[line.speaker].name}
+                </h2>
+                {reading && last && !cursor && (
+                  <div id="last-action" className="own">
+                    <strong>Ditt val · {who.label}</strong> {last.label}
                   </div>
-                </>
-              ) : (
-                <>
-                  <h2
-                    className="nameplate"
-                    id="speaker"
-                    tabIndex={-1}
-                    aria-describedby={last && !cursor ? 'last-action spoken' : 'spoken'}
-                  >
-                    {CHARACTERS[line.speaker].name}
-                  </h2>
-                  {last && !cursor && (
-                    <div id="last-action" className="own">
-                      <strong>Ditt val · {who.label}</strong> {last.label}
-                    </div>
-                  )}
-                  <Speech text={line.text} />
-                </>
-              )}
+                )}
+                <Speech text={line.text} />
+              </>
+            )}
+            {reading && (
               <button onClick={forward} className="continue">
-                {cursor < replies.length - 1 ? 'Fortsätt' : second ? 'Se följderna' : 'Visa vägval'}
+                Fortsätt
                 <ChevronRight size={20} aria-hidden />
               </button>
-            </div>
-          ) : !first ? (
+            )}
+          </div>
+          {reading ? null : !first ? (
             <Choices
               prompt={scene.prompt}
               choices={openingChoices}

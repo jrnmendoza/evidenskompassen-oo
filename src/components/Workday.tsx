@@ -69,7 +69,7 @@ export function Choices<T extends Choice>({
 }) {
   return (
     <section className="choices enter" data-count={choices.length} aria-labelledby="prompt">
-      <h2 id="prompt" tabIndex={-1}>
+      <h2 id="prompt" aria-describedby="speaker spoken" tabIndex={-1}>
         {prompt}
       </h2>
       {choices.map((choice, i) => (
@@ -113,7 +113,7 @@ function Reading({ choice, onArticles, recap }: ReadingProps & { recap?: boolean
 export function Outcome({ choice, onArticles }: ReadingProps) {
   return (
     <section className="outcome enter">
-      <h2 id="outcome-title" tabIndex={-1}>
+      <h2 id="outcome-title" aria-describedby="speaker spoken" tabIndex={-1}>
         {choice.takeawayHeading}
       </h2>
       <div className="tradeoff">

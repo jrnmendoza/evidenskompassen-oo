@@ -115,6 +115,12 @@ function openingButton(page: Page, scene: number, role: (typeof ROLES)[number]['
   return page.locator('.choice').getByText(opening.label, { exact: true });
 }
 
+async function toFullList(page: Page) {
+  await page.locator('.modes button').last().click();
+  for (let i = 0; i < 5; i++) await page.locator('.duel-tools .btn').click();
+  await expect(page.locator('.vote-row')).toHaveCount(15);
+}
+
 async function ballot(page: Page) {
   const count = page.locator('.vote-actions');
   await expect(count).toContainText('0 / 3 valda');
@@ -184,7 +190,6 @@ test('dialogue, branch references, undo, article return, direct questions and ma
     }
     await proceed.click();
     await expect(page.locator('#speaker')).toHaveText('Kollega i salsteamet');
-    await proceed.click();
     await expect(page.locator('.choice')).toHaveCount(i === 0 || i === 2 ? 4 : 3);
     await openingButton(page, i, 'op_ssk', first).click();
     await expect(page.locator('#last-action strong')).toHaveText('Ditt val · Operationssjuksköterska');
@@ -199,7 +204,6 @@ test('dialogue, branch references, undo, article return, direct questions and ma
       await expect(page.locator('.portrait.speaking')).toHaveAttribute('data-expression', 'warm');
       await expect(page.getByRole('meter').first()).toHaveAttribute('aria-valuenow', '70');
     }
-    await proceed.click();
     await proceed.click();
     await expect(page.locator('.choice')).toHaveCount(2);
     await page.locator('.choice').nth(second).click();
@@ -216,7 +220,6 @@ test('dialogue, branch references, undo, article return, direct questions and ma
         await expect(face).toHaveCSS('background-position', '100% 100%');
       }
     }
-    await proceed.click();
     if (i === 0) {
       await expect(page.locator('.evidence .row a')).toHaveAttribute('href', /39164036/);
       await expect(page.locator('.evidence .companion a').first()).toHaveAttribute('href', /33314605/);
@@ -300,23 +303,19 @@ test('each scene in the material, supervision and follow-up route opens its own 
   const evidence = page.locator('.evidence');
   const sources: string[][] = [];
   for (const [i, [first, second, pmid]] of route.entries()) {
-    for (let n = 0; n < 3; n++) await proceed.click();
+    for (let n = 0; n < 2; n++) await proceed.click();
     if (i === 2) {
       // The other previously uncited branch is a private conversation after speaking up.
       await openingButton(page, i, 'an_ssk', 2).click();
       await proceed.click();
-      await proceed.click();
       await choices.first().click();
-      await proceed.click();
       await expect(evidence.locator('.row a')).toHaveAttribute('href', /39189845/);
       await page.getByText('Ångra val').click();
       await page.getByText('Ångra val').click();
     }
     await openingButton(page, i, 'an_ssk', first).click();
     await proceed.click();
-    await proceed.click();
     await choices.nth(second).click();
-    await proceed.click();
     await expect(evidence.locator('.row a')).toHaveAttribute(
       'href',
       'https://pubmed.ncbi.nlm.nih.gov/' + pmid + '/',
@@ -412,7 +411,7 @@ test('all nine clinical article buttons open the right paper without picking an 
 }) => {
   await page.goto('/');
   await page.locator('.role-card').first().click();
-  await page.locator('.modes button').last().click();
+  await toFullList(page);
   const rows = page.locator('.vote-row');
   for (let n = 0; n < 3; n++) await rows.nth(n).locator('button').first().click();
   await page.locator('.vote-actions .primary').click();
@@ -577,19 +576,19 @@ test('keyboard focus and storage fallback when the network is unavailable', asyn
     await expect(page.locator('#speaker')).toHaveText('Kollega i salsteamet');
     await page.keyboard.press('ArrowLeft');
     await page.keyboard.press('Space');
-    await page.keyboard.press('Enter');
     await expect(page.locator('#prompt')).toBeFocused();
     await page.keyboard.press(tab);
     await expect(page.locator('.choice').first()).toBeFocused();
     const label = await page.locator('.choice strong').first().textContent();
     const opening = WORKDAY_SCENES[i].getTurn1Choices(startDay('usk')).find((o) => o.label === label)!;
     await page.keyboard.press('Enter');
-    await expect(page.locator('#speaker')).toBeFocused();
-    await expect(page.locator('#speaker')).toHaveAccessibleDescription(/^Ditt val · Undersköterska.*”/);
-    for (const _reaction of opening.characterReactions) await page.keyboard.press('Enter');
+    if (opening.characterReactions.length > 1) {
+      await expect(page.locator('#speaker')).toBeFocused();
+      await expect(page.locator('#speaker')).toHaveAccessibleDescription(/^Ditt val · Undersköterska.*”/);
+    }
+    for (const _reaction of opening.characterReactions.slice(1)) await page.keyboard.press('Enter');
     await page.keyboard.press(tab);
     await expect(page.locator('.choice').first()).toBeFocused();
-    await page.keyboard.press('Enter');
     await page.keyboard.press('Enter');
     await expect(page.locator('#outcome-title')).toBeFocused();
     await page.locator('.next-turn .primary').press('Enter');
@@ -622,18 +621,15 @@ test('compact scene, changing a decision, and the shorter final conversation', a
     expect(cast.every((person) => person.width > 70)).toBe(true);
     if (i === 1) expect(cast[2].x + cast[2].width / 2).toBeLessThan(183);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-    for (let n = 0; n < 3; n++) await next.click();
+    for (let n = 0; n < 2; n++) await next.click();
     await openingButton(page, i, 'usk', 1).click();
-    await next.click();
     if (i < 3) await next.click();
     await expect(choose).toHaveCount(2);
     await choose.first().click();
-    await next.click();
     if (!i) {
       await expect(page.locator('.evidence .row a')).toHaveAttribute('href', /25867040/);
       await page.getByText('Ångra val').click();
       await choose.last().click();
-      await next.click();
       await expect(page.locator('.evidence .row a')).toHaveAttribute('href', /21633269/);
       await expect(page.locator('.evidence')).toContainText('Effekten av parallellt arbete');
     }
@@ -643,30 +639,40 @@ test('compact scene, changing a decision, and the shorter final conversation', a
   expect(backend.posts).toBe(0);
 });
 
-test('shortlist can be revised and never hides an explicit vote', async ({ page, backend }) => {
+test('card votes can be changed across groups without a second ballot', async ({ page, backend }) => {
   await page.goto('/');
   await page.locator('.role-card').last().click();
-  await page.locator('.modes button').nth(1).click();
-  const options = page.locator('.duel-option');
+  await expect(page.locator('.modes button')).toHaveCount(2);
+  await page.getByRole('button', { name: /Snabbduellen/ }).click();
+  const cards = page.locator('.duel-option');
   const next = page.locator('.duel-tools .btn');
-  await options.first().click();
-  await options.last().click();
+  for (let i = 0; i < 3; i++) await cards.nth(i).locator('button').first().click();
   await next.click();
+  await expect(cards.first().locator('button').first()).toBeDisabled();
   await page.locator('.duel-tools .text-button').click();
-  await expect(page.locator('.duel-option[aria-pressed=true]')).toHaveCount(2);
-  await options.first().click();
-  const title = await options.last().locator('strong').innerText();
-  for (let i = 0; i < 5; i++) await next.click();
-  await expect(page.locator('.vote-row')).toHaveCount(1);
-  await expect(page.locator('.vote-row strong')).toHaveText(title);
-  await expect(page.locator('.vote-actions .primary')).toBeDisabled();
-  await page.getByText('Visa alla 15 ämnen').click();
+  await expect(page.locator('.duel-option button[aria-pressed=true]')).toHaveCount(3);
+  await next.click();
+  await page.locator('.picked-topics button').first().click();
+  await cards.first().locator('button').last().click();
+  await expect(page.locator('.picked-topics')).toContainText('Hela teamet');
+  await checkPage(page);
+  for (let i = 0; i < 4; i++) await next.click();
+  await expect(page.locator('.vote-row')).toHaveCount(0);
+  for (let i = 0; i < 3; i++) await page.locator('.scenario-choice').first().click();
+  await expect(page.locator('.vote-review li')).toHaveCount(3);
+  await page.getByText('Ändra ämnesval').click();
   await expect(page.locator('.vote-row')).toHaveCount(15);
-  await page.locator('.vote-row').filter({ hasNotText: title }).first().locator('button').first().click();
-  await page.getByText('Visa sparade kort och valda ämnen').click();
-  await expect(page.locator('.vote-row')).toHaveCount(2);
-  await expect(page.locator('.vote-actions')).toContainText('1 / 3 valda');
+  await expect(page.locator('.vote-row button[aria-pressed=true]')).toHaveCount(3);
+  await page.getByText('Tillbaka till korten').click();
+  await page.locator('.picked-topics button').first().click();
+  await next.click();
+  await expect(page.locator('.vote-review li')).toHaveCount(2);
+  await expect(page.locator('.scenario-readings li')).toHaveCount(2);
   expect(backend.posts).toBe(0);
+  await page.getByText('Spara mitt svar').click();
+  await expect(page.locator('.thanks')).toBeVisible();
+  expect(Object.keys(backend.rows[0].scenarios as object)).toHaveLength(2);
+  expect(backend.posts).toBe(1);
 });
 
 test('a failed attempt can be retried with the original id, without resending older ballots', async ({
@@ -686,7 +692,7 @@ test('a failed attempt can be retried with the original id, without resending ol
   });
   await page.goto('/');
   await page.locator('.role-card').first().click();
-  await page.locator('.modes button').last().click();
+  await toFullList(page);
   await ballot(page);
   for (let i = 0; i < 3; i++) await page.locator('.scenario-choice').last().click();
   await page.getByText('Spara mitt svar').click();
@@ -900,13 +906,16 @@ for (const role of ROLES) {
     const leads: string[] = [];
     for (const [i, scene] of WORKDAY_SCENES.entries()) {
       const options = scene.getTurn1Choices(startDay(role.id));
-      for (let j = 0; j < 3; j++) await step.click();
+      for (let j = 0; j < 2; j++) await step.click();
       const special = i === 0 || i === 2;
       await expect(choices).toHaveCount(options.length);
       const order = await choices.locator('strong').allTextContents();
       expect([...order].sort()).toEqual(options.map((o) => o.label).sort());
       await expect(page.locator('#prompt')).toHaveText(scene.prompt);
-      await expect(page.locator('.portrait:not([data-expression="focused"])')).toHaveCount(0);
+      await expect(page.locator('.portrait.speaking')).toHaveAttribute(
+        'data-person',
+        scene.getOpeningLines(startDay(role.id)).at(-1)!.speaker,
+      );
       await expect(page.locator('.choices')).not.toContainText('Endast för');
       await expect(page.locator('.profession-label')).toHaveCount(0);
       if (special) {
@@ -928,7 +937,7 @@ for (const role of ROLES) {
         const speaker = page.locator('.portrait.speaking');
         await expect(speaker).toHaveAttribute('data-person', reaction.speaker);
         await expect(speaker).toHaveAttribute('data-expression', reaction.expression);
-        await step.click();
+        if (reaction !== opening.characterReactions.at(-1)) await step.click();
       }
       await expect(page.locator('#prompt')).toHaveText(opening.followUpPrompt);
       const endings = opening.followUpChoices();
@@ -940,7 +949,6 @@ for (const role of ROLES) {
           'data-expression',
           end.closingReply.expression,
         );
-        await step.click();
         const paper = getCandidate(end.candidateId);
         await expect(page.locator('.evidence .row a')).toHaveAttribute('href', paper.pubmedUrl);
         if (special) {
@@ -1012,10 +1020,9 @@ test('blink layers follow the portrait and head motion follows the speaker only 
   await expect(heads.first()).toHaveCSS('display', 'none');
   await expect(blinks.last()).toHaveCSS('animation-name', 'none');
   await page.emulateMedia({ reducedMotion: 'no-preference' });
-  await next.click();
   await expect(page.locator('.choices')).toBeVisible();
-  await expect(heads.first()).toHaveCSS('display', 'none');
-  await expect(blinks.last()).toHaveCSS('animation-name', 'none');
+  await expect(heads.last()).toHaveCSS('animation-name', 'talking-head');
+  await expect(blinks.last()).not.toHaveCSS('animation-name', 'none');
 });
 
 test('article preferences stay within topic and fall back to all 15 editorial leads', () => {
@@ -1056,7 +1063,7 @@ test('article preferences stay within topic and fall back to all 15 editorial le
 test('changing two votes replaces obsolete angles before submission', async ({ page, backend }) => {
   await page.goto('/');
   await page.locator('.role-card').last().click();
-  await page.locator('.modes button').last().click();
+  await toFullList(page);
   const pick = (n: number) => page.locator('.vote-row').nth(n).locator('button').first().click();
   const next = () => page.locator('.vote-actions .primary').click();
   await pick(4);
@@ -1085,13 +1092,16 @@ test('changing two votes replaces obsolete angles before submission', async ({ p
   expect(Object.keys(backend.rows[0].scenarios as object)).toEqual([SCENARIOS[1].id, SCENARIOS[14].id]);
 });
 
-test('Rösta direkt lets a colleague review and edit one answer before saving', async ({ page, backend }) => {
+test('one card leads to one editable clinical answer', async ({ page, backend }) => {
   await page.goto('/');
   await page.locator('.role-card').last().click();
-  await page.getByRole('button', { name: /Rösta direkt/ }).click();
-  await expect(page.locator('.vote-row')).toHaveCount(15);
-  await page.locator('.vote-row').first().locator('button').last().click();
-  await page.locator('.vote-actions .primary').click();
+  await page.getByRole('button', { name: /Snabbduellen/ }).click();
+  const card = page.locator('.duel-option').first();
+  const topic = await card.locator('strong').innerText();
+  const question = SCENARIOS.find((q) => q.title === topic)!;
+  await card.locator('button').last().click();
+  for (let i = 0; i < 5; i++) await page.locator('.duel-tools .btn').click();
+  await expect(page.locator('.scenario h1')).toContainText(topic);
   await page.locator('.scenario-choice').first().click();
   await expect(page.locator('.vote-review')).toContainText('Hela teamet');
   await page.locator('.vote-review button').click();
@@ -1102,7 +1112,7 @@ test('Rösta direkt lets a colleague review and edit one answer before saving', 
   await page.getByText('Spara mitt svar').click();
   await expect(page.locator('.thanks')).toBeVisible();
   expect(backend.rows[0].scenarios).toEqual({
-    [SCENARIOS[0].id]: SCENARIOS[0].options.find((o) => o.label === newLabel)!.id,
+    [question.id]: question.options.find((o) => o.label === newLabel)!.id,
   });
   expect(backend.rows[0].dialogue ?? null).toBeNull();
   expect(backend.posts).toBe(1);
@@ -1112,7 +1122,7 @@ test('all 15 ballots show exactly their three linked readings', async ({ page, b
   test.setTimeout(150000);
   await page.goto('/');
   await page.locator('.role-card').nth(1).click();
-  await page.locator('.modes button').last().click();
+  await toFullList(page);
   for (const [i, q] of SCENARIOS.entries()) {
     const pick = () => page.locator('.vote-row').nth(i).locator('button').first().click();
     await pick();

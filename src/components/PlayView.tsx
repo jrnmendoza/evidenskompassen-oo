@@ -19,7 +19,6 @@ import { TopicArt } from './TopicGraphic';
 import '../styles/entry.css';
 
 const DialogueShiftView = lazy(() => import('./DialogueShiftView'));
-const DirectVote = lazy(() => import('./DirectVote'));
 const TopicDuel = lazy(() => import('./TopicDuel'));
 
 const glyphs = { op_ssk: Scissors, an_ssk: Heartbeat, usk: HandHeart };
@@ -27,7 +26,7 @@ const modes = [
   {
     id: 'dialogue',
     title: 'En dag på OO · Dialog',
-    time: '5–7 min',
+    time: '4–6 min',
     detail: 'Följ ett arbetspass och fatta två beslut i varje scen.',
     image: './scenes/act1-morning-or.jpg',
   },
@@ -35,13 +34,7 @@ const modes = [
     id: 'duel',
     title: 'Snabbduellen',
     time: '2–3 min',
-    detail: 'Utforska fem grupper med tre bildkort. Spara dina favoriter.',
-  },
-  {
-    id: 'direct',
-    title: 'Rösta direkt',
-    time: '1–2 min',
-    detail: 'Gå direkt till de 15 ämnena och välj vad du vill diskutera.',
+    detail: 'Välj ämnen på bildkorten i fem korta rundor.',
   },
 ] as const;
 
@@ -95,7 +88,7 @@ function RolePicker({ onChoose }: { onChoose: (id: RoleId) => void }) {
             </span>
             <span>
               <Clock3 size={17} aria-hidden />
-              Från 1 min
+              Från 2 min
             </span>
           </div>
         </div>
@@ -160,17 +153,13 @@ function ModePicker({
       <h1 ref={title} tabIndex={-1}>
         Hur vill du välja ämnen?
       </h1>
-      <p>Alla sätt ger 1–3 röster och en följdfråga per valt ämne. Rösta en gång per period.</p>
+      <p>Båda lägena ger 1–3 röster och en följdfråga per valt ämne. Rösta en gång per period.</p>
       <div className="modes">
         {modes.map((m) => (
           <button key={m.id} onClick={() => onChoose(m.id)}>
             <span className={'mode-image ' + m.id} aria-hidden>
               {m.id === 'dialogue' ? (
                 <img src={m.image} alt="" />
-              ) : m.id === 'direct' ? (
-                <span className="vote-illustration">
-                  <Vote size={86} strokeWidth={1.4} />
-                </span>
               ) : (
                 <span className="duel-fan">
                   <TopicArt id="fasting-thirst-prep" />
@@ -194,11 +183,7 @@ function ModePicker({
                 ) : (
                   <Vote size={19} aria-hidden />
                 )}
-                {m.id === 'dialogue'
-                  ? 'Starta dialogen'
-                  : m.id === 'direct'
-                    ? 'Till röstningen'
-                    : 'Starta Snabbduellen'}
+                {m.id === 'dialogue' ? 'Starta dialogen' : 'Starta Snabbduellen'}
                 <ArrowRight size={19} aria-hidden />
               </span>
             </span>
@@ -239,6 +224,6 @@ export function PlayView(props: PlayProps) {
         }}
       />
     );
-  const View = mode === 'dialogue' ? DialogueShiftView : mode === 'direct' ? DirectVote : TopicDuel;
+  const View = mode === 'dialogue' ? DialogueShiftView : TopicDuel;
   return <View {...props} role={role} onExit={() => setMode(undefined)} onReset={reset} />;
 }

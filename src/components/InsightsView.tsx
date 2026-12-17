@@ -216,8 +216,8 @@ export default function InsightsView({
           <h3>Så väljs artikeln inom varje ämne</h3>
           <p>
             Varje ämne har tre huvudartiklar. Om ett alternativ får mer än hälften av de synliga kliniska
-            svaren vinner dess artikel direkt. Annars avgör poängen. Alla tre spellägen väger lika i den
-            kliniska frågan.
+            svaren vinner dess artikel direkt. Annars avgör poängen. Båda spellägena väger lika i den kliniska
+            frågan.
           </p>
           <p>
             Kliniska vinklar ger 80–85 poäng gånger artikelns andel av svaren på frågan. Alla tre alternativ

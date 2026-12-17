@@ -10,12 +10,12 @@ Jag vill gärna ha er hjälp att testa hur vi kan välja frågor till våra två
 
 Öppna [Evidenskompassen](https://jrnmendoza.github.io/evidenskompassen-oo/) i mobil eller dator. Välj din yrkesroll och prova ett läge.
 
-- **En dag på OO · Dialog** tar uppskattningsvis 8–12 minuter. Du gör två val i varje scen under ett fiktivt arbetspass.
-- **Snabbduellen** tar uppskattningsvis 3–5 minuter. Du jämför ämnen två och två under åtta dueller.
+- **En dag på OO · Dialog** tar uppskattningsvis 4–6 minuter. Du gör två val i varje scen under ett fiktivt arbetspass.
+- **Snabbduellen** tar uppskattningsvis 2–3 minuter. Välj ämnen på bildkorten i fem korta rundor.
 
-I båda lägena väljer du sedan 1–3 av 15 ämnen och svarar på tre korta frågor. **Avsluta före Spara mitt svar vid provspel.** Den publika sidan tar emot riktiga röster. När du röstar sparas yrkesroll, ämnesval, tre svar, slumpat id och tidpunkt. Små grupper döljs i den offentliga rapporten. Administratören kan se röstetal per yrkesroll även för små grupper.
+I båda lägena väljer du 1–3 av 15 ämnen och svarar på en följdfråga per valt ämne. **Avsluta före Spara mitt svar vid provspel.** Den publika sidan tar emot riktiga röster. När du röstar sparas yrkesroll, ämnesval, följdsvar, slumpat id och tidpunkt. I dialogläget sparas även artikelnummer från dina vägval. Små grupper döljs i den offentliga rapporten. Administratören kan se röstetal per yrkesroll även för små grupper.
 
-Prova gärna **Insikter → Visa exempeldata** och leta upp en artikel i **Artiklar**. Det finns 87 kandidater med diskussionsfrågor och åtta tidigare diskussioner.
+Prova gärna **Insikter → Visa exempeldata** och leta upp en artikel i **Artiklar**. Det finns 103 kandidater med diskussionsfrågor och åtta tidigare diskussioner.
 
 ### Din återkoppling
 

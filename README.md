@@ -4,13 +4,13 @@ En mobilanpassad app för att välja ämnen till två Journal Club-träffar per 
 
 ## Användning
 
-- **Spela**. Välj yrkesroll och sedan **En dag på OO · Dialog** (cirka 5–7 min), **Snabbduellen** (2–3 min) eller **Rösta direkt** (1–2 min). Alla har samma 15 ämnen och börjar med noll valda ämnen. Välj 1–3 ämnen och ange Min roll eller Hela teamet för varje röst. Endast uttryckliga röster räknas.
+- **Spela**. Välj yrkesroll och sedan **En dag på OO · Dialog** (cirka 4–6 min) eller **Snabbduellen** (cirka 2–3 min). Båda har samma 15 ämnen och börjar med noll valda ämnen. Välj 1–3 ämnen och ange Min roll eller Hela teamet för varje röst. Endast uttryckliga röster räknas.
 - **Insikter**. Se antal röster och andelar per yrkesgrupp, hitta diskussionsfrågor och öppna artiklar i PubMed. Exempeldata visas separat och ingår aldrig i exporterna.
 - **Artiklar**. Sök lokalt bland 103 kandidatartiklar och åtta tidigare diskuterade artiklar. Du kan öppna fliken under en runda och sedan återgå via Spela. En omladdning avslutar den pågående rundan.
 
 ## En dag på OO · Dialog
 
-I varje scen möter du patienten eller kollegorna och gör två val. Din yrkesroll avgör vilka handlingar du får välja mellan. Tryck i textrutan för nästa replik. Med tangentbordet fungerar även högerpil, Enter och mellanslag när repliken är i fokus. Vänsterpil går bakåt i samtalet. Öppna **Samtal** för att läsa om situationen och de repliker du har sett. **Ångra val** tar tillbaka det senaste beslutet och återställer balansen. När du går till nästa scen ligger dina tidigare vägval fast.
+I varje scen möter du patienten eller kollegorna och gör två val. Din yrkesroll avgör vilka handlingar du får välja mellan. Tryck på **Fortsätt** för nästa replik. Sista repliken visas tillsammans med vägvalet eller följderna. Med tangentbordet fungerar även högerpil, Enter och mellanslag när repliken är i fokus. Vänsterpil går bakåt i samtalet. Öppna **Samtal** för att läsa om situationen och de repliker du har sett. **Ångra val** tar tillbaka det senaste beslutet och återställer balansen. När du går till nästa scen ligger dina tidigare vägval fast.
 
 Öppna **Visa forskning** efter varje scen för att läsa om båda vägvalen. Om samma artikel passar båda visas den bara en gång. **Visa i artikelbanken** öppnar den aktuella artikeln med svensk sammanfattning och diskussionsfråga. **Läs också** ger ett kompletterande perspektiv när det finns. Du hittar samma artiklar i sammanfattningen både före och efter röstningen. Berättelsen är fiktiv. Texten vid varje artikel förklarar vad studien kan säga om situationen.
 
@@ -18,11 +18,7 @@ Rörelser och gradvis visning av repliker följer enhetens inställning för min
 
 ## Snabbduellen
 
-De 15 ämnena visas en gång var i fem slumpade grupper med tre bildkort. Spara valfritt antal kort eller hoppa över en grupp. Du kan gå tillbaka och ändra dig. Sparade kort blir en kortlista på röstsedeln. Välj **Visa alla 15 ämnen** för att rösta på andra ämnen. Om du hoppar över alla grupper visas hela listan direkt. Inga kort ger automatiska röster.
-
-## Rösta direkt
-
-Gå direkt från lägesvalet till röstsedeln. Inga dialoger eller kort krävs. Du får samma följdfrågor och kan ändra dina svar före **Spara mitt svar**.
+De 15 ämnena visas en gång var i fem slumpade grupper med tre bildkort. Välj **Min roll** eller **Hela teamet** på kortet för att välja ett ämne. Tryck igen för att ta bort valet. Du kan också ta bort ett tidigare val under korten, gå tillbaka eller hoppa över en grupp. Efter sista gruppen får du en följdfråga per valt ämne. Om du hoppade över alla grupper visas hela ämneslistan. Granska svaren och välj **Ändra ämnesval** om du vill byta ämne. Först när du väljer **Spara mitt svar** skickas rösterna.
 
 ## Kliniska vinklar
 
@@ -33,7 +29,7 @@ Du får en följdfråga per valt ämne med tre alternativ i blandad ordning. Än
 Ämnesrösterna avgör fortfarande vilka ämnen som går vidare. Inom varje ämne rangordnas artiklar för sig. [De 45 huvudartiklarna](docs/huvudartiklar.md) är de enda som kan vinna. Vägval som motsvarar huvudartiklar bidrar med högst en träff per artikel och svar. Tidigare inskickade vägval finns kvar. Kliniska vinklar räknas bara för valda ämnen.
 
 - Mer än hälften av de synliga kliniska svaren på ett ämne ger artikeln företräde oavsett poäng. Exakt hälften räcker inte. Ämnesröster och artikelpoäng räknas separat.
-- Dialogens utrymme är 5 gånger andelen dialogrundor av periodens alla inskickade svar, inklusive Rösta direkt och Snabbduellen i nämnaren. Finns inget synligt dialogval för ämnet blir utrymmet noll. Vid olika underlag för äldre yrkesgrenar används det största synliga antalet rundor för ämnet. Varje artikel får 5 gånger antalet svar med just den artikeln i dialogen delat med periodens alla svar.
+- Dialogens utrymme är 5 gånger andelen dialogrundor av periodens alla inskickade svar, inklusive Snabbduellen och tidigare svar utan dialog i nämnaren. Finns inget synligt dialogval för ämnet blir utrymmet noll. Vid olika underlag för äldre yrkesgrenar används det största synliga antalet rundor för ämnet. Varje artikel får 5 gånger antalet svar med just den artikeln i dialogen delat med periodens alla svar.
 - Kliniska vinklar får 85 poäng minus dialogens utrymme. Varje artikel får sin andel av svaren på ämnets följdfråga multiplicerad med det utrymmet. Vid 1 dialogrunda bland 20 svar ger detta högst 0,25 dialogpoäng och 84,75 kliniska poäng.
 - Redaktionellt ges 7,5 poäng för grundförslaget, 3,75 för systematisk översikt, metaanalys eller randomiserad studie och 3,75 för relevans för alla yrken. Vid lika poäng prioriteras grundförslaget, sedan utgivningsår och lägst PMID. Utan underlag blir grundförslaget kvar.
 - Offentliga svar döljs tills varje yrkesgrupp har minst tre svar. Ämnet behöver minst tre som valt det och tre som avstått. Varje kliniskt alternativ behöver minst tre svar. En artikel behöver minst tre dialogrundor med och tre utan träff. Dolda uppgifter ger inga poäng. Förslag utan synliga kliniska svar markeras som preliminära. Admin visar även små grupper och alla tre artiklarnas poäng per valt ämne.
@@ -94,7 +90,7 @@ npm test
 
 ## Data och publicering
 
-Klienten skickar de fem ursprungliga fälten `id, role, votes, scenarios, created_at` till `public.jc_responses` med `Prefer: return=minimal`. Versionsmarkören `x-client-info: evidenskompassen/3` kräver exakt en giltig artikel per valt ämne och tillåter högst tolv olika huvudartiklar som dialogval. Äldre klienter kan fortsätta skicka version 2. Den verifierar ingen identitet. I dialogläget skickas även fältet `dialogue` med unika, sorterade PMID från spelet och frivilliga samtal. De kan indirekt avslöja vägval. Kompletterande artiklar, lokala mätare och fritext skickas inte. Rapporten läses via `GET /rest/v1/rpc/jc_summary`. Den har ingen radgräns för underlaget och tar inga filter. Begränsningarna minskar insyn i enskilda svar men ger ingen garanti mot återidentifiering eller upprepade inlämningar. En databasadministratör kan läsa originalrader.
+Klienten skickar de fem ursprungliga fälten `id, role, votes, scenarios, created_at` till `public.jc_responses` med `Prefer: return=minimal`. Versionsmarkören `x-client-info: evidenskompassen/3` kräver exakt en giltig artikel per valt ämne och tillåter högst tolv olika huvudartiklar som dialogval. Äldre klienter kan fortsätta skicka version 2. Den verifierar ingen identitet. I dialogläget skickas även fältet `dialogue` med unika, sorterade PMID från spelet. De kan indirekt avslöja vägval. Kompletterande artiklar, lokala mätare och fritext skickas inte. Rapporten läses via `GET /rest/v1/rpc/jc_summary`. Den har ingen radgräns för underlaget och tar inga filter. Begränsningarna minskar insyn i enskilda svar men ger ingen garanti mot återidentifiering eller upprepade inlämningar. En databasadministratör kan läsa originalrader.
 
 Vid utebliven bekräftelse sparas om möjligt en kopia i `oo_jc_submissions_v1`. I kvittot kan man försöka igen med samma id så att samma svar högst kan registreras en gång. Lokala kopior kan ligga kvar på en delad enhet. `oo_jc_pending_v2` markerar obekräftade försök. Inga gamla svar skickas om automatiskt eller läggs till i rapporten. Den publicerade appen använder alltid Supabase enligt `src/config.ts`.
 

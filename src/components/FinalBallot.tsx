@@ -12,28 +12,30 @@ export function FinalBallot({
   role,
   round,
   children,
-  shortlist,
   onReturn,
   bar,
   onArticles,
 }: Pick<RoundProps, 'role' | 'onArticles'> & {
   round: ReturnType<typeof useRound>;
   children?: ReactNode;
-  shortlist?: string[];
   onReturn?: () => void;
   bar: ReactNode;
 }) {
-  const [question, setQuestion] = useState(-1);
   const [editing, setEditing] = useState(false);
-  const { answers, setAnswers } = round;
+  const { setAnswers } = round;
   const { picks, setPicks, saving, save } = round;
-  const title = useStep(question);
   const [order] = useState(() => new Map(SCENARIOS.map((q) => [q.id, shuffled(q.options)])));
   const questions = questionsFor(picks);
+  const answers = Object.fromEntries(
+    questions.filter((q) => round.answers[q.id]).map((q) => [q.id, round.answers[q.id]]),
+  );
   function nextQuestion(current: Record<string, string>) {
     const index = questions.findIndex((q) => !current[q.id]);
     return index < 0 ? questions.length : index;
   }
+  // Card votes already include their scope. The full list is for edits or an empty round.
+  const [question, setQuestion] = useState(() => (onReturn && questions.length ? nextQuestion(answers) : -1));
+  const title = useStep(question);
   return (
     <section className="narrow stack enter duel-ballot">
       {bar}
@@ -54,17 +56,11 @@ export function FinalBallot({
             </button>
           )}
           <Ballot
-            shortlist={shortlist}
             remaining={questions.filter((q) => !answers[q.id]).length}
             picks={picks}
             setPicks={setPicks}
             busy={saving}
-            onContinue={() => {
-              setAnswers(
-                Object.fromEntries(questions.filter((q) => answers[q.id]).map((q) => [q.id, answers[q.id]])),
-              );
-              setQuestion(nextQuestion(answers));
-            }}
+            onContinue={() => setQuestion(nextQuestion(answers))}
           />
         </>
       ) : (
