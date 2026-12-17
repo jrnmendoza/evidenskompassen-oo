@@ -75,9 +75,7 @@ const test = base.extend<{
           expect(votes.length).toBeGreaterThan(0);
           expect(votes.length).toBeLessThanOrEqual(3);
           expect(Object.keys(body.scenarios).sort()).toEqual(votes.map(([id]) => 'angle-' + id).sort());
-          expect(
-            Object.values(body.votes).every((v) => ['skip', 'whole_team', 'my_role'].includes(String(v))),
-          ).toBe(true);
+          expect(Object.values(body.votes).every((v) => ['skip', 'selected'].includes(String(v)))).toBe(true);
           backend.rows.unshift(body);
           return route.fulfill({ status: 201 });
         }
@@ -125,14 +123,14 @@ async function ballot(page: Page) {
   const count = page.locator('.vote-actions');
   await expect(count).toContainText('0 / 3 valda');
   await expect(count.locator('.primary')).toBeDisabled();
-  const options = page.locator('.vote-row');
+  const options = page.locator('button.vote-row[aria-pressed]');
+  await expect(page.locator('.ballot')).not.toContainText(/Min roll|Hela teamet/);
   await expect(options).toHaveCount(15);
   await expect(options.locator('strong')).toHaveText(DEFAULT_TOPICS.map((t) => t.title));
-  for (let i = 0; i < 3; i++) await options.nth(i).locator('button').first().click();
+  for (let i = 0; i < 3; i++) await options.nth(i).click();
   await expect(count).toContainText('3 / 3 valda');
-  await expect(options.nth(3).locator('button').first()).toBeDisabled();
-  const another = options.first().locator('button').last();
-  await another.click();
+  await expect(options.nth(3)).toBeDisabled();
+  const another = options.first();
   await expect(another).toHaveAttribute('aria-pressed', 'true');
   await another.click();
   await expect(count).toContainText('2 / 3 valda');
@@ -413,7 +411,7 @@ test('all nine clinical article buttons open the right paper without picking an 
   await page.locator('.role-card').first().click();
   await toFullList(page);
   const rows = page.locator('.vote-row');
-  for (let n = 0; n < 3; n++) await rows.nth(n).locator('button').first().click();
+  for (let n = 0; n < 3; n++) await rows.nth(n).click();
   await page.locator('.vote-actions .primary').click();
   const options = page.locator('.scenario-option');
   const review = page.locator('.scenario-readings li');
@@ -593,7 +591,7 @@ test('keyboard focus and storage fallback when the network is unavailable', asyn
     await expect(page.locator('#outcome-title')).toBeFocused();
     await page.locator('.next-turn .primary').press('Enter');
   }
-  await page.locator('.vote-options button').first().press('Space');
+  await page.locator('button.vote-row').first().press('Space');
   await page.locator('.vote-actions .primary').press('Enter');
   await page.locator('.scenario-choice').first().press('Enter');
   await page.getByText('Spara mitt svar').press('Enter');
@@ -644,17 +642,20 @@ test('card votes can be changed across groups without a second ballot', async ({
   await page.locator('.role-card').last().click();
   await expect(page.locator('.modes button')).toHaveCount(2);
   await page.getByRole('button', { name: /Snabbduellen/ }).click();
-  const cards = page.locator('.duel-option');
+  const cards = page.locator('button.duel-option[aria-pressed]');
+  await expect(cards).toHaveCount(3);
   const next = page.locator('.duel-tools .btn');
-  for (let i = 0; i < 3; i++) await cards.nth(i).locator('button').first().click();
+  for (let i = 0; i < 3; i++) await cards.nth(i).click();
   await next.click();
-  await expect(cards.first().locator('button').first()).toBeDisabled();
+  await expect(cards.first()).toBeDisabled();
   await page.locator('.duel-tools .text-button').click();
-  await expect(page.locator('.duel-option button[aria-pressed=true]')).toHaveCount(3);
+  await expect(page.locator('.duel-option[aria-pressed=true]')).toHaveCount(3);
   await next.click();
   await page.locator('.picked-topics button').first().click();
-  await cards.first().locator('button').last().click();
-  await expect(page.locator('.picked-topics')).toContainText('Hela teamet');
+  await cards.first().click();
+  await expect(page.locator('.picked-topics')).toContainText(
+    await cards.first().locator('strong').innerText(),
+  );
   await checkPage(page);
   for (let i = 0; i < 4; i++) await next.click();
   await expect(page.locator('.vote-row')).toHaveCount(0);
@@ -662,7 +663,7 @@ test('card votes can be changed across groups without a second ballot', async ({
   await expect(page.locator('.vote-review li')).toHaveCount(3);
   await page.getByText('Ändra ämnesval').click();
   await expect(page.locator('.vote-row')).toHaveCount(15);
-  await expect(page.locator('.vote-row button[aria-pressed=true]')).toHaveCount(3);
+  await expect(page.locator('.vote-row[aria-pressed=true]')).toHaveCount(3);
   await page.getByText('Tillbaka till korten').click();
   await page.locator('.picked-topics button').first().click();
   await next.click();
@@ -780,10 +781,7 @@ test('admin requires a key, shows small groups and zero counts, and keeps public
   await expect(rows.first()).toContainText(DEFAULT_TOPICS[2].title);
   await expect(rows.first().locator('td b')).toHaveText(['1', '0', '1']);
   await expect(rows.last().locator('td strong')).toHaveText('0');
-  await page.getByRole('button', { name: 'Min roll', exact: true }).click();
-  await expect(rows.first().locator('td b')).toHaveText(['1', '0', '0']);
-  await page.getByRole('button', { name: 'Hela teamet', exact: true }).click();
-  await expect(rows.first().locator('td b')).toHaveText(['0', '0', '1']);
+  await expect(page.getByRole('button', { name: /Min roll|Hela teamet/ })).toHaveCount(0);
   await page.locator('.admin-angles summary').first().click();
   await expect(page.locator('.admin-angles a')).toHaveCount(9);
   await expect(page.locator('.admin-angles a').first()).toHaveAttribute('href', /38888365/);
@@ -1064,7 +1062,7 @@ test('changing two votes replaces obsolete angles before submission', async ({ p
   await page.goto('/');
   await page.locator('.role-card').last().click();
   await toFullList(page);
-  const pick = (n: number) => page.locator('.vote-row').nth(n).locator('button').first().click();
+  const pick = (n: number) => page.locator('.vote-row').nth(n).click();
   const next = () => page.locator('.vote-actions .primary').click();
   await pick(4);
   await pick(12);
@@ -1099,11 +1097,12 @@ test('one card leads to one editable clinical answer', async ({ page, backend })
   const card = page.locator('.duel-option').first();
   const topic = await card.locator('strong').innerText();
   const question = SCENARIOS.find((q) => q.title === topic)!;
-  await card.locator('button').last().click();
+  await card.click();
   for (let i = 0; i < 5; i++) await page.locator('.duel-tools .btn').click();
   await expect(page.locator('.scenario h1')).toContainText(topic);
   await page.locator('.scenario-choice').first().click();
-  await expect(page.locator('.vote-review')).toContainText('Hela teamet');
+  await expect(page.locator('.vote-review')).toContainText(topic);
+  await expect(page.locator('.vote-review')).not.toContainText(/Min roll|Hela teamet/);
   await page.locator('.vote-review button').click();
   const newLabel = await page.locator('.scenario-choice strong').last().innerText();
   await page.locator('.scenario-choice').last().click();
@@ -1124,7 +1123,7 @@ test('all 15 ballots show exactly their three linked readings', async ({ page, b
   await page.locator('.role-card').nth(1).click();
   await toFullList(page);
   for (const [i, q] of SCENARIOS.entries()) {
-    const pick = () => page.locator('.vote-row').nth(i).locator('button').first().click();
+    const pick = () => page.locator('.vote-row').nth(i).click();
     await pick();
     await page.locator('.vote-actions .primary').click();
     await expect(page.locator('.scenario h1')).toContainText(q.title);

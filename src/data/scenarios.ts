@@ -440,7 +440,7 @@ export const SCENARIOS = [
 
 export const eligibleIds = new Set(SCENARIOS.flatMap((q) => q.options.map((o) => o.id)));
 export const questionsFor = (picks: Record<string, string>) =>
-  SCENARIOS.filter((q) => picks[q.topicId] === 'my_role' || picks[q.topicId] === 'whole_team');
+  SCENARIOS.filter((q) => picks[q.topicId] === 'selected');
 
 export function reportedQuestions(angles: Record<string, Record<string, number>>) {
   return [...SCENARIOS, ...LEGACY_SCENARIOS].filter((q) => angles[q.id]);

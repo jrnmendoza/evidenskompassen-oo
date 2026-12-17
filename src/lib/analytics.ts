@@ -4,14 +4,9 @@ import type { GameSubmission, RoleId, TopicCard } from '../types';
 export interface RoleTopicStats {
   total: number;
   chosen: number;
-  splitHidden?: boolean;
-  myRole: number;
-  wholeTeam: number;
   skip: number;
-  /** 0-100: share of respondents in this role marking topic relevant (my_role or whole_team) */
+  /** 0-100: share of respondents in this role marking topic relevant */
   relevancePct: number | null;
-  /** 0-100: share specifically marking "Viktigt för min roll" */
-  directRolePct: number | null;
 }
 
 // Descriptive planning heuristics, not tests of statistical significance.
@@ -39,11 +34,8 @@ function emptyRoleStats(): RoleTopicStats {
   return {
     total: 0,
     chosen: 0,
-    myRole: 0,
-    wholeTeam: 0,
     skip: 0,
     relevancePct: null,
-    directRolePct: null,
   };
 }
 
@@ -60,15 +52,13 @@ export function computeTopicAggregates(topics: TopicCard[], submissions: GameSub
     for (const sub of submissions) {
       const choice = sub.votes[topic.id];
       const bucket = byRole[sub.role];
-      if (!bucket || !['my_role', 'whole_team', 'skip'].includes(choice)) continue;
+      if (!bucket || !['selected', 'my_role', 'whole_team', 'skip'].includes(choice)) continue;
       bucket.total++;
       totalResponses++;
       if (choice === 'skip') bucket.skip++;
       else {
         totalVotes++;
         bucket.chosen++;
-        if (choice === 'my_role') bucket.myRole++;
-        else bucket.wholeTeam++;
       }
     }
 
@@ -90,16 +80,12 @@ export function visibleTopics(topics: TopicCard[], report: Report): TopicAggrega
       )
     ) {
       for (const id of ROLE_IDS) {
-        const { total, votes, mine } = roles[id];
-        const show = mine !== null && mine >= MIN_GROUP_SIZE && votes - mine >= MIN_GROUP_SIZE;
+        const { total, votes } = roles[id];
         byRole[id] = {
           ...emptyRoleStats(),
           total,
           chosen: votes,
           skip: total - votes,
-          myRole: show ? mine : 0,
-          wholeTeam: show ? votes - mine : 0,
-          splitHidden: !show,
         };
       }
     }
@@ -119,7 +105,6 @@ function summarize(
     if (b.total === 0) return [];
     const score = (b.chosen * 100) / b.total;
     b.relevancePct = Math.round(score);
-    b.directRolePct = b.splitHidden ? null : Math.round((b.myRole * 100) / b.total);
     return [{ id, score }];
   }).sort((a, b) => b.score - a.score);
   const complete = ROLE_IDS.every((id) => byRole[id].total >= MIN_GROUP_SIZE);

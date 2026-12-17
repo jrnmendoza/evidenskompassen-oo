@@ -136,9 +136,7 @@ export function ScenarioRound({
                   <TopicArt id={q.topicId} />
                   <div>
                     <strong>{q.title}</strong>
-                    <small>
-                      {picks[q.topicId] === 'my_role' ? 'Min roll' : 'Hela teamet'} · {option?.label}
-                    </small>
+                    <small>{option?.label}</small>
                   </div>
                   <button
                     className="text-button"

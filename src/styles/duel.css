@@ -128,31 +128,20 @@
   line-height: 1.2;
   text-wrap: balance;
 }
-.duel-option[data-selected='true'] {
+.duel-option[aria-pressed='true'] {
   border-color: #ffcd70;
   background: #fff0c8;
 }
-.duel-option .vote-options {
-  width: 100%;
+.duel-option .vote-mark {
   margin-top: auto;
 }
-.duel-option .vote-options button {
-  min-width: 0;
-  padding: 4px;
-  background: white;
-  gap: 3px;
-  line-height: 1.15;
-}
-.duel-option .vote-options button[aria-pressed='true'] {
-  background: #124f4a;
-  color: white;
-}
-.duel-option .vote-options button:disabled {
-  background: #eceeea;
+.duel-option:disabled {
+  background: #e3e6e2;
   color: #536264;
+  box-shadow: none;
 }
-.duel-option .vote-options button:focus-visible {
-  outline-color: #045dbe;
+.duel-option:disabled .topic-art {
+  filter: grayscale(0.75);
 }
 .picked-topics {
   margin: 14px auto;
@@ -193,9 +182,9 @@
   font-size: 0.92rem;
 }
 @media (hover: hover) {
-  .duel-option button:enabled:hover {
-    border-color: var(--teal);
-    box-shadow: 0 0 0 1px var(--teal);
+  .duel-option:enabled:hover {
+    transform: translateY(-4px);
+    border-color: var(--gold);
   }
 }
 @media (max-width: 680px) {
@@ -215,7 +204,7 @@
   }
   .duel-option {
     display: grid;
-    grid-template-columns: clamp(58px, 20vw, 92px) minmax(0, 1fr);
+    grid-template-columns: clamp(58px, 20vw, 92px) minmax(0, 1fr) auto;
     text-align: left;
     gap: 6px 10px;
     padding: 8px;
@@ -225,15 +214,8 @@
     font-size: 1rem;
     overflow-wrap: anywhere;
   }
-  .duel-option .topic-art {
-    grid-row: span 2;
-  }
-  .duel-option .vote-options button {
-    font-size: 0.84rem;
-    min-height: 44px;
-  }
-  .duel-option .vote-options button svg {
-    width: 13px;
+  .duel-option .vote-mark {
+    margin: 0 4px 0 0;
   }
   .duel-tools {
     margin-top: 14px;
@@ -249,12 +231,6 @@
   }
 }
 @media (max-width: 365px) {
-  .duel-option .vote-options button {
-    font-size: 0.78rem;
-  }
-  .duel-option .vote-options button svg {
-    display: none;
-  }
   .duel-tools .btn,
   .duel-tools .text-button {
     padding-inline: 4px;

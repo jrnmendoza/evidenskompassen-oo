@@ -1,6 +1,6 @@
 export type RoleId = 'op_ssk' | 'an_ssk' | 'usk';
 
-export type VoteChoice = 'my_role' | 'whole_team' | 'skip';
+export type VoteChoice = 'selected' | 'my_role' | 'whole_team' | 'skip';
 
 export type TopicOrigin = 'omvardnadsrad' | 'both_forums' | 'apt_unit' | 'past_jc' | 'frontier';
 

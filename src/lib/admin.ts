@@ -4,18 +4,12 @@ import { DEFAULT_TOPICS } from '../data/topics';
 import type { RoleId } from '../types';
 import type { GroupTotals, Report } from './sync';
 
-type Cell = { total: number; votes: number; mine: number };
+type Cell = { total: number; votes: number };
 export interface AdminReport extends Pick<Report, 'start' | 'end' | 'total' | 'angles' | 'dialogue'> {
   counts: GroupTotals;
   direct: number;
   topics: Record<string, { total: number; votes: number; roles: Record<RoleId, Cell> }>;
 }
-export type Scope = 'all' | 'mine' | 'team';
-export function amount(cell: Cell, scope: Scope) {
-  if (scope === 'mine') return cell.mine;
-  return scope === 'team' ? cell.votes - cell.mine : cell.votes;
-}
-
 function count(value: unknown) {
   return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0;
 }
@@ -42,8 +36,6 @@ function complete(data: AdminReport) {
             cell &&
             count(cell.total) &&
             count(cell.votes) &&
-            count(cell.mine) &&
-            cell.mine <= cell.votes &&
             cell.votes <= cell.total &&
             cell.total <= data.counts[r.id]
           );

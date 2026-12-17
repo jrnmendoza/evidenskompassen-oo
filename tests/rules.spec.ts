@@ -124,14 +124,13 @@ test('each of the nine legacy clinical answers keeps its ballot ID and its own v
   }
 });
 
-test('one topic can change scope at the cap, unchosen topics serialize to skip', () => {
+test('cards toggle at the cap, unchosen topics serialize to skip', () => {
   const ids = DEFAULT_TOPICS.map((t) => t.id);
-  const picks = ids.reduce((selection, id) => toggleVote(selection, id, 'my_role'), {});
+  const picks = ids.reduce((selection, id) => toggleVote(selection, id), {});
   expect(Object.keys(picks)).toEqual(ids.slice(0, 3));
-  const updated = toggleVote(picks, ids[1], 'whole_team');
-  expect(completeVotes(updated)[ids[1]]).toBe('whole_team');
-  expect(Object.values(completeVotes(updated)).filter((v) => v === 'skip')).toHaveLength(12);
-  expect(Object.keys(toggleVote(updated, ids[1], 'whole_team'))).toHaveLength(2);
+  expect(completeVotes(picks)[ids[1]]).toBe('selected');
+  expect(Object.values(completeVotes(picks)).filter((v) => v === 'skip')).toHaveLength(12);
+  expect(Object.keys(toggleVote(picks, ids[1]))).toEqual([ids[0], ids[2]]);
 });
 
 test('role averages, missing groups, close results and real votes versus skips', () => {
@@ -142,7 +141,7 @@ test('role averages, missing groups, close results and real votes versus skips',
       id: role + n,
       createdAt: '2026-12-01T10:00:00Z',
       scenarios: {},
-      votes: { [topic.id]: n < votes ? 'whole_team' : 'skip' },
+      votes: { [topic.id]: n < votes ? (['whole_team', 'my_role', 'selected'] as const)[n % 3] : 'skip' },
     }));
   const analyze = (...groups: GameSubmission[][]) => computeTopicAggregates([topic], groups.flat())[0];
   const two = [group('op_ssk', 4, 4), group('usk', 2, 4)];

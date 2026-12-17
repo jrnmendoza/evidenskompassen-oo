@@ -213,11 +213,31 @@ try {
   await assert.rejects(add(votes(1), { [adaptive[0].id]: adaptive[1].options[0].id }), { code: '23514' });
   await add(votes(2), { ...one, [adaptive[1].id]: adaptive[1].options[0].id });
   await add(votes(3), Object.fromEntries(adaptive.slice(0, 3).map((s) => [s.id, s.options[0].id])));
+  const oldReport = await report();
+  const oldAdmin = await adminReport();
+  await exec('reset role');
+  const preMigrationRows = await q('select * from public.jc_responses order by id');
+  const neutralMigration = file('supabase/migrations/20261217104314_neutral_topic_votes.sql');
+  await exec(neutralMigration);
+  await exec(neutralMigration);
+  assert.deepEqual(await q('select * from public.jc_responses order by id'), preMigrationRows);
+  await exec('set role anon');
+  assert.deepEqual(await report(), oldReport);
+  assert.deepEqual(await adminReport(), oldAdmin);
+  // An older tab can still finish, but a new ballot cannot mix formats.
+  await add(votes(1), one);
+  const neutral = { ...votes(0), [topics[0]]: 'selected' };
+  await assert.rejects(add(neutral, {}), { code: '23514' });
+  await assert.rejects(
+    add({ ...neutral, [topics[1]]: 'my_role' }, { ...one, [adaptive[1].id]: adaptive[1].options[0].id }),
+    { code: '23514' },
+  );
+  const baseline = await adminReport();
   const submit = (s, o, role, ids) =>
     q('insert into public.jc_responses(id,role,votes,scenarios,dialogue) values($1,$2,$3,$4,$5)', [
       randomUUID(),
       role,
-      JSON.stringify({ ...votes(0), [s.topicId]: 'my_role' }),
+      JSON.stringify({ ...votes(0), [s.topicId]: 'selected' }),
       JSON.stringify({ [s.id]: o.id }),
       ids,
     ]);
@@ -226,6 +246,18 @@ try {
   for (const s of adaptive)
     for (const o of s.options) for (const role of roles) await submit(s, o, role, [o.id]);
   const finalReport = await report();
+  const finalAdmin = await adminReport();
+  for (const id of topics) {
+    const expected = baseline.topics[id].votes + 9;
+    assert.equal(finalAdmin.topics[id].votes, expected);
+    assert.equal(finalReport.topics[id].votes, expected);
+    for (const role of roles) {
+      const byRole = baseline.topics[id].roles[role].votes + 3;
+      assert.equal(finalAdmin.topics[id].roles[role].votes, byRole);
+      assert.equal(finalReport.topics[id].roles[role].votes, byRole);
+      assert.equal(finalReport.topics[id].roles[role].mine, null);
+    }
+  }
   for (const s of adaptive)
     for (const o of s.options) {
       assert(finalReport.angles[s.id][o.id] >= 3);

@@ -4,7 +4,7 @@ En mobilanpassad app för att välja ämnen till två Journal Club-träffar per 
 
 ## Användning
 
-- **Spela**. Välj yrkesroll och sedan **En dag på OO · Dialog** (cirka 4–6 min) eller **Snabbduellen** (cirka 2–3 min). Båda har samma 15 ämnen och börjar med noll valda ämnen. Välj 1–3 ämnen och ange Min roll eller Hela teamet för varje röst. Endast uttryckliga röster räknas.
+- **Spela**. Välj yrkesroll och sedan **En dag på OO · Dialog** (cirka 4–6 min) eller **Snabbduellen** (cirka 2–3 min). Båda har samma 15 ämnen och börjar med noll valda ämnen. Välj 1–3 ämnen genom att trycka på korten. Endast uttryckliga röster räknas.
 - **Insikter**. Se antal röster och andelar per yrkesgrupp, hitta diskussionsfrågor och öppna artiklar i PubMed. Exempeldata visas separat och ingår aldrig i exporterna.
 - **Artiklar**. Sök lokalt bland 103 kandidatartiklar och åtta tidigare diskuterade artiklar. Du kan öppna fliken under en runda och sedan återgå via Spela. En omladdning avslutar den pågående rundan.
 
@@ -18,7 +18,7 @@ Rörelser och gradvis visning av repliker följer enhetens inställning för min
 
 ## Snabbduellen
 
-De 15 ämnena visas en gång var i fem slumpade grupper med tre bildkort. Välj **Min roll** eller **Hela teamet** på kortet för att välja ett ämne. Tryck igen för att ta bort valet. Du kan också ta bort ett tidigare val under korten, gå tillbaka eller hoppa över en grupp. Efter sista gruppen får du en följdfråga per valt ämne. Om du hoppade över alla grupper visas hela ämneslistan. Granska svaren och välj **Ändra ämnesval** om du vill byta ämne. Först när du väljer **Spara mitt svar** skickas rösterna.
+De 15 ämnena visas en gång var i fem slumpade grupper med tre bildkort. Tryck på ett kort för att välja ämnet. Tryck igen för att ta bort valet. Du kan också ta bort ett tidigare val under korten, gå tillbaka eller hoppa över en grupp. Efter sista gruppen får du en följdfråga per valt ämne. Om du hoppade över alla grupper visas hela ämneslistan. Granska svaren och välj **Ändra ämnesval** om du vill byta ämne. Först när du väljer **Spara mitt svar** skickas rösterna.
 
 ## Kliniska vinklar
 
@@ -52,18 +52,18 @@ De 15 ämnena behåller sina id:n. Äldre direkta följdsvar redovisas under sin
 
 ## Tolkning av svaren
 
-Varje inskickat svar ger 1–3 röster. `my_role` och `whole_team` väger lika. `skip` ingår i nämnaren. Saknade ämnen i äldre svar räknas inte. En person kan svara mer än en gång. Använd resultaten för planering och kontrollera att alla yrkesgrupper fått möjlighet att delta.
+Varje inskickat svar ger 1–3 röster. Varje valt ämne (`selected`) ger en röst. Äldre röster (`my_role` och `whole_team`) räknas på samma sätt. Yrkesgruppen bestäms vid starten. `skip` ingår i nämnaren. Saknade ämnen i äldre svar räknas inte. En person kan svara mer än en gång. Använd resultaten för planering och kontrollera att alla yrkesgrupper fått möjlighet att delta.
 
 Rapporten gäller den aktuella insamlingsperioden i svensk tid. December–maj respektive juni–november är valda planeringsfönster. De styr vad som visas och raderar inget. Nya svar periodiseras efter mottagningstid på servern, äldre efter `created_at`. De ursprungliga 15 ämnes-id:na är oförändrade. Äldre röster uttrycker intresse för bredare teman. Bekräfta den mer specifika forskningsfrågan med deltagarna. Äldre svar på de tre följdfrågorna går inte att säkert skilja från spelhärledda svar och visas därför inte.
 
-- I den offentliga vyn visas före tre svar per yrkesgrupp enbart det sammanlagda antalet svar. Varje ämne kräver minst tre val och tre avståenden. Rollfördelning kräver detsamma per roll. Mellan egen roll och team visas fördelningen först vid minst tre av varje. För följdfrågorna krävs minst tre per alternativ.
+- I den offentliga vyn visas före tre svar per yrkesgrupp enbart det sammanlagda antalet svar. Varje ämne kräver minst tre val och tre avståenden. Rollfördelning kräver detsamma per roll. För följdfrågorna krävs minst tre per alternativ.
 - Dolda ämnen kan vara populära. Tolka förslagen som preliminära och be teamet bekräfta dem. Vid lika antal röster avgör det oavrundade snittet av de tre rollernas andelar endast om alla jämförda ämnen har synliga rollandelar. Alla delade placeringar vid gränsen för de två träffarna lyfts till en separat omröstning.
 - Gemensamt intresse kräver minst en tredjedel i varje grupp. Särskilt intresse kräver minst 25 procentenheters försprång framför nästa grupp. Det är gränser för planering, utan statistisk signifikansprövning.
 - CSV innehåller bara redovisade ämnen. Utskriftsvyn ger ett mötesunderlag. [Urvalet av huvudartiklar](docs/huvudartiklar.md) är avsett för kritisk granskning. Förslag till ändrade rutiner går till ansvariga enligt lokala arbetssätt.
 
 ## Admin
 
-Öppna [Insikter → Admin](https://jrnmendoza.github.io/evidenskompassen-oo/#admin) och ange den privata administratörsnyckeln. Välj mellan aktuell och föregående insamlingsperiod. Tabellen visar de faktiska röstetalen per ämne och yrkesgrupp, inklusive nollor. Växla mellan alla röster, **Min roll** och **Hela teamet**. Äldre ämnesröster räknas med. Kliniska vinklar visar enbart direkta svar.
+Öppna [Insikter → Admin](https://jrnmendoza.github.io/evidenskompassen-oo/#admin) och ange den privata administratörsnyckeln. Välj mellan aktuell och föregående insamlingsperiod. Tabellen visar de faktiska röstetalen per ämne och yrkesgrupp, inklusive nollor. Äldre ämnesröster räknas med. Kliniska vinklar visar enbart direkta svar.
 
 Små grupper kan göra enskilda svar igenkännbara. Dela varken nyckeln eller bilder av resultatvyn. Klicka på **Lås vyn** när du är klar. Vyn låses också när sidan döljs, vid omladdning, när du lämnar Admin och efter tio minuters inaktivitet. Appen lagrar varken nyckeln eller den privata rapporten i webbläsarens beständiga lagring.
 
@@ -99,5 +99,5 @@ Vid utebliven bekräftelse sparas om möjligt en kopia i `oo_jc_submissions_v1`.
 1. **Endast ny installation** – kör [grundschemat](docs/supabase-schema.sql). Befintlig installation behåller tabell, id:n och alla svar.
 2. Kör [01-summary.sql](docs/01-summary.sql) i rätt Supabase-projekt. Kontrollera antal och sammanställning. Håll `jc_internal` utanför de scheman som exponeras av Data API.
 3. Kör [02-private.sql](docs/02-private.sql). Verifiera nekad radläsning, fungerande sammanställning, oförändrade befintliga svar och behörighet för nya inskick. Äldre klienter kan fortfarande skicka giltiga svar men måste laddas om för att se Insikter. Vid återställning behöver klienten behålla det nya rapportanropet.
-4. Kör [03-admin.sql](docs/03-admin.sql) och därefter [04-article-interest.sql](docs/04-article-interest.sql) och [05-adaptive-readings.sql](docs/05-adaptive-readings.sql) före publicering. På en befintlig installation med 04 räcker det att köra 05.
+4. Kör [03-admin.sql](docs/03-admin.sql) och därefter [04-article-interest.sql](docs/04-article-interest.sql) och [05-adaptive-readings.sql](docs/05-adaptive-readings.sql). Kör till sist [migreringen för ämneskort](supabase/migrations/20261217104314_neutral_topic_votes.sql) före publicering. Om 05 redan är installerad behövs bara den sista migreringen.
 5. En push till `main` publicerar via [GitHub Actions](.github/workflows/deploy.yml) på [GitHub Pages](https://jrnmendoza.github.io/evidenskompassen-oo/). Verifiera att den nya klienten hämtar `jc_summary` och att rätt antal visas.

@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { ArrowRight, BarChart3, CircleCheck, CloudOff, RotateCcw } from 'lucide-react';
-import { ROLE_MAP } from '../data/roles';
 import { DEFAULT_TOPICS } from '../data/topics';
 import type { Receipt } from '../lib/useResponses';
 import { fireCompletionConfetti } from '../lib/sound';
@@ -31,7 +30,9 @@ export function PlaySummary({
     });
     return () => cancelAnimationFrame(frame);
   }, [synced, stored]);
-  const selected = DEFAULT_TOPICS.filter((t) => ['my_role', 'whole_team'].includes(submission.votes[t.id]));
+  const selected = DEFAULT_TOPICS.filter((t) =>
+    ['selected', 'my_role', 'whole_team'].includes(submission.votes[t.id]),
+  );
   return (
     <section className="narrow stack enter">
       <canvas className="celebration" aria-hidden ref={canvas} />
@@ -84,11 +85,6 @@ export function PlaySummary({
         <h2>Dina toppval</h2>
         {selected.map((topic) => (
           <div className="summary-topic" key={topic.id}>
-            <span className="small">
-              {submission.votes[topic.id] === 'my_role'
-                ? 'Min roll · ' + ROLE_MAP[submission.role].shortLabel
-                : 'Hela teamet'}
-            </span>
             <h3>{topic.title}</h3>
             <button className="text-button" onClick={() => onArticles(topic.id)}>
               Artiklar om ämnet <ArrowRight size={16} aria-hidden />

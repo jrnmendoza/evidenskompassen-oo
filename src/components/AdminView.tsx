@@ -6,22 +6,15 @@ import { reportedQuestions } from '../data/scenarios';
 import { getCandidate } from '../data/candidates';
 import { points, rankReadings } from '../lib/readings';
 import { Reference } from './ArticleLinks';
-import { amount, fetchAdminReport, type AdminReport, type Scope } from '../lib/admin';
+import { fetchAdminReport, type AdminReport } from '../lib/admin';
 import { useStep } from '../lib/useStep';
 import { TopicArt } from './TopicGraphic';
 import '../styles/admin.css';
 
-const modes = [
-  ['all', 'Alla röster'],
-  ['mine', 'Min roll'],
-  ['team', 'Hela teamet'],
-] as const;
-
 function Results({ report }: { report: AdminReport }) {
-  const [scope, setScope] = useState<Scope>('all');
   const topics = DEFAULT_TOPICS.map((topic) => {
     const row = report.topics[topic.id];
-    const cells = ROLES.map((r) => amount(row.roles[r.id], scope));
+    const cells = ROLES.map((r) => row.roles[r.id].votes);
     const total = cells.reduce((sum, n) => sum + n, 0);
     return { topic, row, cells, total };
   }).sort((a, b) => b.total - a.total);
@@ -64,27 +57,14 @@ function Results({ report }: { report: AdminReport }) {
         </p>
       )}
       <section className="panel admin-votes stack">
-        <div className="row">
-          <h2>Röster per ämne</h2>
-          <div className="admin-options" role="group" aria-label="Vilka röster ska visas?">
-            {modes.map(([id, label]) => (
-              <button key={id} aria-pressed={scope === id} onClick={() => setScope(id)}>
-                {label}
-              </button>
-            ))}
-          </div>
-        </div>
+        <h2>Röster per ämne</h2>
         <p className="small" role="status">
-          {!report.total
-            ? 'Inga svar under perioden.'
-            : topics.reduce((s, t) => s + t.total, 0) + ' av ' + votes + ' röster visas.'}{' '}
-          Varje svar kan ge 1–3 röster. Procenten visar andelen svar på ämnet som gav det en röst i valt läge.
-          Streck betyder att svar saknas.
+          {!report.total && 'Inga svar under perioden. '}
+          Varje svar kan ge 1–3 röster. Procenten visar andelen svar på ämnet som gav det en röst. Streck
+          betyder att svar saknas.
         </p>
         <table className="admin-table">
-          <caption className="sr">
-            Ämnen sorterade efter antal röster · {modes.find(([id]) => id === scope)?.[1]}
-          </caption>
+          <caption className="sr">Ämnen sorterade efter antal röster</caption>
           <thead>
             <tr>
               <th scope="col">Ämne</th>
@@ -135,7 +115,7 @@ function Results({ report }: { report: AdminReport }) {
         <summary>Läsförslag per ämne · alla röster</summary>
         <p>
           Här ingår även små grupper. Mer än hälften av de kliniska svaren avgör artikelvalet. Annars vinner
-          högst poäng. Beräkningen gäller hela perioden oavsett filtret ovan.
+          högst poäng. Beräkningen gäller hela perioden.
         </p>
         <p className="small">
           En artikel får 5 gånger andelen av periodens alla svar där den ingick i dialogen. Utrymmet för

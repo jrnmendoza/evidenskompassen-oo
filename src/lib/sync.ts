@@ -51,8 +51,9 @@ export async function pushSubmissionRemote(
           apikey: config.supabaseAnonKey,
           Authorization: `Bearer ${config.supabaseAnonKey}`,
           Prefer: 'return=minimal',
-          'x-client-info': Object.keys(submission.scenarios).some(id => id.startsWith('angle-'))
-            ? 'evidenskompassen/3' : 'evidenskompassen/2',
+          'x-client-info': Object.keys(submission.scenarios).some((id) => id.startsWith('angle-'))
+            ? 'evidenskompassen/3'
+            : 'evidenskompassen/2',
         },
         body: JSON.stringify(payload),
       });
@@ -84,7 +85,7 @@ export interface Report {
     {
       total: number;
       votes: number;
-      roles: Record<GameSubmission['role'], { total: number; votes: number; mine: number | null }> | null;
+      roles: Record<GameSubmission['role'], { total: number; votes: number }> | null;
     }
   >;
   angles: Record<string, Record<string, number>>;

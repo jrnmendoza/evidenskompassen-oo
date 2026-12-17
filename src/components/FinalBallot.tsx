@@ -33,7 +33,7 @@ export function FinalBallot({
     const index = questions.findIndex((q) => !current[q.id]);
     return index < 0 ? questions.length : index;
   }
-  // Card votes already include their scope. The full list is for edits or an empty round.
+  // The full list is for edits or an empty round.
   const [question, setQuestion] = useState(() => (onReturn && questions.length ? nextQuestion(answers) : -1));
   const title = useStep(question);
   return (

@@ -205,8 +205,7 @@ export default function InsightsView({
           </p>
           <p>
             Minst {MIN_GROUP_SIZE} måste ha valt ämnet och minst lika många ha avstått. För att visa roller
-            behöver varje roll klara samma gräns. Uppdelningen mellan egen roll och hela teamet kräver tre av
-            varje. Ett streck betyder att uppgiften saknas eller döljs.
+            behöver varje roll klara samma gräns. Ett streck betyder att uppgiften saknas eller döljs.
           </p>
           <p>
             Andelen utgår från dem som svarat på ämnet. Vid lika röstetal räknas snittet av de tre rollernas

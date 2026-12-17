@@ -15,56 +15,58 @@ interface BallotProps {
   onContinue: () => void;
 }
 
-export function VoteOptions({
+export function TopicButton({
   topic,
   picks,
   setPicks,
   busy,
-}: Pick<BallotProps, 'picks' | 'setPicks' | 'busy'> & { topic: TopicCard }) {
-  const full = Object.keys(picks).length >= MAX_TOKENS;
-  const current = picks[topic.id];
+  duel = false,
+}: Pick<BallotProps, 'picks' | 'setPicks' | 'busy'> & { topic: TopicCard; duel?: boolean }) {
+  const selected = !!picks[topic.id];
+  const title = <strong>{topic.title}</strong>;
+  const art = <TopicArt id={topic.id} />;
   return (
-    <div className="vote-options">
-      {(['my_role', 'whole_team'] as const).map((choice) => (
-        <button
-          key={choice}
-          aria-pressed={current === choice}
-          disabled={busy || (!current && full)}
-          onClick={() => {
-            playTap();
-            setPicks(toggleVote(picks, topic.id, choice));
-          }}
-        >
-          {current === choice && <Check size={16} aria-hidden />}
-          {choice === 'my_role' ? 'Min roll' : 'Hela teamet'}
-        </button>
-      ))}
-    </div>
+    <button
+      type="button"
+      className={duel ? 'duel-option' : 'vote-row'}
+      aria-pressed={selected}
+      disabled={busy || (!selected && Object.keys(picks).length >= MAX_TOKENS)}
+      onClick={() => {
+        playTap();
+        setPicks(toggleVote(picks, topic.id));
+      }}
+    >
+      {duel ? (
+        <>
+          {art}
+          {title}
+        </>
+      ) : (
+        <span className="vote-topic">
+          {art}
+          <span>
+            {title}
+            <small>{topic.subtitle}</small>
+          </span>
+        </span>
+      )}
+      <span className="vote-mark" aria-hidden>
+        {selected && <Check size={18} strokeWidth={3} />}
+      </span>
+    </button>
   );
 }
 
 export function Ballot({ remaining, picks, setPicks, busy, onContinue }: BallotProps) {
   const review = useRef<HTMLDialogElement>(null);
   const count = Object.keys(picks).length;
-  function row(topic: TopicCard) {
-    return (
-      <div key={topic.id} className="vote-row" role="group" aria-labelledby={'topic-' + topic.id}>
-        <div className="vote-topic">
-          <TopicArt id={topic.id} />
-          <div>
-            <strong id={'topic-' + topic.id}>{topic.title}</strong>
-            <small>{topic.subtitle}</small>
-          </div>
-        </div>
-        <VoteOptions topic={topic} picks={picks} setPicks={setPicks} busy={busy} />
-      </div>
-    );
-  }
   return (
     <section className="panel ballot" aria-labelledby="vote-heading">
       <h2 id="vote-heading">Vilka ämnen vill du diskutera?</h2>
-      <p>Välj 1–3 ämnen för din roll eller hela teamet. Du får en fråga per ämne.</p>
-      {DEFAULT_TOPICS.map(row)}
+      <p>Välj 1–3 ämnen. Tryck igen för att ta bort ett val. Du får en fråga per ämne.</p>
+      {DEFAULT_TOPICS.map((topic) => (
+        <TopicButton key={topic.id} topic={topic} picks={picks} setPicks={setPicks} busy={busy} />
+      ))}
       <dialog ref={review} aria-labelledby="review-heading" className="review">
         <h2 id="review-heading">Dina val</h2>
         <p>Ta bort ett val om du vill ge rösten till ett annat ämne.</p>
@@ -72,14 +74,13 @@ export function Ballot({ remaining, picks, setPicks, busy, onContinue }: BallotP
           <button
             key={topic.id}
             onClick={() => {
-              setPicks(toggleVote(picks, topic.id, picks[topic.id]));
+              setPicks(toggleVote(picks, topic.id));
               review.current?.close();
             }}
           >
             <span>
               <span className="sr">Ta bort </span>
               {topic.title}
-              <small>{picks[topic.id] === 'my_role' ? 'Min roll' : 'Hela teamet'}</small>
             </span>
             <X size={20} aria-hidden />
           </button>

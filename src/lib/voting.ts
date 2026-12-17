@@ -2,12 +2,12 @@ import { DEFAULT_TOPICS } from '../data/topics';
 import type { VoteChoice } from '../types';
 
 export const MAX_TOKENS = 3;
-export type Selection = Record<string, Exclude<VoteChoice, 'skip'>>;
+export type Selection = Record<string, 'selected'>;
 
-export function toggleVote(current: Selection, topicId: string, choice: Selection[string]): Selection {
+export function toggleVote(current: Selection, topicId: string): Selection {
   const next = { ...current };
-  if (next[topicId] === choice) delete next[topicId];
-  else if (next[topicId] || Object.keys(next).length < MAX_TOKENS) next[topicId] = choice;
+  if (next[topicId]) delete next[topicId];
+  else if (Object.keys(next).length < MAX_TOKENS) next[topicId] = 'selected';
   return next;
 }
 

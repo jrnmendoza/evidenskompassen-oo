@@ -6,12 +6,11 @@ import { playTap, playTurn } from '../lib/sound';
 import { shuffled } from '../lib/shuffle';
 import { useStep } from '../lib/useStep';
 import { MAX_TOKENS, toggleVote } from '../lib/voting';
-import { VoteOptions } from './Ballot';
+import { TopicButton } from './Ballot';
 import { FinalBallot } from './FinalBallot';
 import type { RoundProps } from './PlayView';
 import { PlaySummary } from './PlaySummary';
 import { RoundBar, useRound } from './Round';
-import { TopicArt } from './TopicGraphic';
 import '../styles/duel.css';
 
 export default function TopicDuel(props: RoundProps) {
@@ -54,17 +53,7 @@ export default function TopicDuel(props: RoundProps) {
         </div>
         <div className="duel-grid" key={step}>
           {cards.map((t) => (
-            <div
-              className="duel-option"
-              key={t.id}
-              role="group"
-              aria-labelledby={'card-' + t.id}
-              data-selected={!!picks[t.id]}
-            >
-              <TopicArt id={t.id} />
-              <strong id={'card-' + t.id}>{t.title}</strong>
-              <VoteOptions topic={t} picks={picks} setPicks={setPicks} />
-            </div>
+            <TopicButton key={t.id} topic={t} picks={picks} setPicks={setPicks} duel />
           ))}
         </div>
         <div className="duel-tools row">
@@ -98,11 +87,11 @@ export default function TopicDuel(props: RoundProps) {
                 key={t.id}
                 onClick={() => {
                   playTap();
-                  setPicks(toggleVote(picks, t.id, picks[t.id]));
+                  setPicks(toggleVote(picks, t.id));
                 }}
               >
                 <span className="sr">Ta bort </span>
-                {t.title} · {picks[t.id] === 'my_role' ? 'Min roll' : 'Hela teamet'}{' '}
+                {t.title}
                 <X size={15} aria-hidden />
               </button>
             ))}

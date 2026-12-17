@@ -160,7 +160,7 @@ export function Priorities({ rows, data, onArticles }: ReportProps) {
       </div>
       <div className="section-title">
         <h2>Förslag till terminens två träffar</h2>
-        <p>Egen roll och hela teamet väger lika tungt. Flest röster bland de synliga ämnena visas först.</p>
+        <p>Flest röster bland de synliga ämnena visas först.</p>
         {top.length === 1 && <p>Vänta med det andra ämnet tills det finns fler svar.</p>}
         {runoff.length > 0 && (
           <p className="caution">
@@ -270,7 +270,7 @@ export function RoleComparison({ rows, data, onArticles }: ReportProps) {
                 {row.spreadPct !== null &&
                   ' · ' + row.spreadPct + ' procentenheter mellan högst och lägst andel'}
               </p>
-              <RoleBars row={row} detailed />
+              <RoleBars row={row} />
             </div>
             <Reading data={data} row={row} onArticles={onArticles} />
           </div>

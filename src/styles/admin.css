@@ -102,27 +102,6 @@
   border-radius: 12px;
   font-size: 0.92rem;
 }
-.admin-options {
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  background: #eff4f1;
-  border-radius: 12px;
-  padding: 4px;
-}
-.admin-options button {
-  min-height: 44px;
-  font-size: 0.93rem;
-  font-weight: 650;
-  color: var(--muted);
-  padding: 6px 14px;
-  border-radius: 10px;
-  text-align: center;
-}
-.admin-options button[aria-pressed='true'] {
-  color: white;
-  background: var(--teal);
-}
 .admin-table {
   border-collapse: collapse;
   width: 100%;
@@ -244,15 +223,6 @@
   }
   .admin-count strong {
     font-size: 1.4rem;
-  }
-  .admin-options {
-    width: 100%;
-  }
-  .admin-options button {
-    flex: 1;
-    font-size: 0.85rem;
-    line-height: 1.15;
-    padding-inline: 3px;
   }
   .admin-table,
   .admin-table tbody {

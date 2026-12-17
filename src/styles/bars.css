@@ -38,8 +38,3 @@
 .role-bars strong {
   color: var(--color);
 }
-.role-bars .split {
-  grid-column: 2/-1;
-  margin-top: -6px;
-  font-size: 0.8rem;
-}
