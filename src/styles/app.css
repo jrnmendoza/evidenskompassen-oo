@@ -482,3 +482,19 @@ summary::marker {
 .empty p {
   max-width: 52ch;
 }
+
+html:has(.review-note) {
+  --note: 28px;
+}
+.review-note {
+  height: 28px;
+  overflow: hidden;
+  line-height: 28px;
+  white-space: nowrap;
+  padding-inline: 12px;
+  text-align: center;
+  font-size: 0.8rem;
+  font-weight: 650;
+  color: #3a2400;
+  background: #ffda92;
+}

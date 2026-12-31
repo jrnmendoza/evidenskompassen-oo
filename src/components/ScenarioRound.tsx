@@ -45,6 +45,7 @@ interface ScenarioProps extends ReadingProps {
   onSubmit: () => void;
   onEdit: (index: number) => void;
   onEditTopics: () => void;
+  fromDialogue: boolean;
 }
 
 export function ScenarioRound({
@@ -60,6 +61,7 @@ export function ScenarioRound({
   onEdit,
   onEditTopics,
   onArticles,
+  fromDialogue,
 }: ScenarioProps) {
   const [showExamples, setShowExamples] = useState(false);
   const title = useStep(index);
@@ -158,8 +160,8 @@ export function ScenarioRound({
             <ScenarioReadings role={role} answers={answers} onArticles={onArticles} />
           </details>
           <p className="small">
-            Din roll, dina röster och följdsvar sparas i Supabase med slumpat id och tidpunkt. I dialogläget
-            ingår även relevanta artikelnummer. Vid anslutningsfel kan svaret sparas på enheten.
+            Du har inte skickat något ännu. Roll, röster och följdsvar sparas i Supabase med slumpat id och
+            tidpunkt{fromDialogue && ', liksom artikelnummer från dina val i spelet'}. Vid anslutningsfel kan svaret sparas på enheten.
           </p>
         </>
       )}
@@ -170,6 +172,7 @@ export function ScenarioRound({
         </button>
         {!scenario && (
           <button className="btn primary" disabled={busy} onClick={onSubmit}>
+            {busy && <span className="spinner" aria-hidden />}
             {busy ? 'Sparar…' : 'Spara mitt svar'}
           </button>
         )}

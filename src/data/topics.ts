@@ -1,4 +1,33 @@
-import type { TopicCard } from '../types';
+import type { TopicCard, TopicOrigin } from '../types';
+import { PAST_ARTICLES } from './articles.ts';
+
+/** Var temat väcktes. Den avgränsade frågan på kortet är redaktionell, därför "Tema från". */
+export const ORIGIN_LABELS: Record<TopicOrigin, string> = {
+  omvardnadsrad: 'Tema från Omvårdnadsrådet',
+  both_forums: 'Tema från Omvårdnadsrådet & APT',
+  apt_unit: 'Tema från APT & professionsmöten',
+  past_jc: 'Tema från tidigare Journal Club',
+  frontier: 'Forskningsförslag',
+};
+
+/** Anteckningarna från Omvårdnadsrådet, APT och professionsmöten är från den här perioden. */
+const NOTES_PERIOD = '2025–2026';
+const MONTHS = ['jan', 'feb', 'mar', 'apr', 'maj', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec'];
+
+/**
+ * Källan med det datum som är dokumenterat. För mötena finns bara perioden. För Journal Club finns
+ * dag och månad i artikelarkivet, men inget år. Saknas datum visas bara källan.
+ */
+export function originLabel({ origin, relatedArticleIds }: TopicCard) {
+  const label = ORIGIN_LABELS[origin];
+  if (origin === 'frontier') return label;
+  if (origin !== 'past_jc') return label + ' ' + NOTES_PERIOD;
+  const month = (date: string) => MONTHS.indexOf(date.split(' ')[1].slice(0, 3));
+  const dates = PAST_ARTICLES.filter((a) => relatedArticleIds.includes(a.id) && /^\d/.test(a.discussedLabel))
+    .map((a) => a.discussedLabel)
+    .sort((a, b) => month(a) - month(b) || parseInt(a) - parseInt(b));
+  return dates.length ? label + ', ' + dates.join(' och ') : label;
+}
 
 /**
  * 15 anonymiserade, kliniskt förankrade ämneskort framtagna ur:
@@ -7,6 +36,10 @@ import type { TopicCard } from '../types';
  * - Operation Ortopedis 8 tidigare Journal Club-artiklar
  *
  * Inga medarbetarnamn, inga interna intranätlänkar och inga råa protokoll förekommer här.
+ *
+ * whyNow är bakgrunden på ämneskorten: en igenkännbar situation och en öppen fråga, 15–30 ord.
+ * Den ska vara lika lång och lika neutral för alla ämnen och får inte återge lokala mätningar,
+ * avvikelser eller mötesanteckningar. Spårbarheten finns i docs/amnesbakgrund.md.
  */
 export const DEFAULT_TOPICS: TopicCard[] = [
   {
@@ -14,7 +47,7 @@ export const DEFAULT_TOPICS: TopicCard[] = [
     title: 'Fasta och törst',
     subtitle: 'Hur påverkar vätskefastans längd den törst som vuxna beskriver inför planerad kirurgi?',
     whyNow:
-      'När tiden flyttas behöver patienten få aktuella besked. Vem ansvarar hos oss för att samma besked når alla?',
+      'När operationstiden flyttas kan patienten behöva vänta längre utan dryck, och beskeden behöver uppdateras. Hur påverkar rutiner och information hur törstig patienten blir?',
     pillar: 'clinical_safety',
     origin: 'omvardnadsrad',
     relatedArticleIds: [],
@@ -33,7 +66,8 @@ export const DEFAULT_TOPICS: TopicCard[] = [
     id: 'positioning-safety',
     title: 'Tryckskador på hälar',
     subtitle: 'Vad är känt om att förebygga tryckskador på hälar i samband med operation och under vårdtiden?',
-    whyNow: 'Olika yrkesroller ser olika delar av läggningen. Vem följer upp huden efter ingreppet?',
+    whyNow:
+      'Under läggning och operation ansvarar flera yrkesgrupper för olika delar av patientens position. Hur kan huden över hälarna skyddas och följas upp genom hela vårdkedjan?',
     pillar: 'clinical_safety',
     origin: 'both_forums',
     relatedArticleIds: [],
@@ -60,7 +94,7 @@ export const DEFAULT_TOPICS: TopicCard[] = [
     subtitle:
       'Vad vet vi om gabapentin och långvarig fantomsmärta hos vuxna, och när inleddes behandlingen i studierna?',
     whyNow:
-      'Vår fråga gäller start före amputation. Kan vi skilja resultaten för vuxna från barn och behandling före ingreppet från behandling efteråt?',
+      'Efter ingreppet kan patienten känna smärta från den kroppsdel som tagits bort. Vad är känt om förebyggande behandling med gabapentin, och vilken betydelse har starttiden?',
     pillar: 'vulnerable_patients',
     origin: 'omvardnadsrad',
     relatedArticleIds: [],
@@ -70,7 +104,8 @@ export const DEFAULT_TOPICS: TopicCard[] = [
     id: 'perioperative-hypothermia',
     title: 'Förvärmning',
     subtitle: 'Hur påverkar förvärmning kroppstemperaturen under och efter operationen?',
-    whyNow: 'Förvärmning är en del av ett längre vårdförlopp. Vilka temperaturmätningar går att jämföra?',
+    whyNow:
+      'Kroppstemperaturen kan sjunka i samband med anestesi och operation. Hur påverkas temperaturen och patientens komfort om uppvärmningen börjar före ingreppet?',
     pillar: 'clinical_safety',
     origin: 'omvardnadsrad',
     relatedArticleIds: [],
@@ -88,7 +123,8 @@ export const DEFAULT_TOPICS: TopicCard[] = [
     id: 'catheter-bladder-safety',
     title: 'Blåskontroll vid höftfraktur',
     subtitle: 'Hur kan vi upptäcka blåsöverfyllnad i tid under vårdkedjan för höftfraktur?',
-    whyNow: 'Patienten flyttar mellan flera enheter. Var framgår tidpunkt och ansvar för nästa kontroll?',
+    whyNow:
+      'Patienten flyttas mellan flera enheter, och blåsan behöver kontrolleras på vägen. Hur kan teamet se när nästa kontroll ska göras och vem som ansvarar?',
     pillar: 'clinical_safety',
     origin: 'omvardnadsrad',
     relatedArticleIds: [],
@@ -109,7 +145,7 @@ export const DEFAULT_TOPICS: TopicCard[] = [
     title: 'Rapport till postop',
     subtitle: 'Blir informationen från sal till postop mer fullständig med ett strukturerat rapportstöd?',
     whyNow:
-      'Övergången från sal till postop är ett tillfälle då många uppgifter byter mottagare. Hur kan vi bedöma rapportens innehåll?',
+      'När patienten lämnar sal tar nya kollegor över ansvaret och många uppgifter. Hur påverkar ett gemensamt rapportstöd rapportens innehåll och tiden den tar?',
     pillar: 'clinical_safety',
     origin: 'omvardnadsrad',
     relatedArticleIds: [],
@@ -134,7 +170,8 @@ export const DEFAULT_TOPICS: TopicCard[] = [
     id: 'pediatric-ortho',
     title: 'Barns oro vid sövning',
     subtitle: 'Hur påverkar avledning och föräldranärvaro barnets oro vid sövning?',
-    whyNow: 'Barn och föräldrar beskriver ibland samma situation olika. Vems oro mäts i forskningen?',
+    whyNow:
+      'Barn reagerar olika inför narkos, och förberedelserna kan variera. Hur påverkas barnet av avledning, lek eller att en förälder är med?',
     pillar: 'vulnerable_patients',
     origin: 'both_forums',
     relatedArticleIds: [],
@@ -157,9 +194,9 @@ export const DEFAULT_TOPICS: TopicCard[] = [
     title: 'Dörröppningar och infektion',
     subtitle: 'Hur starkt är sambandet mellan dörröppningar och infektion efter operation?',
     whyNow:
-      'Dörrar öppnas av olika skäl under ett ingrepp. Kan operationens längd eller komplexitet påverka sambandet?',
+      'Dörrar öppnas av olika skäl under ett ingrepp, till exempel för att hämta material. Hur starkt är sambandet med infektion när även operationstiden vägs in?',
     pillar: 'clinical_safety',
-    origin: 'both_forums',
+    origin: 'omvardnadsrad',
     relatedArticleIds: [],
     keywords: [
       'hygienmätningar',
@@ -184,7 +221,7 @@ export const DEFAULT_TOPICS: TopicCard[] = [
     subtitle:
       'Hur kan en strukturerad rapport minska risken att information faller bort vid avlösning på sal?',
     whyNow:
-      'Hur kontrollerar vi vid en kort lunchavlösning att nästa kollega fått de viktigaste uppgifterna?',
+      'Under en pågående operation kan en kollega behöva ta över på kort tid. Vilka uppgifter behöver föras vidare, och hur märks det om något saknas?',
     pillar: 'team_culture',
     origin: 'apt_unit',
     relatedArticleIds: ['art-tdf-teamwork', 'art-swedish-or-an'],
@@ -207,7 +244,8 @@ export const DEFAULT_TOPICS: TopicCard[] = [
     id: 'psych-safety',
     title: 'Att våga säga till',
     subtitle: 'Vad gör det lättare att säga ifrån när tempot är högt på sal?',
-    whyNow: 'Även en ny kollega behöver kunna lyfta en pågående risk. Hur svarar resten av teamet?',
+    whyNow:
+      'En kollega kan upptäcka en risk men ha svårt att avbryta när tempot är högt. Vad underlättar eller hindrar att frågan lyfts i teamet?',
     pillar: 'team_culture',
     origin: 'both_forums',
     relatedArticleIds: ['art-psych-safety', 'art-tdf-teamwork'],
@@ -230,7 +268,8 @@ export const DEFAULT_TOPICS: TopicCard[] = [
     id: 'green-or-materials',
     title: 'Material och avfall',
     subtitle: 'Vad händer med avfall och kostnad när vi minskar innehållet i ett operationsset?',
-    whyNow: 'Ett mindre set kan innebära fler kompletteringar. Hur mäter vi hela ingreppets materialåtgång?',
+    whyNow:
+      'Ett mindre operationsset kan minska mängden oanvänt material men också kräva fler kompletteringar. Hur påverkas ingreppets totala avfall och kostnad?',
     pillar: 'green_or',
     origin: 'past_jc',
     relatedArticleIds: ['art-green-ortho'],
@@ -250,7 +289,8 @@ export const DEFAULT_TOPICS: TopicCard[] = [
     id: 'ergonomics-radiation',
     title: 'Ergonomi vid instrumentbordet',
     subtitle: 'Hur påverkar instrumentbordets utformning och uppdukning arbetet på sal?',
-    whyNow: 'Ett bord kan avlasta en kroppsdel och belasta en annan. Vilka arbetsmoment vill vi jämföra?',
+    whyNow:
+      'Instrument plockas fram, räcks och flyttas många gånger under ett ingrepp. Hur påverkar bordets utformning och uppdukning kroppens belastning och arbetet på sal?',
     pillar: 'ergonomics_recovery',
     origin: 'past_jc',
     relatedArticleIds: ['art-or-ergonomics'],
@@ -270,7 +310,8 @@ export const DEFAULT_TOPICS: TopicCard[] = [
     title: 'Handledning på sal',
     subtitle:
       'Vilket stöd har studerats för nya sjuksköterskor på operation och vad kan fler yrkesgrupper ha nytta av?',
-    whyNow: 'Vad behöver en ny Op-ssk, An-ssk eller USK under de första passen hos oss?',
+    whyNow:
+      'Nya kollegor kommer till sal med olika erfarenhet och behov av stöd. Vilka sätt att introducera och handleda har prövats, och hur har de fungerat?',
     pillar: 'learning_growth',
     origin: 'apt_unit',
     relatedArticleIds: ['art-swedish-or-an'],
@@ -291,7 +332,8 @@ export const DEFAULT_TOPICS: TopicCard[] = [
     id: 'recovery-oncall',
     title: 'Återhämtning mellan pass',
     subtitle: 'Hur påverkar färre korta viloperioder sömn, sömnighet och arbetsrelaterad trötthet?',
-    whyNow: 'Hur kan vi följa upp kontinuiteten hos oss om schemat ändras?',
+    whyNow:
+      'Ett kvällspass följt av ett dagpass ger kortare tid för sömn och vila. Hur påverkas sömn, trötthet och kontinuitet i arbetet när sådana kombinationer blir färre?',
     pillar: 'ergonomics_recovery',
     origin: 'apt_unit',
     relatedArticleIds: [],
@@ -312,7 +354,8 @@ export const DEFAULT_TOPICS: TopicCard[] = [
     id: 'geriatric-delirium',
     title: 'Delirium vid höftfraktur',
     subtitle: 'Hur träffsäkra är bedömningsinstrument för att upptäcka delirium hos äldre med höftfraktur?',
-    whyNow: 'Vad behöver vi veta om tidigare kognitiv svikt för att upptäcka en nytillkommen förändring?',
+    whyNow:
+      'Hos äldre kan nytillkommen förvirring vara svår att skilja från tidigare minnessvårigheter. Hur träffsäkra är olika bedömningsinstrument, och vilken information behöver teamet?',
     pillar: 'vulnerable_patients',
     origin: 'past_jc',
     relatedArticleIds: ['art-dementia-krupic', 'art-postop-delirium', 'art-late-life-trauma'],

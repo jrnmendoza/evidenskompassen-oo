@@ -1,4 +1,4 @@
-import { lazy, useState } from 'react';
+import { lazy, useEffect, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -9,7 +9,7 @@ import {
   ShieldCheck,
   Vote,
 } from 'lucide-react';
-import { Scissors, Heartbeat, HandHeart } from '@phosphor-icons/react';
+import { Graph, Scissors, Heartbeat, HandHeart } from '@phosphor-icons/react';
 import { ROLES, ROLE_MAP } from '../data/roles';
 import { playChoose, playTurn, playTap } from '../lib/sound';
 import type { RoleId } from '../types';
@@ -18,35 +18,42 @@ import { useStep } from '../lib/useStep';
 import { TopicArt } from './TopicGraphic';
 import '../styles/entry.css';
 
-const DialogueShiftView = lazy(() => import('./DialogueShiftView'));
-const TopicDuel = lazy(() => import('./TopicDuel'));
+const loadDialogue = () => import('./DialogueShiftView');
+const loadDuel = () => import('./TopicDuel');
+const DialogueShiftView = lazy(loadDialogue);
+const TopicDuel = lazy(loadDuel);
+const loadMap = () => import('../map/MapRound');
+const MapRound = lazy(loadMap);
 
 const glyphs = { op_ssk: Scissors, an_ssk: Heartbeat, usk: HandHeart };
 const modes = [
   {
     id: 'dialogue',
-    title: 'En dag på OO · Dialog',
-    time: '4–6 min',
-    detail: 'Följ ett arbetspass och fatta två beslut i varje scen.',
-    image: './scenes/act1-morning-or.jpg',
+    title: 'En dag på OO',
+    time: '5–6 min',
+    detail: 'Följ ett arbetspass i fyra scener. Välj sedan ämnen.',
+    image: './scenes/act1-morning-or.webp',
   },
   {
     id: 'duel',
     title: 'Snabbduellen',
-    time: '2–3 min',
-    detail: 'Välj ämnen på bildkorten i fem korta rundor.',
+    time: '3–4 min',
+    detail: 'Läs kort bakgrund och välj bland 15 ämnen i fem grupper.',
   },
 ] as const;
+type ModeId = (typeof modes)[number]['id'] | 'map';
 
 interface PlayProps {
   submit: (ballot: Ballot, retryId?: string) => Promise<Receipt>;
-  onInsights: () => void;
+  /** Saknas i Ämneskartan som eget spel, som inte har någon rapport. */
+  onInsights?: () => void;
   onArticles: (topicId: string, pmid?: string) => void;
 }
 
 export interface RoundProps extends PlayProps {
   role: RoleId;
   onExit: () => void;
+  exitLabel?: string;
   onReset: () => void;
 }
 
@@ -66,7 +73,7 @@ function RolePicker({ onChoose }: { onChoose: (id: RoleId) => void }) {
   return (
     <section className="enter">
       <div className="welcome">
-        <img src="./scenes/act1-morning-or.jpg" alt="" fetchPriority="high" />
+        <img src="./scenes/act1-morning-or.webp" alt="" fetchPriority="high" />
         <div className="welcome-copy">
           <div className="eyebrow">
             <span className="dash" /> Inför nästa termin
@@ -88,7 +95,7 @@ function RolePicker({ onChoose }: { onChoose: (id: RoleId) => void }) {
             </span>
             <span>
               <Clock3 size={17} aria-hidden />
-              Från 2 min
+              Från 3 min
             </span>
           </div>
         </div>
@@ -116,13 +123,19 @@ function RolePicker({ onChoose }: { onChoose: (id: RoleId) => void }) {
           );
         })}
       </div>
-      <p className="privacy">
-        <ShieldCheck size={18} aria-hidden />
-        Inget namn eller konto behövs. Vi sparar yrkesroll, ämnesval och följdsvar med slumpat id och
-        tidpunkt. I dialogläget sparas även artikelnummer från dina val för att föreslå läsning inom varje
-        ämne. Små grupper döljs offentligt. Administratören kan se antalet röster per yrkesroll även i små
-        grupper.
-      </p>
+      <details className="privacy">
+        <summary>
+          <ShieldCheck size={18} aria-hidden />
+          <span>
+            Inget namn eller konto behövs. <u>Det här sparar vi</u>
+          </span>
+        </summary>
+        <p>
+          Vi sparar yrkesroll, ämnesval och följdsvar med slumpat id och tidpunkt. I En dag på OO sparas även
+          artikelnummer från dina val för att föreslå läsning inom varje ämne. Små grupper döljs offentligt.
+          Administratören kan se antalet röster per yrkesroll även i små grupper.
+        </p>
+      </details>
     </section>
   );
 }
@@ -134,9 +147,11 @@ function ModePicker({
 }: {
   role: RoleId;
   onBack: () => void;
-  onChoose: (mode: (typeof modes)[number]['id']) => void;
+  onChoose: (mode: ModeId) => void;
 }) {
   const title = useStep();
+  // The next steps are small. Have them ready before the tap.
+  useEffect(() => void Promise.allSettled([loadDialogue(), loadDuel(), loadMap()]), []);
   return (
     <section className="enter mode-picker">
       <div className="row">
@@ -153,7 +168,18 @@ function ModePicker({
       <h1 ref={title} tabIndex={-1}>
         Hur vill du välja ämnen?
       </h1>
-      <p>Båda lägena ger 1–3 röster och en följdfråga per valt ämne. Rösta en gång per period.</p>
+      <p>Alla tre sätten ger 1–3 röster och en följdfråga per valt ämne. Rösta en gång per period.</p>
+      <button className="explore" onClick={() => onChoose('map')}>
+        <Graph size={34} weight="duotone" aria-hidden />
+        <span>
+          <strong>Ämneskartan</strong>
+          <span>Utforska hur ämnen, källor och artiklar hänger ihop. Rösta direkt i kartan.</span>
+        </span>
+        <span className="start">
+          Öppna kartan
+          <ArrowRight size={19} aria-hidden />
+        </span>
+      </button>
       <div className="modes">
         {modes.map((m) => (
           <button key={m.id} onClick={() => onChoose(m.id)}>
@@ -183,7 +209,7 @@ function ModePicker({
                 ) : (
                   <Vote size={19} aria-hidden />
                 )}
-                {m.id === 'dialogue' ? 'Starta dialogen' : 'Starta Snabbduellen'}
+                {m.id === 'dialogue' ? 'Starta dagen' : 'Starta Snabbduellen'}
                 <ArrowRight size={19} aria-hidden />
               </span>
             </span>
@@ -196,7 +222,7 @@ function ModePicker({
 
 export function PlayView(props: PlayProps) {
   const [role, setRole] = useState<RoleId>();
-  const [mode, setMode] = useState<(typeof modes)[number]['id']>();
+  const [mode, setMode] = useState<ModeId>();
   function reset() {
     playTap();
     setMode(undefined);
@@ -224,6 +250,6 @@ export function PlayView(props: PlayProps) {
         }}
       />
     );
-  const View = mode === 'dialogue' ? DialogueShiftView : TopicDuel;
+  const View = { dialogue: DialogueShiftView, duel: TopicDuel, map: MapRound }[mode];
   return <View {...props} role={role} onExit={() => setMode(undefined)} onReset={reset} />;
 }

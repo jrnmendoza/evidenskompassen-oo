@@ -7,14 +7,17 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
-    "test": "npm run build && playwright test",
-    "test:db": "node --experimental-strip-types tests/database.mjs"
+    "build:amneskarta": "tsc -b && vite build --config vite.amneskarta.config.ts --mode review",
+    "amneskarta": "npm run build:amneskarta && vite preview --config vite.amneskarta.config.ts --host 127.0.0.1 --port 4187 --strictPort",
+    "test": "npm run build -- --mode regression && npm run build:amneskarta && playwright test",
+    "test:db": "node --experimental-strip-types tests/database.mjs",
+    "review": "tsc -b && vite build --mode review && vite preview --outDir dist-review --host 127.0.0.1 --port 4185 --strictPort",
+    "playthrough": "node scripts/playthrough.mjs"
   },
   "dependencies": {
     "@fontsource-variable/dm-sans": "^5.3.1",
     "@fontsource-variable/newsreader": "^5.3.1",
     "@phosphor-icons/react": "^2.1.10",
-    "canvas-confetti": "^1.9.4",
     "lucide-react": "^0.511.0",
     "qrcode": "^1.5.4",
     "react": "^19.1.0",
@@ -24,7 +27,6 @@
     "@axe-core/playwright": "^4.14.1",
     "@electric-sql/pglite": "^0.6.3",
     "@playwright/test": "^1.66.0",
-    "@types/canvas-confetti": "^1.9.0",
     "@types/qrcode": "^1.5.5",
     "@types/react": "^19.1.2",
     "@types/react-dom": "^19.1.2",

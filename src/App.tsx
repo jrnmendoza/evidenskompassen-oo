@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 're
 import { BookOpen, ChartNoAxesColumn, Layers, Volume2, VolumeX } from 'lucide-react';
 import { PlayView } from './components/PlayView';
 import { APP_META } from './config';
+import { REVIEW } from './review';
 import { isSoundEnabled, playTap, setSoundEnabled } from './lib/sound';
 import { useResponses } from './lib/useResponses';
 import type { AppTab } from './types';
@@ -15,9 +16,13 @@ const pages = [
   { id: 'archive', label: 'Artiklar', Icon: BookOpen },
 ] as const;
 
-export default function App() {
+export default function App({ onPlay }: { onPlay?: () => void }) {
   const [tab, setTab] = useState<AppTab>(() => (location.hash === '#admin' ? 'admin' : 'play'));
-  const [archive, setArchive] = useState<{ initialTopicId: string; initialPmid?: string; fromReport?: boolean }>({
+  const [archive, setArchive] = useState<{
+    initialTopicId: string;
+    initialPmid?: string;
+    fromReport?: boolean;
+  }>({
     initialTopicId: 'all',
   });
   const [sound, setSound] = useState(isSoundEnabled);
@@ -28,6 +33,10 @@ export default function App() {
   function go(next: AppTab, initialTopicId = 'all', initialPmid?: string) {
     if (tab === 'admin' && next !== 'admin' && location.hash === '#admin')
       history.replaceState(null, '', location.pathname + location.search);
+    if (next === 'play' && onPlay) {
+      onPlay();
+      return;
+    }
     if (tab === 'play') playPosition.current = window.scrollY;
     if (next === 'archive') setArchive({ initialTopicId, initialPmid, fromReport: tab === 'insights' });
     if (next !== tab) setTab(next);
@@ -45,6 +54,7 @@ export default function App() {
   }, []);
 
   useLayoutEffect(() => {
+    document.documentElement.dataset.tab = tab;
     if (tab !== 'play' || document.activeElement !== document.body) {
       main.current?.focus({ preventScroll: true });
     }
@@ -63,6 +73,7 @@ export default function App() {
       <a className="skip" href="#content">
         Hoppa till innehållet
       </a>
+      {REVIEW && <p className="review-note">Förhandsvisning · inga svar skickas eller sparas</p>}
       <header className="top">
         <div className="wrap">
           <div className="brand">
@@ -98,11 +109,13 @@ export default function App() {
         ref={main}
         aria-label={tab === 'admin' ? 'Administratör' : pages.find((p) => p.id === tab)?.label}
       >
-        <div hidden={tab !== 'play'}>
-          <Suspense fallback={<p role="status">Hämtar nästa steg…</p>}>
-            <PlayView submit={submit} onInsights={() => go('insights')} onArticles={openArticles} />
-          </Suspense>
-        </div>
+        {!onPlay && (
+          <div hidden={tab !== 'play'}>
+            <Suspense fallback={<p role="status">Hämtar nästa steg…</p>}>
+              <PlayView submit={submit} onInsights={() => go('insights')} onArticles={openArticles} />
+            </Suspense>
+          </div>
+        )}
         <Suspense fallback={<p role="status">Hämtar innehållet…</p>}>
           {tab === 'insights' && (
             <InsightsView {...insights} onArticles={openArticles} onPlay={() => go('play')} />

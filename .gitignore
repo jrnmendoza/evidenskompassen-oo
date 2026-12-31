@@ -11,3 +11,5 @@ dist
 /playwright-report/
 
 /supabase/.temp/
+dist-review
+dist-amneskarta

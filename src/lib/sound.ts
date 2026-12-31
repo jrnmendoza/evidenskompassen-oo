@@ -94,26 +94,3 @@ export function playComplete(): void {
   playTone(659.25, 0.2, 0.03, 0.08, 'sine');
   playTone(783.99, 0.28, 0.028, 0.16, 'sine');
 }
-
-/** Restrained Nordic-palette confetti burst on submission (respects reduced motion) */
-export async function fireCompletionConfetti(canvas: HTMLCanvasElement) {
-  if (prefersReducedMotion()) return;
-  try {
-    const { default: confetti } = await import('canvas-confetti');
-    if (!canvas.isConnected || !canvas.getClientRects().length) return;
-    const burst = confetti.create(canvas, { resize: true });
-    await burst({
-      particleCount: 40,
-      spread: 62,
-      startVelocity: 26,
-      gravity: 0.95,
-      ticks: 160,
-      scalar: 0.9,
-      origin: { y: 0.68 },
-      colors: ['#0F6B6E', '#1F5693', '#A85D16', '#2E7D4F', '#E8CDA9'],
-      disableForReducedMotion: true,
-    });
-  } catch {
-    // Ignore canvas errors in headless/restricted environments
-  }
-}

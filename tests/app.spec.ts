@@ -8,7 +8,7 @@ import { WORKDAY_SCENES } from '../src/data/dialogueCampaign';
 import { startDay } from '../src/lib/workday';
 import { ROLES } from '../src/data/roles';
 import { SCENARIOS } from '../src/data/scenarios';
-import { DEFAULT_TOPICS } from '../src/data/topics';
+import { DEFAULT_TOPICS, originLabel } from '../src/data/topics';
 import { SAMPLE_REPORT } from '../src/data/sampleResponses';
 
 const endpoint = config.supabaseUrl + '/rest/v1/jc_responses';
@@ -152,7 +152,7 @@ test('dialogue, branch references, undo, article return, direct questions and ma
   page,
   backend,
 }) => {
-  await page.goto('/');
+  await page.goto('/survey.html');
   await checkPage(page);
   await expect(page.locator('nav button')).toHaveText(['Spela', 'Insikter', 'Artiklar']);
   await page.locator('.role-card').first().click();
@@ -287,7 +287,7 @@ test('each scene in the material, supervision and follow-up route opens its own 
   page,
   backend,
 }) => {
-  await page.goto('/');
+  await page.goto('/survey.html');
   await page.locator('.role-card').nth(1).click();
   await page.locator('.modes button').first().click();
   const route = [
@@ -366,7 +366,7 @@ test('each scene in the material, supervision and follow-up route opens its own 
 });
 
 test('five groups cover all 15 topics once and skipping casts no votes', async ({ page, backend }) => {
-  await page.goto('/');
+  await page.goto('/survey.html');
   await page.locator('.role-card').nth(1).press('Enter');
   await page.locator('.modes button').nth(1).press('Enter');
   await expect(page.locator('.duel-option')).toHaveCount(3);
@@ -407,7 +407,7 @@ test('all nine clinical article buttons open the right paper without picking an 
   page,
   backend,
 }) => {
-  await page.goto('/');
+  await page.goto('/survey.html');
   await page.locator('.role-card').first().click();
   await toFullList(page);
   const rows = page.locator('.vote-row');
@@ -483,7 +483,7 @@ test('all nine clinical article buttons open the right paper without picking an 
 });
 
 test('separate example data, cross-role filters, library search and archive', async ({ page, backend }) => {
-  await page.goto('/');
+  await page.goto('/survey.html');
   await page.getByText('Insikter', { exact: true }).click();
   await expect(page.locator('.empty')).toBeVisible();
   await checkPage(page);
@@ -522,7 +522,7 @@ test('CSV contains visible aggregates only and ignores old local records', async
       localStorage.setItem(k, JSON.stringify([{ id: 'existing', role: 'usk', votes: {}, scenarios: {} }])),
     key,
   );
-  await page.goto('/');
+  await page.goto('/survey.html');
   await page.getByText('Insikter', { exact: true }).click();
   await expect(page.locator('.source')).toContainText('36 mottagna svar');
   await expect(page.getByLabel(/som JSON/)).toHaveCount(0);
@@ -552,7 +552,7 @@ test('keyboard focus and storage fallback when the network is unavailable', asyn
         ? Promise.reject(new TypeError('Offline'))
         : nativeFetch(input, init);
   });
-  await page.goto('/');
+  await page.goto('/survey.html');
   await page.keyboard.press(tab);
   await expect(page.locator('.skip')).toBeFocused();
   await page.keyboard.press('Enter');
@@ -560,6 +560,8 @@ test('keyboard focus and storage fallback when the network is unavailable', asyn
   await expect(page.locator('.role-card').last()).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(page.locator('.mode-picker h1')).toBeFocused();
+  await page.keyboard.press(tab);
+  await expect(page.locator('.explore')).toBeFocused();
   await page.keyboard.press(tab);
   await page.keyboard.press('Enter');
   await expect(page.locator('.scene h1')).toBeFocused();
@@ -605,7 +607,7 @@ test('keyboard focus and storage fallback when the network is unavailable', asyn
 
 test('compact scene, changing a decision, and the shorter final conversation', async ({ page, backend }) => {
   await page.setViewportSize({ width: 320, height: 640 });
-  await page.goto('/');
+  await page.goto('/survey.html');
   await page.locator('.role-card').last().click();
   await page.locator('.modes button').first().click();
   const next = page.locator('.continue');
@@ -624,6 +626,7 @@ test('compact scene, changing a decision, and the shorter final conversation', a
     if (i < 3) await next.click();
     await expect(choose).toHaveCount(2);
     await choose.first().click();
+    await expect(page.locator('.next-turn .primary')).toBeInViewport({ ratio: 0.99 });
     if (!i) {
       await expect(page.locator('.evidence .row a')).toHaveAttribute('href', /25867040/);
       await page.getByText('Ångra val').click();
@@ -638,7 +641,7 @@ test('compact scene, changing a decision, and the shorter final conversation', a
 });
 
 test('card votes can be changed across groups without a second ballot', async ({ page, backend }) => {
-  await page.goto('/');
+  await page.goto('/survey.html');
   await page.locator('.role-card').last().click();
   await expect(page.locator('.modes button')).toHaveCount(2);
   await page.getByRole('button', { name: /Snabbduellen/ }).click();
@@ -691,7 +694,7 @@ test('a failed attempt can be retried with the original id, without resending ol
       return orig(url, options);
     };
   });
-  await page.goto('/');
+  await page.goto('/survey.html');
   await page.locator('.role-card').first().click();
   await toFullList(page);
   await ballot(page);
@@ -759,7 +762,7 @@ test('admin requires a key, shows small groups and zero counts, and keeps public
     return route.fulfill({ json: exampleAdminReport(payload.previous_term) });
   });
   backend.rows = [{}, {}];
-  await page.goto('/');
+  await page.goto('/survey.html');
   await page.getByText('Insikter', { exact: true }).click();
   await expect(page.locator('.empty')).toBeVisible();
   await page.getByRole('link', { name: 'Admin', exact: true }).click();
@@ -866,7 +869,7 @@ test('a suppressed distribution marks public reading suggestions as preliminary'
   backend,
 }) => {
   backend.report = { ...SAMPLE_REPORT, start: '2026-12-01', end: '2027-05-31', angles: {}, dialogue: {} };
-  await page.goto('/');
+  await page.goto('/survey.html');
   await page.getByText('Insikter', { exact: true }).click();
   const readings = page.locator('.top-topics .reading');
   await expect(readings.first().locator('.reading-warning')).toBeVisible();
@@ -896,7 +899,7 @@ test('direct admin link locks on inactivity, page exit and refresh', async ({ pa
 for (const role of ROLES) {
   test('exclusive paths and shared ballot for ' + role.id, async ({ page, backend }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.goto('/');
+    await page.goto('/survey.html');
     await page.locator('.role-card[data-role="' + role.id + '"]').click();
     await page.locator('.modes button').first().click();
     const step = page.locator('.continue');
@@ -960,7 +963,7 @@ for (const role of ROLES) {
       }
       await page.locator('.next-turn .primary').click();
     }
-    await expect(page.locator('.vote-row .vote-topic strong')).toHaveText(DEFAULT_TOPICS.map((t) => t.title));
+    await expect(page.locator('.vote-row strong')).toHaveText(DEFAULT_TOPICS.map((t) => t.title));
     await expect(page.locator('.vote-actions')).toContainText('0 / 3 valda');
     await page.locator('.round-history > summary').click();
     await page.locator('.chronicle > summary').click();
@@ -977,7 +980,7 @@ test('blink layers follow the portrait and head motion follows the speaker only 
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
-  await page.goto('/');
+  await page.goto('/survey.html');
   await page.locator('.role-card').first().click();
   await page.locator('.modes button').first().click();
   const next = page.locator('.continue');
@@ -1059,7 +1062,7 @@ test('article preferences stay within topic and fall back to all 15 editorial le
 });
 
 test('changing two votes replaces obsolete angles before submission', async ({ page, backend }) => {
-  await page.goto('/');
+  await page.goto('/survey.html');
   await page.locator('.role-card').last().click();
   await toFullList(page);
   const pick = (n: number) => page.locator('.vote-row').nth(n).click();
@@ -1091,7 +1094,7 @@ test('changing two votes replaces obsolete angles before submission', async ({ p
 });
 
 test('one card leads to one editable clinical answer', async ({ page, backend }) => {
-  await page.goto('/');
+  await page.goto('/survey.html');
   await page.locator('.role-card').last().click();
   await page.getByRole('button', { name: /Snabbduellen/ }).click();
   const card = page.locator('.duel-option').first();
@@ -1119,7 +1122,7 @@ test('one card leads to one editable clinical answer', async ({ page, backend })
 
 test('all 15 ballots show exactly their three linked readings', async ({ page, backend }) => {
   test.setTimeout(150000);
-  await page.goto('/');
+  await page.goto('/survey.html');
   await page.locator('.role-card').nth(1).click();
   await toFullList(page);
   for (const [i, q] of SCENARIOS.entries()) {
@@ -1141,3 +1144,381 @@ test('all 15 ballots show exactly their three linked readings', async ({ page, b
   }
   expect(backend.posts).toBe(0);
 });
+
+test('the story shows filled meters, equal options and the right cast, and fetches one scene ahead', async ({
+  page,
+}) => {
+  const seen = new Set<string>();
+  page.on('request', (r) => seen.add(new URL(r.url()).pathname));
+  await page.goto('/survey.html');
+  await page.locator('.role-card').first().click();
+  await page.locator('.modes button').first().click();
+  const next = page.locator('.continue');
+  const choices = page.locator('.choice');
+  const toggle = page.locator('.choices .details');
+  for (const [i, scene] of WORKDAY_SCENES.entries()) {
+    // The bars are styled without a visit to Insikter first.
+    for (const bar of await page.getByRole('meter').all()) {
+      const fill = (await bar.locator('span').boundingBox())!;
+      expect(fill.height).toBeGreaterThan(2);
+      const share = fill.width / (await bar.boundingBox())!.width;
+      expect(Math.abs(share * 100 - Number(await bar.getAttribute('aria-valuenow')))).toBeLessThan(30);
+    }
+    // The male nurse, in a surgical apron, takes part in the lunch relief scene only.
+    const sheets = await page
+      .locator('.portrait-art')
+      .evaluateAll((nodes) => nodes.map((el) => getComputedStyle(el).backgroundImage));
+    expect(sheets.some((s) => s.includes('team-apron'))).toBe(scene.id === 'scene-midday');
+    const upcoming = WORKDAY_SCENES[i + 1];
+    if (upcoming) await expect.poll(() => seen.has(upcoming.image.slice(1))).toBe(true);
+    const later = WORKDAY_SCENES[i + 2];
+    if (later) expect(seen.has(later.image.slice(1))).toBe(false);
+
+    for (let n = 0; n < 2; n++) await next.click();
+    // One control describes every option. No option is ever described alone.
+    const actions = choices.locator('strong + span');
+    if (!i) {
+      await expect(actions).toHaveCount(0);
+      await toggle.click();
+    }
+    await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    await expect(actions).toHaveCount(await choices.count());
+    await openingButton(page, i, 'op_ssk', 1).click();
+    while (await next.count()) await next.click();
+    await expect(actions).toHaveCount(2);
+    await choices.first().click();
+    await page.locator('.next-turn .primary').click();
+  }
+  await expect(page.locator('.vote-row')).toHaveCount(15);
+});
+
+test('the changing clock never blocks input and stands still with reduced motion', async ({ page }) => {
+  await page.goto('/survey.html');
+  await page.locator('.role-card').first().click();
+  await page.locator('.modes button').first().click();
+  await expect(page.locator('#scene-title')).toBeVisible();
+  for (const [i, motion] of (['no-preference', 'reduce'] as const).entries()) {
+    while (await page.locator('.continue').count()) await page.locator('.continue').click();
+    await openingButton(page, i, 'op_ssk', 0).click();
+    while (await page.locator('.continue').count()) await page.locator('.continue').click();
+    await page.locator('.choice').first().click();
+    await page.emulateMedia({ reducedMotion: motion });
+    await page.locator('.next-turn .primary').click();
+    if (motion === 'reduce')
+      expect(await page.locator('.time-card strong').textContent()).toBe(WORKDAY_SCENES[i + 1].time);
+    // The text can be passed while the clock is still running.
+    await page.locator('.continue').click({ timeout: 1000 });
+    await expect(page.locator('#speaker')).toBeVisible();
+  }
+});
+
+test('the tray keeps the controls still, and every phone width fits', async ({ page, backend }) => {
+  await page.goto('/survey.html');
+  await page.locator('.role-card').first().click();
+  await page.getByRole('button', { name: /Snabbduellen/ }).click();
+  const cards = page.locator('.duel-option');
+  const slots = page.locator('.picked-topics > *');
+  const held = page.locator('.picked-topics button');
+  const next = page.locator('.duel-tools .btn');
+  for (const [width, height] of [
+    [320, 640],
+    [375, 667],
+    [390, 844],
+    [430, 932],
+    [768, 1024],
+    [1440, 900],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await expect(cards).toHaveCount(3);
+    // Dealing a new group must not widen the page, not even for a frame.
+    const widest = page.evaluate(async () => {
+      let max = 0;
+      for (let i = 0; i < 20; i++) {
+        await new Promise(requestAnimationFrame);
+        max = Math.max(max, document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      }
+      return max;
+    });
+    await next.click();
+    expect(await widest).toBe(0);
+    await page.locator('.duel-tools .text-button').click();
+    const before = (await next.boundingBox())!;
+    expect(before.y + before.height).toBeLessThanOrEqual(height);
+    for (let i = 0; i < 3; i++) {
+      await cards.nth(i).click();
+      await expect(held).toHaveCount(i + 1);
+      await expect(slots).toHaveCount(3);
+    }
+    expect((await next.boundingBox())!.y).toBeCloseTo(before.y, 0);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    // Every card is as large as the others, and its whole title is visible.
+    const sizes = await cards.evaluateAll((nodes) =>
+      nodes.map((el) => [el.clientWidth, el.clientHeight, el.scrollHeight - el.clientHeight]),
+    );
+    expect(new Set(sizes.map(([w, h]) => w + 'x' + h)).size).toBe(1);
+    expect(sizes.every(([, , hidden]) => hidden <= 1)).toBe(true);
+    for (let i = 0; i < 3; i++) await held.first().click();
+    await expect(held).toHaveCount(0);
+  }
+  expect(backend.posts).toBe(0);
+});
+
+test('each role sees the same background and source on all 15 cards before voting', async ({
+  page,
+  backend,
+}) => {
+  const expected = Object.fromEntries(
+    DEFAULT_TOPICS.map((t) => [t.title, [t.whyNow, originLabel(t)]]),
+  );
+  for (let role = 0; role < 3; role++) {
+    await page.goto('/survey.html');
+    await page.locator('.role-card').nth(role).click();
+    await page.getByRole('button', { name: /Snabbduellen/ }).click();
+    const seen: [string, string[]][] = [];
+    const looks = new Set<string>();
+    for (let group = 1; group <= 5; group++) {
+      await expect(page.locator('.duel-table h1')).toContainText('Grupp ' + group + ' av 5');
+      const cards = await page.locator('.duel-option').evaluateAll((nodes) =>
+        nodes.map((card) => {
+          const part = (s: string) => card.querySelector<HTMLElement>(s)!;
+          const style = getComputedStyle(part('.topic-from'));
+          return {
+            title: part('strong').textContent!,
+            text: [part('.topic-why').textContent!, part('.topic-from').textContent!],
+            // Read aloud in the same order as it is shown.
+            read: card.textContent!.trim(),
+            look: [style.color, style.fontSize, style.fontWeight, style.backgroundColor].join(),
+            // Shown at once, whole, and without a second control inside the button.
+            whole: [...card.querySelectorAll<HTMLElement>('.topic-why, .topic-from, strong')].every(
+              (el) =>
+                el.checkVisibility() &&
+                el.offsetHeight > 10 &&
+                el.scrollHeight <= el.clientHeight + 2 &&
+                el.getBoundingClientRect().bottom <= card.getBoundingClientRect().bottom,
+            ),
+            nested: card.querySelectorAll('button, a, summary, [title]').length,
+          };
+        }),
+      );
+      expect(cards).toHaveLength(3);
+      for (const card of cards) {
+        seen.push([card.title, card.text]);
+        looks.add(card.look);
+        expect(card).toMatchObject({ read: [card.title, ...card.text].join(' '), whole: true, nested: 0 });
+      }
+      await page.locator('.duel-tools .btn').click();
+    }
+    expect(seen).toHaveLength(15);
+    expect(Object.fromEntries(seen)).toEqual(expected);
+    // No source is given a colour, size or weight of its own.
+    expect(looks.size).toBe(1);
+  }
+  expect(backend.posts).toBe(0);
+});
+
+test('quick taps are not caught by a card on its way to the tray', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/survey.html');
+  await page.locator('.role-card').first().click();
+  await page.getByRole('button', { name: /Snabbduellen/ }).click();
+  const cards = page.locator('.duel-option');
+  await expect(cards).toHaveCount(3);
+  const covered = await page.evaluate(async () => {
+    const buttons = [...document.querySelectorAll<HTMLElement>('.duel-option')];
+    await Promise.all(buttons.flatMap((el) => el.getAnimations().map((a) => a.finished)));
+    let hits = 0;
+    for (const card of buttons) {
+      card.click();
+      for (let i = 0; i < 12; i++) {
+        await new Promise(requestAnimationFrame);
+        for (const target of buttons) {
+          const box = target.getBoundingClientRect();
+          const top = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);
+          if (!target.contains(top)) hits++;
+        }
+      }
+    }
+    return hits;
+  });
+  expect(covered).toBe(0);
+  await expect(page.locator('.picked-topics button')).toHaveCount(3);
+  // Once the cards have landed they can be removed.
+  await page.locator('.picked-topics button').first().click();
+  await expect(page.locator('.picked-topics button')).toHaveCount(2);
+});
+
+test('the ballot shows the background to all topics or none, and the stage colours follow the tab', async ({
+  page,
+  backend,
+}) => {
+  await page.goto('/survey.html');
+  await page.locator('.role-card').first().click();
+  await toFullList(page);
+  const background = page.locator('.vote-row .topic-why');
+  await expect(background).toHaveCount(0);
+  await page.getByRole('button', { name: 'Visa bakgrund till alla ämnen' }).click();
+  await expect(background).toHaveText(DEFAULT_TOPICS.map((t) => t.whyNow));
+  await expect(page.locator('.vote-row .topic-from')).toHaveText(
+    DEFAULT_TOPICS.map(originLabel),
+  );
+  await checkPage(page);
+  await page.getByRole('button', { name: 'Dölj bakgrund' }).click();
+  await expect(background).toHaveCount(0);
+  // Safari used to leave the light theme on the dark stage after a visit to another tab.
+  const header = page.locator('.top');
+  const [night, day] = ['rgb(12, 38, 46)', 'rgb(255, 255, 255)'];
+  for (let i = 0; i < 2; i++) {
+    await expect(header).toHaveCSS('background-color', night);
+    await page.getByText('Artiklar', { exact: true }).click();
+    await expect(header).toHaveCSS('background-color', day);
+    await page.getByText('Spela', { exact: true }).click();
+  }
+  await expect(header).toHaveCSS('background-color', night);
+  expect(backend.posts).toBe(0);
+});
+
+async function openMap(page: Page, role: number) {
+  await page.goto('/survey.html');
+  await page.locator('.role-card').nth(role).click();
+  await expect(page.locator('.modes button')).toHaveCount(2);
+  await page.locator('.explore').click();
+  const map = page.getByRole('dialog', { name: 'Ämneskartan' });
+  await expect(map).toBeVisible();
+  const handle = map.locator('.sheet-handle');
+  if (await handle.isVisible()) await handle.click();
+  await expect(map.getByRole('heading', { name: 'Ämneskartan' })).toBeVisible();
+  return map;
+}
+
+for (const [index, role] of ROLES.entries())
+  test(`${role.id} can choose topics and an article in the map and save them as an ordinary vote`, async ({
+    page,
+    backend,
+  }) => {
+    const map = await openMap(page, index);
+    const done = map.locator('.map-done');
+    await expect(done).toHaveText(/Rösta\s*0/);
+    await expect(map.locator('.map-row')).toHaveCount(DEFAULT_TOPICS.length);
+    if (!index) await checkPage(page);
+
+    // A vote for a topic.
+    await map.getByRole('button', { name: /^Fasta och törst/ }).click();
+    await expect(map.getByRole('heading', { name: 'Fasta och törst', level: 2 })).toBeFocused();
+    // The editorial favourite must not be pointed out right before a vote.
+    await expect(map).not.toContainText('Grundförslag');
+    await map.getByRole('button', { name: 'Välj ämnet' }).click();
+    await expect(done).toHaveText(/Rösta\s*1/);
+    if (!index) await checkPage(page);
+
+    // An article in another topic brings its topic along.
+    await map.getByRole('button', { name: 'Alla ämnen' }).click();
+    await map.locator('.map-row', { hasText: 'Delirium vid höftfraktur' }).last().click();
+    const paper = map.locator('.map-panel section').first().locator('.map-row').first();
+    await paper.click();
+    await expect(map).toContainText('Rösten går även till ämnet Delirium vid höftfraktur.');
+    await map.getByRole('button', { name: 'Välj artikeln' }).click();
+    await expect(done).toHaveText(/Rösta\s*2/);
+    const href = await map.locator('.open-paper').getAttribute('href');
+    if (!index) await checkPage(page);
+
+    // Only the topic without an article still has a question.
+    await done.click();
+    await expect(page.locator('.scenario-choice')).toHaveCount(3);
+    await page.locator('.scenario-choice').first().click();
+    await expect(page.locator('.scenario-readings li')).toHaveCount(2);
+    expect(backend.posts).toBe(0);
+    await page.getByText('Spara mitt svar').click();
+    await expect(page.locator('.thanks h1')).toHaveText('Tack för din röst!');
+    // The fixture has checked the fields, the headers and all 15 votes.
+    expect(backend.posts).toBe(1);
+    const row = backend.rows[0] as { role: string; votes: object; scenarios: Record<string, string> };
+    expect(row.role).toBe(role.id);
+    expect(Object.entries(row.votes).filter(([, v]) => v === 'selected').map(([id]) => id).sort()).toEqual([
+      'fasting-thirst-prep',
+      'geriatric-delirium',
+    ]);
+    expect(href).toContain(row.scenarios['angle-geriatric-delirium']);
+    expect(row).not.toHaveProperty('dialogue');
+  });
+
+test('the map allows three topics, and choices can be changed before they are sent', async ({
+  page,
+  backend,
+}) => {
+  const map = await openMap(page, 0);
+  const done = map.locator('.map-done');
+  const all = map.getByRole('button', { name: 'Alla ämnen' });
+  for (const name of ['Fasta och törst', 'Förvärmning', 'Rapport till postop']) {
+    await map.locator('.map-row', { hasText: name }).last().click();
+    await map.getByRole('button', { name: 'Välj ämnet' }).click();
+    await all.click();
+  }
+  await expect(done).toHaveText(/Rösta\s*3/);
+  await expect(map.locator('.map-picks .map-row')).toHaveCount(3);
+  await checkPage(page);
+
+  // A fourth is refused with an explanation, for topics and for articles.
+  await map.locator('.map-row', { hasText: 'Material och avfall' }).last().click();
+  await expect(map.getByRole('button', { name: 'Välj ämnet' })).toBeDisabled();
+  await expect(map).toContainText('Du har valt 3 ämnen. Ta bort ett för att byta.');
+  await map.locator('.map-panel section').first().locator('.map-row').first().click();
+  await expect(map.getByRole('button', { name: 'Välj artikeln' })).toBeDisabled();
+  await all.click();
+
+  // Leaving with choices asks first, and staying keeps them.
+  await page.keyboard.press('Escape');
+  const ask = page.getByRole('dialog', { name: 'Lämna kartan?' });
+  await expect(ask).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(ask).toBeHidden();
+  await expect(done).toHaveText(/Rösta\s*3/);
+
+  // Remove one, go to the questions and back again.
+  await map.locator('.map-picks .map-row', { hasText: 'Förvärmning' }).click();
+  await map.getByRole('button', { name: 'Valt. Ta bort valet' }).click();
+  await expect(done).toHaveText(/Rösta\s*2/);
+  await done.click();
+  await expect(page.locator('.scenario-choice')).toHaveCount(3);
+
+  await page.reload();
+  expect(backend.posts).toBe(0);
+  expect(await page.evaluate((k) => localStorage.getItem(k), key)).toBeNull();
+});
+
+test('leaving the map without a choice returns to the three ways to vote', async ({ page, backend }) => {
+  const map = await openMap(page, 1);
+  await map.getByRole('button', { name: 'Byt läge' }).click();
+  await expect(map).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: 'Hur vill du välja ämnen?' })).toBeFocused();
+  expect(await page.evaluate(() => getComputedStyle(document.documentElement).fontSize)).toBe('16px');
+  // Without a choice, "Rösta" shows the full list and a way back to the map.
+  await page.locator('.explore').click();
+  await page.locator('.map-done').click();
+  await expect(page.locator('.vote-row')).toHaveCount(15);
+  await expect(page.locator('.vote-row[aria-pressed="true"]')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Tillbaka till kartan' }).click();
+  await expect(page.getByRole('dialog', { name: 'Ämneskartan' })).toBeVisible();
+  expect(backend.posts).toBe(0);
+});
+
+for (const path of ['/', '/amneskartan.html'])
+  test(`the map at ${path} sends the same kind of vote`, async ({ page, backend }) => {
+    await page.goto(path);
+    await expect(page.locator('.review-note, .modes, .top')).toHaveCount(0);
+    await expect(page.locator('.game-roles button')).toHaveCount(3);
+    await page.locator('.game-roles button').nth(1).click();
+    const handle = page.locator('.sheet-handle');
+    if (await handle.isVisible()) await handle.click();
+    await page.locator('.map-row', { hasText: 'Förvärmning' }).last().click();
+    await page.getByRole('button', { name: 'Välj ämnet' }).click();
+    await page.locator('.map-done').click();
+    await checkPage(page);
+    await page.locator('.scenario-choice').first().click();
+    expect(backend.posts).toBe(0);
+    await page.getByText('Spara mitt svar').click();
+    await expect(page.locator('.thanks h1')).toHaveText('Tack för din röst!');
+    await checkPage(page);
+    expect(backend.posts).toBe(1);
+    expect(backend.rows[0]).toMatchObject({ role: 'an_ssk' });
+    expect(backend.rows[0]).not.toHaveProperty('dialogue');
+  });

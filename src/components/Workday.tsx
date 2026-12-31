@@ -9,12 +9,23 @@ import {
   type WorkdayBalance,
 } from '../data/dialogueCampaign';
 import { ArticleLinks, RelatedReading } from './ArticleLinks';
+import '../styles/bars.css';
 
 const meters = [
   { key: 'patientCare', label: 'Patienten', Icon: Shield, color: '#0f6b6e' },
   { key: 'flow', label: 'Flöde', Icon: Gauge, color: '#275c9c' },
-  { key: 'teamWellbeing', label: 'Teamets ork', Icon: HeartPulse, color: '#97551e' },
-  { key: 'sustainability', label: 'Lärande & miljö', Icon: Leaf, color: '#347548' },
+  {
+    key: 'teamWellbeing',
+    label: 'Teamets ork',
+    Icon: HeartPulse,
+    color: '#97551e',
+  },
+  {
+    key: 'sustainability',
+    label: 'Lärande & miljö',
+    Icon: Leaf,
+    color: '#347548',
+  },
 ] as const;
 
 export function Balance({ balance, before }: { balance: WorkdayBalance; before?: WorkdayBalance }) {
@@ -28,7 +39,9 @@ export function Balance({ balance, before }: { balance: WorkdayBalance; before?:
             <div className="meter-name">
               <Icon size={15} aria-hidden />
               {label}
-              <span>{diff === 0 ? '–' : diff > 0 ? '+' + diff : diff}</span>
+              <span key={value} data-changed={diff !== 0}>
+                {diff === 0 ? '–' : diff > 0 ? '+' + diff : diff}
+              </span>
             </div>
             <div
               className="track"
@@ -62,8 +75,12 @@ export function Choices<T extends Choice>({
   prompt,
   choices,
   choose,
+  details,
+  onDetails,
 }: {
   prompt: string;
+  details: boolean;
+  onDetails: (open: boolean) => void;
   choices: T[];
   choose: (choice: T) => void;
 }) {
@@ -79,15 +96,20 @@ export function Choices<T extends Choice>({
           </span>
           <span>
             <strong>{choice.label}</strong>
-            <span>{choice.action}</span>
+            {details && <span>{choice.action}</span>}
           </span>
         </button>
       ))}
+      <button className="text-button details" aria-expanded={details} onClick={() => onDetails(!details)}>
+        {details ? 'Dölj beskrivningar' : 'Beskriv alla alternativ'}
+      </button>
     </section>
   );
 }
 
-type ReadingProps = Pick<RoundProps, 'onArticles'> & { choice: DialogueTurn2Choice };
+type ReadingProps = Pick<RoundProps, 'onArticles'> & {
+  choice: DialogueTurn2Choice;
+};
 
 function Reading({ choice, onArticles, recap }: ReadingProps & { recap?: boolean }) {
   const study = getCandidate(choice.candidateId);

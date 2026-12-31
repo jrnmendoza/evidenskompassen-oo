@@ -1,6 +1,6 @@
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import { ArrowRight, Check, X } from 'lucide-react';
-import { DEFAULT_TOPICS } from '../data/topics';
+import { DEFAULT_TOPICS, originLabel } from '../data/topics';
 import { playTap } from '../lib/sound';
 import { MAX_TOKENS, toggleVote, type Selection } from '../lib/voting';
 import type { TopicCard } from '../types';
@@ -21,10 +21,13 @@ export function TopicButton({
   setPicks,
   busy,
   duel = false,
-}: Pick<BallotProps, 'picks' | 'setPicks' | 'busy'> & { topic: TopicCard; duel?: boolean }) {
+  background = duel,
+}: Pick<BallotProps, 'picks' | 'setPicks' | 'busy'> & {
+  topic: TopicCard;
+  duel?: boolean;
+  background?: boolean;
+}) {
   const selected = !!picks[topic.id];
-  const title = <strong>{topic.title}</strong>;
-  const art = <TopicArt id={topic.id} />;
   return (
     <button
       type="button"
@@ -36,20 +39,17 @@ export function TopicButton({
         setPicks(toggleVote(picks, topic.id));
       }}
     >
-      {duel ? (
-        <>
-          {art}
-          {title}
-        </>
-      ) : (
-        <span className="vote-topic">
-          {art}
-          <span>
-            {title}
-            <small>{topic.subtitle}</small>
-          </span>
-        </span>
-      )}
+      <TopicArt id={topic.id} />
+      <span className="card-text">
+        <strong>{topic.title}</strong>
+        {background && (
+          <>
+            {' '}
+            <span className="topic-why">{topic.whyNow}</span>{' '}
+            <span className="topic-from">{originLabel(topic)}</span>
+          </>
+        )}
+      </span>
       <span className="vote-mark" aria-hidden>
         {selected && <Check size={18} strokeWidth={3} />}
       </span>
@@ -60,13 +60,33 @@ export function TopicButton({
 export function Ballot({ remaining, picks, setPicks, busy, onContinue }: BallotProps) {
   const review = useRef<HTMLDialogElement>(null);
   const count = Object.keys(picks).length;
+  const [background, setBackground] = useState(false);
   return (
     <section className="panel ballot" aria-labelledby="vote-heading">
       <h2 id="vote-heading">Vilka ämnen vill du diskutera?</h2>
-      <p>Välj 1–3 ämnen. Tryck igen för att ta bort ett val. Du får en fråga per ämne.</p>
-      {DEFAULT_TOPICS.map((topic) => (
-        <TopicButton key={topic.id} topic={topic} picks={picks} setPicks={setPicks} busy={busy} />
-      ))}
+      <div className="row ballot-help">
+        <p>Välj 1–3 ämnen. Tryck igen för att ta bort ett val.</p>
+        <button
+          type="button"
+          className="text-button"
+          aria-expanded={background}
+          onClick={() => setBackground(!background)}
+        >
+          {background ? 'Dölj bakgrund' : 'Visa bakgrund till alla ämnen'}
+        </button>
+      </div>
+      <div className="vote-grid" data-background={background}>
+        {DEFAULT_TOPICS.map((topic) => (
+          <TopicButton
+            key={topic.id}
+            topic={topic}
+            picks={picks}
+            setPicks={setPicks}
+            busy={busy}
+            background={background}
+          />
+        ))}
+      </div>
       <dialog ref={review} aria-labelledby="review-heading" className="review">
         <h2 id="review-heading">Dina val</h2>
         <p>Ta bort ett val om du vill ge rösten till ett annat ämne.</p>

@@ -25,6 +25,7 @@ export interface TopicCard {
   id: string;
   title: string;
   subtitle: string;
+  /** Neutral background shown before voting. The same text for every role. */
   whyNow: string;
   pillar: PillarId;
   origin: TopicOrigin;

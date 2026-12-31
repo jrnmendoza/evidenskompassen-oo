@@ -1,6 +1,8 @@
 .duel-stage {
   min-height: calc(100vh - var(--mast));
   min-height: calc(100dvh - var(--mast));
+  /* Cards are dealt from outside the screen. Without this the page widens and drifts on phones. */
+  overflow-x: clip;
   color: #fff9ed;
   background:
     radial-gradient(
@@ -16,7 +18,7 @@
   padding: clamp(10px, 2vh, 22px) 0 max(18px, env(safe-area-inset-bottom));
 }
 .duel-table {
-  width: min(92%, 868px);
+  width: min(92%, 1060px);
   margin: auto;
 }
 .duel-table .round-bar {
@@ -40,8 +42,8 @@
 }
 .duel-table h1 {
   text-align: center;
-  font-size: clamp(2.1rem, 3.8vw, 3rem);
-  margin: 0 0 19px;
+  font-size: clamp(2rem, 3vw, 2.5rem);
+  margin: 0 0 6px;
 }
 .duel-table h1 .eyebrow {
   display: flex;
@@ -50,7 +52,7 @@
   color: var(--gold);
   font-size: 0.84rem;
   gap: 15px;
-  margin-bottom: 13px;
+  margin-bottom: 8px;
   letter-spacing: 0.18em;
 }
 .duel-table h1 .eyebrow::before,
@@ -72,43 +74,54 @@
   display: flex;
   gap: 7px;
   width: min(80%, 320px);
-  margin: 22px auto 30px;
+  margin: 12px auto 18px;
 }
 .duel-progress i {
   flex: 1;
   height: 5px;
-  background: #ffffff40;
+  background: linear-gradient(90deg, var(--gold) 50%, #ffffff40 50%) 100% 0 / 200% 100%;
   border-radius: 5px;
+  transition: background-position 0.4s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .duel-progress .filled {
-  background: var(--gold);
+  background-position: 0 0;
 }
 .duel-grid {
+  --from: 44px;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 18px;
 }
+.duel-grid[data-backwards='true'] {
+  --from: -44px;
+}
 .duel-option {
+  position: relative;
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  align-items: center;
-  text-align: center;
+  gap: 12px;
+  align-items: stretch;
+  text-align: left;
   background: #fffaf0;
   color: #153c42;
   border: 3px solid transparent;
-  padding: 10px 10px 18px;
+  padding: 9px 9px 14px;
   border-radius: 20px;
-  box-shadow: 0 12px 25px #00191f66;
+  /* The lower edge gives each card the thickness of a stack of paper. */
+  box-shadow:
+    0 2px 0 #e2d6bb,
+    0 5px 0 #c9bb9b,
+    0 16px 26px #00191f66;
   transition:
-    transform 0.18s,
-    border-color 0.18s;
-  animation: deal 0.3s ease-out both;
+    transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.18s,
+    background-color 0.18s;
+  animation: deal 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 @keyframes deal {
   from {
     opacity: 0;
-    transform: translateY(12px) rotate(-2deg);
+    transform: translateX(var(--from)) rotate(2deg);
   }
 }
 .duel-option:nth-child(2) {
@@ -119,130 +132,276 @@
 }
 .duel-option .topic-art {
   width: 100%;
-  height: auto;
-  aspect-ratio: 1;
-  border-radius: 10px;
+  /* The picture gives way first on low screens. The text never does. */
+  height: clamp(96px, calc(100dvh - 666px), 230px);
+  border-radius: 11px;
+}
+.duel-option .card-text {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: 7px;
+  flex: 1;
+  padding-inline: 8px;
 }
 .duel-option strong {
-  font-size: clamp(1.05rem, 2.1vw, 1.35rem);
+  font-size: clamp(1.05rem, 1.6vw, 1.25rem);
   line-height: 1.2;
-  text-wrap: balance;
+}
+.duel-option .vote-mark {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  width: 34px;
+  height: 34px;
+  background: #fffffff0;
 }
 .duel-option[aria-pressed='true'] {
   border-color: #ffcd70;
   background: #fff0c8;
+  transform: translateY(-4px);
 }
-.duel-option .vote-mark {
-  margin-top: auto;
+.duel-option[aria-pressed='true'] .vote-mark {
+  background: var(--teal);
 }
 .duel-option:disabled {
-  background: #e3e6e2;
-  color: #536264;
-  box-shadow: none;
+  background: #dfe4df;
+  color: #43565a;
+  box-shadow: 0 2px 0 #b9c4be;
 }
 .duel-option:disabled .topic-art {
-  filter: grayscale(0.75);
-}
-.picked-topics {
-  margin: 14px auto;
-  text-align: center;
-  font-size: 0.875rem;
-}
-.picked-topics p {
-  margin-bottom: 6px;
-  color: #d5eeea;
-}
-.picked-topics button {
-  display: inline-flex;
-  gap: 6px;
-  align-items: center;
-  padding: 8px 12px;
-  border-radius: 20px;
-  margin: 3px;
-  background: #ffffff14;
-  border: 1px solid #ffffff50;
-  min-height: 40px;
-}
-.picked-topics button svg {
-  flex-shrink: 0;
-  color: var(--gold);
+  opacity: 0.6;
 }
 .duel-tools {
+  display: grid;
+  grid-template: 'status status status' auto 'back hand next' auto / 1fr minmax(0, 480px) 1fr;
+  align-items: center;
+  gap: 9px 18px;
   margin-top: 24px;
-  gap: 8px;
 }
-.duel-tools .btn {
-  background: var(--gold);
-  color: #112e34;
-}
-.duel-tools button:disabled {
-  opacity: 0.55;
-}
-.duel-tools [role='status'] {
+.duel-tools > p {
+  grid-area: status;
+  text-align: center;
+  color: #d5eeea;
   font-size: 0.92rem;
 }
+.duel-tools > p strong {
+  color: var(--gold);
+}
+.duel-tools > .text-button {
+  grid-area: back;
+  justify-self: start;
+}
+.duel-tools > .btn {
+  grid-area: next;
+  justify-self: end;
+  white-space: nowrap;
+  min-height: 52px;
+  background: var(--gold);
+  color: #112e34;
+  border-color: transparent;
+}
+.duel-tools > .btn:enabled:hover {
+  background: #ffe7b4;
+  color: #112e34;
+}
+.duel-tools > .text-button:disabled {
+  visibility: hidden;
+}
+.picked-topics {
+  grid-area: hand;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 9px;
+}
+.picked-topics > * {
+  position: relative;
+  height: 82px;
+  border-radius: 11px;
+}
+.picked-topics button {
+  z-index: 1;
+  display: grid;
+  grid-template-rows: 36px 1fr;
+  gap: 3px;
+  padding: 4px;
+  text-align: center;
+  color: #153c42;
+  background: #fffaf0;
+  box-shadow: 0 5px 13px #00191f59;
+}
+.picked-topics button > span:not(.topic-art) {
+  hyphens: auto;
+  align-self: center;
+  font-size: 0.78rem;
+  font-weight: 650;
+  line-height: 1.15;
+}
+.picked-topics .topic-art {
+  width: 100%;
+  height: 100%;
+  border-radius: 7px;
+}
+.picked-topics button > svg {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  width: 20px;
+  height: 20px;
+  padding: 3px;
+  border-radius: 50%;
+  color: #153c42;
+  background: #fffffff0;
+}
+.empty-slot {
+  display: grid;
+  place-items: center;
+  border: 1.5px dashed #ffffff4d;
+  color: #a9c8c6;
+  font-weight: 650;
+}
 @media (hover: hover) {
-  .duel-option:enabled:hover {
+  .duel-option:enabled:not([aria-pressed='true']):hover {
     transform: translateY(-4px);
     border-color: var(--gold);
   }
 }
+@media (max-width: 960px) {
+  .duel-tools {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+}
+/* On phones and low screens the count, tray and buttons stay within reach while the cards scroll. */
+@media (max-width: 680px), (max-height: 760px) {
+  html[data-tab='play']:has(.duel-stage) {
+    scroll-padding-bottom: 130px;
+  }
+  .duel-stage {
+    padding-bottom: 0;
+  }
+  .duel-tools {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    margin-top: 14px;
+    padding: 9px 0 max(10px, env(safe-area-inset-bottom));
+  }
+  .duel-tools::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 0 -50vw;
+    background: #0d2b34;
+    border-top: 1px solid #ffffff2e;
+  }
+  .picked-topics > * {
+    height: 44px;
+  }
+  .picked-topics button {
+    grid-template-rows: 1fr;
+    padding: 3px 21px 3px 6px;
+    text-align: left;
+  }
+  .picked-topics .topic-art {
+    display: none;
+  }
+  .picked-topics button > span:not(.topic-art) {
+    font-size: 0.76rem;
+    line-height: 1.1;
+  }
+  .picked-topics button > svg {
+    top: 4px;
+    right: 3px;
+    width: 18px;
+    height: 18px;
+  }
+}
+@media (min-width: 681px) and (max-height: 760px) {
+  .duel-tools {
+    grid-template: 'status back hand next' auto / auto auto minmax(0, 1fr) auto;
+  }
+  .duel-tools > p {
+    max-width: 12em;
+    text-align: left;
+  }
+}
 @media (max-width: 680px) {
+  .duel-stage {
+    padding-top: 4px;
+  }
   .duel-table h1 {
-    font-size: 1.65rem;
-    margin-bottom: 8px;
+    font-size: 1.55rem;
+    margin-bottom: 4px;
+  }
+  .duel-table h1 .eyebrow {
+    margin-bottom: 4px;
+    font-size: 0.76rem;
   }
   .duel-intro {
     font-size: 0.9rem;
   }
   .duel-progress {
-    margin: 14px auto 18px;
+    margin: 9px auto 12px;
   }
   .duel-grid {
-    grid-template-columns: 1fr;
-    gap: 10px;
+    grid-template-columns: minmax(0, 1fr);
+    grid-auto-rows: 1fr;
+    gap: 12px;
   }
+  /* Picture and title share a row, so the text gets the full width and the card stays low. */
   .duel-option {
     display: grid;
-    grid-template-columns: clamp(58px, 20vw, 92px) minmax(0, 1fr) auto;
-    text-align: left;
-    gap: 6px 10px;
-    padding: 8px;
-    border-radius: 15px;
+    grid-template: 'art title' 46px 'why why' 1fr 'from from' auto / 84px minmax(0, 1fr);
+    gap: 5px 11px;
+    padding: 6px 6px 7px;
+    border-radius: 16px;
+  }
+  .duel-option .topic-art {
+    grid-area: art;
+    height: 100%;
+    border-radius: 10px;
+  }
+  .duel-option .card-text {
+    display: contents;
   }
   .duel-option strong {
-    font-size: 1rem;
-    overflow-wrap: anywhere;
+    align-self: center;
+    padding-right: 36px;
+    font-size: clamp(1rem, 4.3vw, 1.12rem);
+  }
+  .duel-option .topic-why {
+    grid-area: why;
+    padding-inline: 5px;
+    font-size: 0.92rem;
+    line-height: 1.38;
+  }
+  .duel-option .topic-from {
+    grid-area: from;
+    padding-inline: 5px;
+    font-size: 0.75rem;
   }
   .duel-option .vote-mark {
-    margin: 0 4px 0 0;
+    top: 15px;
+    right: 9px;
+    width: 28px;
+    height: 28px;
+  }
+  .duel-option[aria-pressed='true'] {
+    transform: translateY(-2px);
   }
   .duel-tools {
-    margin-top: 14px;
-    flex-wrap: wrap;
+    grid-template: 'status status' auto 'hand hand' auto 'back next' auto / auto 1fr;
+    gap: 5px 12px;
+    padding-top: 7px;
   }
-  .duel-tools .btn,
-  .duel-tools .text-button {
-    font-size: 0.88rem;
-    padding-inline: 8px;
+  .duel-tools > p {
+    font-size: 0.82rem;
+    line-height: 1.2;
   }
-  .duel-tools [role='status'] {
-    font-size: 0.8rem;
+  .duel-tools > .btn {
+    justify-self: stretch;
+    min-height: 48px;
   }
-}
-@media (max-width: 365px) {
-  .duel-tools .btn,
-  .duel-tools .text-button {
-    padding-inline: 4px;
-  }
-  .duel-tools .btn svg,
-  .duel-tools .text-button svg {
-    display: none;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .duel-option {
-    animation: none;
-    transition: none;
+  .picked-topics {
+    gap: 7px;
   }
 }

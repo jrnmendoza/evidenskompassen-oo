@@ -119,7 +119,7 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
     time: '07:40',
     location: 'Sal 22 · Morgonstart',
     title: 'Astrid och den försenade morgonstarten',
-    image: './scenes/act1-morning-or.jpg',
+    image: './scenes/act1-morning-or.webp',
     imageAlt: 'Morgonljus i modern ortopedisk operationssal med sträckbord',
     getContext: () =>
       'Astrid, 83 år, har höftfraktur och lätt demens. Hon har varken ätit eller druckit sedan 21:00 i går. Ni behöver slutföra avdelningens förberedelser och ligger minst 30 minuter efter.',
@@ -212,7 +212,7 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
             protectedNote:
               'Astrid fick ett lugnt mottagande samtidigt som ni undvek att eftermiddagens höftfraktur halkar till imorgon.',
             tradeoffNote:
-              'Snabbare kontroll ger mindre utrymme att åtgärda skavande engångsmaterial och kräver hög vaksamhet under hela ingreppet.',
+              'En snabbare kontroll ger mindre utrymme att åtgärda skavande material och kräver vaksamhet under hela ingreppet.',
             deltas: { flow: 6, patientCare: 2, teamWellbeing: -2 },
             setFlags: ['balanced_morning'],
             candidateId: 'cand-39164036',
@@ -297,7 +297,7 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
             protectedNote:
               'Dagens akutlista och grannsalens start hölls intakta samtidigt som ljudmiljön dämpades.',
             tradeoffNote:
-              'Parallella kontroller ställer högre kognitiva krav på laget och ger mindre utrymme för en skör patient med demens att hinna landa.',
+              'Parallella kontroller ställde högre krav på teamet och gav Astrid mindre tid att landa.',
             deltas: { flow: 8, patientCare: -2, teamWellbeing: -4 },
             setFlags: ['fast_paced_morning'],
             candidateId: 'cand-21633269',
@@ -354,9 +354,9 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
             },
             takeawayHeading: 'Tid för Astrid nu och uppföljning senare',
             protectedNote:
-              'Skillnaden mellan avdelningens och OP:s fastarutiner (och muntorrhet i PPM) adresseras systematiskt.',
+              'Skillnaden mellan avdelningens och operations fastarutiner följs upp.',
             tradeoffNote:
-              'En formell SBAR-process tar månader innan den märks i vardagen — nästa veckas patienter kan ändå komma lika torra i munnen.',
+              'Uppföljningen tar tid. Nästa veckas patienter kan ändå komma lika torra i munnen.',
             deltas: { sustainability: 8, patientCare: 6, flow: -2 },
             setFlags: ['sbar_fasting'],
             candidateId: 'cand-40159991',
@@ -379,11 +379,11 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
               expression: 'speaking',
               text: 'De har fullt upp på avdelningen, men nu ska de se över fastan för nästa patient.',
             },
-            takeawayHeading: 'Direkt effekt för dagens övriga patienter, men viss friktion',
+            takeawayHeading: 'Besked till nästa patient, men viss friktion',
             protectedNote:
-              'Dagens övriga ortopedpatienter på vårdavdelningen får konkret nytta redan inom några timmar.',
+              'Avdelningen ser över fastan för nästa patient redan i dag.',
             tradeoffNote:
-              'Kostar tid mitt i morgonstarten och riskerar spänd ton mellan enheter när bägge sidor har hög arbetsbelastning.',
+              'Samtalet tog tid mitt i morgonstarten och tonen kan bli spänd när båda enheterna har mycket att göra.',
             deltas: { patientCare: 6, sustainability: 4, flow: -6, teamWellbeing: -3 },
             setFlags: ['sbar_fasting', 'tight_schedule'],
             candidateId: 'cand-34106289',
@@ -407,17 +407,17 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
     time: '10:15',
     location: 'Sal 19 · Barnortopedi',
     title: 'Leo ska sövas. Hur fördelar ni stödet?',
-    image: './scenes/act2-pediatric-or.jpg',
+    image: './scenes/act2-pediatric-or.webp',
     imageAlt: 'Varm och lugn pediatrisk förberedelse i nordisk operationssal',
     contextNote: {
       title: '1+1+1 & ute-team',
-      text: 'En Op-ssk, en An-ssk och en USK på sal. Två salar delar på ett ute-team med en kollega per yrkesgrupp.',
+      text: 'En Op-ssk, en An-ssk och en USK på sal. Två salar delar på ett ute-team.',
     },
     getContext: (state) => {
       const bridge = state.flags.tight_schedule
         ? 'Vi ligger fortfarande efter.'
         : 'Vi ligger i fas, men ute-teamet har fullt upp.';
-      return `${bridge} Leo, 7 år, kommer med sin pappa för en underarmsfraktur. Salen är sval och vuxenbordet ger dåligt stöd för hälarna. Ni är tre på sal. Extra hjälp här fördröjer bytet på Sal 18.`;
+      return `${bridge} Leo, 7 år, kommer med sin pappa för en underarmsfraktur. Salen är sval och vuxenbordet ger dåligt stöd för hälarna.`;
     },
     getOpeningLines: () => [
       {
@@ -567,7 +567,7 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
             },
             takeawayHeading: 'En gemensam plan med förstärkning utanför salen',
             protectedNote:
-              'Övriga salar behöll sitt stöd från ute-teamet och salsteamet övade på tydlig ansvarsfördelning vid barnfall.',
+              'Övriga salar behöll stödet från ute-teamet och ansvaret på sal blev tydligt.',
             tradeoffNote:
               'Mindre säkerhetsmarginal vid oväntad luftvägskomplikation eller om en ovan narkosläkare söver.',
             deltas: { patientCare: 6, teamWellbeing: 4, flow: 4 },
@@ -597,7 +597,7 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
             protectedNote:
               'Kollegans uttryckta oro respekterades, vilket sänkte stressen och stärkte tilliten i laget.',
             tradeoffNote:
-              'Gör bemanningen mindre förutsägbar för driften och kräver tydliga kriterier för när extra kompetens ska kallas in.',
+              'Bemanningen blev mindre förutsägbar för de andra salarna.',
             deltas: { teamWellbeing: 8, patientCare: 6, flow: -4 },
             setFlags: ['pediatric_safe'],
             candidateId: 'cand-35876723',
@@ -703,13 +703,13 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
     time: '12:15',
     location: 'Sal 23 · Lunchavlösning',
     title: 'En ny kollega behöver stöd vid lunchbytet',
-    image: './scenes/act3-midshift-or.jpg',
+    image: './scenes/act3-midshift-or.webp',
     imageAlt: 'Ortopedisk operationssal med dubbeldäckare och sterila instrumentgaller',
     getContext: (state) => {
       const carry = state.flags.tight_schedule
         ? 'Förseningen påverkar lunchrasterna.'
         : 'Det är dags för lunchavlösning.';
-      return `${carry} Ni är mitt i en lång höftprotes. En ny kollega kämpar med tunga moment och salsdörren har redan öppnats två gånger.`;
+      return `${carry} Ni är mitt i en lång höftprotes och salsdörren har redan öppnats två gånger.`;
     },
     getOpeningLines: () => [
       {
@@ -768,11 +768,11 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
               expression: 'speaking',
               text: 'Det blev lite tyst ett ögonblick, men dörren hölls faktiskt stängd resten av operationen.',
             },
-            takeawayHeading: 'Stark handledning och tydlig gräns — på bekostnad av egen vila',
+            takeawayHeading: 'Handledning och en tydlig gräns, men kortare rast',
             protectedNote:
               'Kollegan fick konkret ergonomiskt stöd i rummet och såg hur man kan lyfta en hygienfråga på sal.',
             tradeoffNote:
-              'Din egen lunchrast krympte och en rak tillsägelse mitt i ett känsligt moment kan ibland skapa kort friktion i rummet.',
+              'Din egen rast blev kortare och tillsägelsen kan ha skapat kort friktion i rummet.',
             deltas: { patientCare: 6, sustainability: 6, teamWellbeing: -6 },
             setFlags: ['spoke_up', 'ergo_champion'],
             candidateId: 'cand-40503604',
@@ -797,9 +797,9 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
             },
             takeawayHeading: 'Konstruktiv tajming, men trafiken pågår under ingreppet',
             protectedNote:
-              'Kollegans ergonomi och lugn räddades och återkopplingen tas när hela teamet kan lyssna utan stress.',
+              'Kollegan fick en bättre arbetsställning och återkopplingen tas när hela teamet kan lyssna.',
             tradeoffNote:
-              'Risken finns att dörren öppnas fler gånger under just denna protes och att debriefingen hinns bort vid snabbt byte.',
+              'Dörren kan öppnas fler gånger under operationen och samtalet efteråt riskerar att utebli.',
             deltas: { teamWellbeing: 4, sustainability: 6, patientCare: -2 },
             setFlags: ['mentored_novice'],
             candidateId: 'cand-37452720',
@@ -988,7 +988,7 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
     time: '15:35',
     location: 'Briefinghörnan · Dagens avslut',
     title: 'En sen höftfraktur och en fråga om gabapentin',
-    image: './scenes/act4-dusk-corridor.jpg',
+    image: './scenes/act4-dusk-corridor.webp',
     imageAlt: 'Skymningsljus genom sjukhusfönster i Malmö över ett lugnt briefingbord',
     contextNote: {
       title: 'Gabapentin inför amputation',
@@ -997,7 +997,7 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
     getContext: (state) => {
       const energy =
         state.balance.teamWellbeing < 56 ? 'Flera i teamet är trötta.' : 'Kvällspasset tar snart över.';
-      return `${energy} Jouren vill operera en höftfraktur i kväll. Samtidigt frågar avdelningen om smärtlindring inför morgondagens amputation.`;
+      return `${energy} Jouren har ett akutfall och avdelningen frågar om smärtlindring inför morgondagens amputation.`;
     },
     getOpeningLines: () => [
       {
@@ -1055,11 +1055,11 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
               expression: 'speaking',
               text: 'Då följer vi nuvarande PM i morgon. Jag tar med frågan till Omvårdnadsrådet.',
             },
-            takeawayHeading: 'Kvällens patient först — gemensam utvärdering före ny rutin',
+            takeawayHeading: 'Kvällens patient först och en gemensam granskning före ny rutin',
             protectedNote:
-              'Kvällens höftfraktur slapp ytterligare en natt i väntan, och ny läkemedelsrutin hålls tillbaka tills underlaget bedömts av ansvariga.',
+              'Kvällens patient slapp vänta en natt till. En ny läkemedelsrutin dröjer tills ansvariga bedömt underlaget.',
             tradeoffNote:
-              'Kvällsteamet arbetar tröttare sent på dygnet, morgondagens dagpass tappar bemanning och amputationsrutinen dröjer.',
+              'Kvällsteamet arbetar sent och morgondagens dagpass tappar bemanning.',
             deltas: { sustainability: 8, patientCare: 4, teamWellbeing: -4 },
             setFlags: ['evidence_gabapentin', 'dialogue_oncall'],
             candidateId: 'cand-41089633',
@@ -1082,11 +1082,11 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
               expression: 'speaking',
               text: 'Jag tar det enskilda fallet med anestesiläkaren. Vi ser över rutinen senare.',
             },
-            takeawayHeading: 'Pragmatisk linje här och nu, tyngre belastning på bemanningen',
+            takeawayHeading: 'En lösning för i kväll med högre belastning på teamet',
             protectedNote:
               'Både kvällens höftfraktur och morgondagens amputationspatient tas upp med respektive ansvarig.',
             tradeoffNote:
-              'Hög kvällsbelastning sliter på personalen, och individuella upplägg utan gemensam rutin skapar ojämlik vård mellan olika team.',
+              'Kvällen sliter på personalen, och individuella upplägg utan gemensam rutin kan ge olika vård i olika team.',
             deltas: { patientCare: 6, flow: 4, teamWellbeing: -6 },
             setFlags: ['dialogue_oncall'],
             candidateId: 'cand-41089633',
@@ -1134,9 +1134,9 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
               settlesTo: 'warm',
               text: 'Hon är stabil och har bra smärtlindring. Jag bokar henne först i morgon och följer upp i natt.',
             },
-            takeawayHeading: 'Tydlig rollgräns och hållbar vila — med ansvar för nattens omvårdnad',
+            takeawayHeading: 'Tydliga roller och tid för vila',
             protectedNote:
-              'Kvällsteamets 11-timmars dygnsvila och morgondagens bemanning skyddades utan konflikt kring ansvarsgränser.',
+              'Kvällsteamets dygnsvila och morgondagens bemanning skyddades.',
             tradeoffNote:
               'Höftfrakturpatienten får vänta ytterligare 12–14 timmar på operation, vilket kräver god smärtlindring och vätskebalans på vårdavdelningen.',
             deltas: { teamWellbeing: 8, sustainability: 4, patientCare: -2 },
@@ -1222,7 +1222,7 @@ export const WORKDAY_SCENES: WorkdayScene[] = [
             },
             takeawayHeading: 'Avvaktande kring nytt PM och tydlig dialog med driften',
             protectedNote:
-              'Ni undviker att ändra läkemedelsrutin utan tydligt stöd och löser kvällens bemanningsfråga tillsammans med koordinatorn.',
+              'Läkemedelsrutinen ändras inte utan tydligt stöd och koordinatorn tar kvällens bemanningsfråga.',
             tradeoffNote:
               'Morgondagens amputationspatient får ännu ingen ny standardrutin, och kvällens beslut återstår att lösa med driften.',
             deltas: { sustainability: 8, teamWellbeing: 4, flow: -2 },

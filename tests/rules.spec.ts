@@ -4,7 +4,7 @@ import { test, expect } from '@playwright/test';
 import { WORKDAY_SCENES, buildWorkdayConsequences } from '../src/data/dialogueCampaign';
 import { CANDIDATE_ARTICLES, getCandidate, LEADS } from '../src/data/candidates';
 import { LEGACY_SCENARIOS as SCENARIOS } from '../src/data/scenarios';
-import { DEFAULT_TOPICS } from '../src/data/topics';
+import { DEFAULT_TOPICS, ORIGIN_LABELS, originLabel } from '../src/data/topics';
 import { SAMPLE_REPORT } from '../src/data/sampleResponses';
 import {
   planMeetings,
@@ -14,7 +14,8 @@ import {
 } from '../src/lib/analytics';
 import { startDay, applyChoice } from '../src/lib/workday';
 import { toggleVote, completeVotes } from '../src/lib/voting';
-import type { GameSubmission, RoleId } from '../src/types';
+import { PAST_ARTICLES } from '../src/data/articles';
+import type { GameSubmission, RoleId, TopicOrigin } from '../src/types';
 
 test('all shared endings preserve their own matching research and scope notes without inferring answers', () => {
   const topics = new Set(DEFAULT_TOPICS.map((t) => t.id));
@@ -166,6 +167,67 @@ test('each duel topic has a unique illustration and prompt', () => {
   expect(cards.map((c) => c.tile).sort((a, b) => a - b)).toEqual(Array.from({ length: 15 }, (_, i) => i));
   expect(new Set(cards.map((c) => c.title)).size).toBe(15);
   expect(cards.every((c) => c.question.endsWith('?'))).toBe(true);
+});
+
+// Reviewed in docs/amnesbakgrund.md. Change a source there and here, never only on the card.
+const documentedOrigins: Record<string, TopicOrigin> = {
+  'fasting-thirst-prep': 'omvardnadsrad',
+  'positioning-safety': 'both_forums',
+  'amputation-gabapentin': 'omvardnadsrad',
+  'perioperative-hypothermia': 'omvardnadsrad',
+  'catheter-bladder-safety': 'omvardnadsrad',
+  'safe-surgery-handover': 'omvardnadsrad',
+  'pediatric-ortho': 'both_forums',
+  'infection-implants': 'omvardnadsrad',
+  'workflow-roles': 'apt_unit',
+  'psych-safety': 'both_forums',
+  'green-or-materials': 'past_jc',
+  'ergonomics-radiation': 'past_jc',
+  'supervision-rotation': 'apt_unit',
+  'recovery-oncall': 'apt_unit',
+  'geriatric-delirium': 'past_jc',
+};
+
+test('all 15 topics keep their id and documented source', () => {
+  expect(Object.fromEntries(DEFAULT_TOPICS.map((t) => [t.id, t.origin]))).toEqual(documentedOrigins);
+  expect(DEFAULT_TOPICS).toHaveLength(15);
+  expect(ORIGIN_LABELS).toMatchObject({
+    omvardnadsrad: 'Tema från Omvårdnadsrådet',
+    both_forums: 'Tema från Omvårdnadsrådet & APT',
+    apt_unit: 'Tema från APT & professionsmöten',
+    past_jc: 'Tema från tidigare Journal Club',
+  });
+  // Only documented dates: a period for the meeting notes, day and month for Journal Club.
+  const shown = Object.fromEntries(DEFAULT_TOPICS.map((t) => [t.id, originLabel(t)]));
+  expect(shown).toMatchObject({
+    'green-or-materials': 'Tema från tidigare Journal Club, 22 sep',
+    'ergonomics-radiation': 'Tema från tidigare Journal Club, 19 maj',
+    'geriatric-delirium': 'Tema från tidigare Journal Club, 29 apr och 16 sep',
+  });
+  for (const t of DEFAULT_TOPICS.filter((t) => t.origin !== 'past_jc'))
+    expect(shown[t.id]).toBe(ORIGIN_LABELS[t.origin] + ' 2025–2026');
+  // A topic credited to an earlier Journal Club must point to the article that was discussed.
+  for (const t of DEFAULT_TOPICS.filter((t) => t.origin === 'past_jc'))
+    expect(PAST_ARTICLES.some((a) => t.relatedArticleIds.includes(a.id) && a.topicIds.includes(t.id))).toBe(
+      true,
+    );
+});
+
+test('every background is comparable in length and form, neutral and free from local findings', () => {
+  const words = DEFAULT_TOPICS.map((t) => t.whyNow.split(/\s+/).length);
+  expect(Math.min(...words)).toBeGreaterThanOrEqual(15);
+  expect(Math.max(...words)).toBeLessThanOrEqual(30);
+  expect(Math.max(...words) / Math.min(...words)).toBeLessThan(1.4);
+  const loaded =
+    /allvarlig|akut|viktigt ämne|växande|visar tydligt|måste|\bborde\b|\bbör\b|\bfara|kris|hos oss|på vår enhet|\bvi\b|SBAR|PPM|avvikelse|enkät|\d|procent|!/i;
+  const roles = /sjuksköterska|undersköterska|-ssk|\bUSK\b/i;
+  for (const t of DEFAULT_TOPICS) {
+    expect(t.whyNow, t.id).toMatch(/^[^.?]+\. [^.?]+\?$/);
+    expect(t.whyNow, t.id).not.toMatch(loaded);
+    expect(t.whyNow, t.id).not.toMatch(roles);
+    expect(t.whyNow.toLowerCase(), t.id).not.toContain(t.title.toLowerCase());
+  }
+  expect(new Set(DEFAULT_TOPICS.map((t) => t.whyNow)).size).toBe(15);
 });
 
 test('all questions have a designated matching lead and related literature stays discoverable', () => {

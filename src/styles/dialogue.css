@@ -16,6 +16,15 @@
   margin-left: auto;
   font-variant-numeric: tabular-nums;
 }
+/* The change itself appears for a moment, together with the moving bar. */
+.scene-tools .meter-name span[data-changed='true'] {
+  animation: changed 0.5s ease-out;
+}
+@keyframes changed {
+  from {
+    transform: scale(1.7);
+  }
+}
 .tradeoff {
   display: grid;
   grid-template-columns: 1fr 1fr;

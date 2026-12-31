@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { ArrowRight, BookOpenText, ChevronLeft, ChevronRight, RotateCcw, X } from 'lucide-react';
 import {
   CHARACTERS,
@@ -12,7 +12,9 @@ import {
   type WorkdayScene,
 } from '../data/dialogueCampaign';
 import { ROLE_MAP } from '../data/roles';
-import { playChoose, playTap } from '../lib/sound';
+import { useGlide } from '../lib/motion';
+import { preload } from '../lib/preload';
+import { playChoose, playTap, prefersReducedMotion } from '../lib/sound';
 import { shuffled } from '../lib/shuffle';
 import { applyChoice } from '../lib/workday';
 import { RoundBar } from './Round';
@@ -23,6 +25,8 @@ import '../styles/novel.css';
 type StoryProps = Pick<RoundProps, 'onArticles' | 'onExit'> & {
   scene: WorkdayScene;
   day: DialogueState;
+  details: boolean;
+  onDetails: (open: boolean) => void;
   onFinish: (day: DialogueState) => void;
 };
 
@@ -34,19 +38,61 @@ const frames: Record<Expression, string> = {
   warm: '100% 100%',
 };
 
+const spriteSheet = (character: CharacterId, scene: string) =>
+  './characters/expressions/' +
+  (character === 'colleague_team' && scene === 'scene-midday' ? 'team-apron' : character);
+
+function sceneCast(scene: WorkdayScene, day: DialogueState): CharacterId[] {
+  const lead = scene.getOpeningLines(day)[0].speaker;
+  return lead === 'leo_parent' ? [lead, 'colleague_team', 'leo'] : [lead, 'colleague_team'];
+}
+
+export function sceneImages(scene: WorkdayScene, day: DialogueState) {
+  const sheets = sceneCast(scene, day).map((id) => spriteSheet(id, scene.id));
+  return [scene.image, ...sheets.flatMap((s) => [s + '.webp', s + '-blink.webp'])];
+}
+
+const minutes = (time: string) => Number(time.slice(0, 2)) * 60 + Number(time.slice(3));
+const clock = (n: number) =>
+  String(Math.floor(n / 60)).padStart(2, '0') + ':' + String(Math.round(n) % 60).padStart(2, '0');
+
+// The clock runs on from the previous scene. It covers the room only, never the text or controls.
+function TimeCard({ scene }: { scene: WorkdayScene }) {
+  const end = minutes(scene.time);
+  const previous = WORKDAY_SCENES[scene.stepNumber - 2];
+  const start = previous ? minutes(previous.time) : end;
+  const [now, setNow] = useState(() => (prefersReducedMotion() ? end : start));
+  useEffect(() => {
+    if (start === end || prefersReducedMotion()) return;
+    const began = performance.now();
+    let frame = requestAnimationFrame(function tick(at) {
+      const progress = Math.min(1, Math.max(0, (at - began) / 520));
+      setNow(Math.floor(start + (end - start) * (1 - (1 - progress) ** 3)));
+      if (progress < 1) frame = requestAnimationFrame(tick);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [start, end]);
+  return (
+    <div className="time-card">
+      <strong>{clock(now)}</strong>
+      <span>{scene.location}</span>
+    </div>
+  );
+}
+
 function Portrait({
   character,
   line,
-  apron = false,
+  scene,
 }: {
   character: CharacterId;
   line?: DialogueLine;
-  apron?: boolean;
+  scene: string;
 }) {
   const active = !line || line.speaker === character;
   const expression =
     line?.speaker === character ? line.expression : (line?.listeners?.[character] ?? 'focused');
-  const sheet = './characters/expressions/' + (apron ? 'team-apron' : character);
+  const sheet = spriteSheet(character, scene);
   return (
     <div
       aria-hidden
@@ -144,7 +190,12 @@ function Speech({ text }: { text: string }) {
       <span className="sr">”{text}”</span>
       <span aria-hidden>
         {words.map((word, i) => (
-          <span key={i} style={{ animationDelay: Math.min(42, 950 / words.length) * i + 'ms' }}>
+          <span
+            key={i}
+            style={{
+              animationDelay: Math.min(42, 950 / words.length) * i + 'ms',
+            }}
+          >
             {word}{' '}
           </span>
         ))}
@@ -153,7 +204,7 @@ function Speech({ text }: { text: string }) {
   );
 }
 
-export function VisualNovel({ scene, day, onArticles, onFinish, onExit }: StoryProps) {
+export function VisualNovel({ scene, day, details, onDetails, onArticles, onFinish, onExit }: StoryProps) {
   // This component is keyed by scene. Undo and rereading keep the same order.
   const [openingChoices] = useState(() => shuffled(scene.getTurn1Choices(day)));
   const [first, setFirst] = useState<DialogueTurn1Choice>();
@@ -173,7 +224,9 @@ export function VisualNovel({ scene, day, onArticles, onFinish, onExit }: StoryP
   const turn = second ? 2 : first ? 1 : 0;
   const position = turn + '-' + cursor;
   const focusId = intro ? 'scene-title' : reading ? 'speaker' : second ? 'outcome-title' : 'prompt';
-  const lead = opening[0].speaker;
+  const cast = sceneCast(scene, day);
+  const [lead] = cast;
+  const stand = useGlide<HTMLDivElement>(position + details);
   const history: Beat[] = [
     ...(first ? opening : []),
     ...(first ? [{ action: first.action }] : []),
@@ -187,6 +240,8 @@ export function VisualNovel({ scene, day, onArticles, onFinish, onExit }: StoryP
     target.focus({ preventScroll: true });
     window.scrollTo(0, 0);
   }, [position, focusId]);
+
+  useEffect(() => (next ? preload(sceneImages(next, day)) : undefined), [next, day]);
 
   function forward() {
     playTap();
@@ -229,8 +284,9 @@ export function VisualNovel({ scene, day, onArticles, onFinish, onExit }: StoryP
         }
       }}
     >
-      <div className="room" aria-hidden>
+      <div className="room" data-scene={scene.id} aria-hidden>
         <img src={scene.image} alt="" fetchPriority="high" />
+        <TimeCard scene={scene} />
       </div>
       <div className="scene-tools">
         <RoundBar
@@ -253,12 +309,19 @@ export function VisualNovel({ scene, day, onArticles, onFinish, onExit }: StoryP
         />
         <Transcript day={day} scene={scene} lines={history} />
       </div>
-      <div className="cast" data-lead={lead} data-scene={scene.id} data-dialogue={!!line} aria-hidden>
-        <Portrait character={lead} line={line} />
-        <Portrait character="colleague_team" line={line} apron={scene.id === 'scene-midday'} />
-        {lead === 'leo_parent' && <Portrait character="leo" line={line} />}
+      <div
+        className="cast"
+        ref={stand}
+        data-lead={lead}
+        data-scene={scene.id}
+        data-dialogue={!!line}
+        aria-hidden
+      >
+        {cast.map((id) => (
+          <Portrait key={id} character={id} line={line} scene={scene.id} />
+        ))}
       </div>
-      <div className="story-box">
+      <div className="story-box" data-side={line?.speaker === 'colleague_team' ? 'right' : 'left'}>
         <div key={position} className="story-content">
           {!intro && (
             <h1 className="sr">
@@ -293,7 +356,7 @@ export function VisualNovel({ scene, day, onArticles, onFinish, onExit }: StoryP
                 </h2>
                 {reading && last && !cursor && (
                   <div id="last-action" className="own">
-                    <strong>Ditt val · {who.label}</strong> {last.label}
+                    <strong>Ditt val · {who.label}</strong> {last.action}
                   </div>
                 )}
                 <Speech text={line.text} />
@@ -310,6 +373,8 @@ export function VisualNovel({ scene, day, onArticles, onFinish, onExit }: StoryP
             <Choices
               prompt={scene.prompt}
               choices={openingChoices}
+              details={details}
+              onDetails={onDetails}
               choose={(c) => {
                 playChoose();
                 setFirst(c);
@@ -320,6 +385,8 @@ export function VisualNovel({ scene, day, onArticles, onFinish, onExit }: StoryP
             <Choices
               prompt={first.followUpPrompt}
               choices={first.followUpChoices()}
+              details={details}
+              onDetails={onDetails}
               choose={(c) => {
                 playChoose();
                 setSecond(c);

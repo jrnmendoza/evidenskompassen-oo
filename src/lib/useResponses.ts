@@ -1,11 +1,16 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { DEFAULT_SYNC_CONFIG as config } from '../config';
+import { REVIEW } from '../review';
 import type { GameSubmission } from '../types';
 import { pendingBallots, markPending, saveLocalSubmission } from './storage';
 import { fetchReport, type Report, pushSubmissionRemote } from './sync';
 
 export type Ballot = Pick<GameSubmission, 'role' | 'votes' | 'scenarios' | 'dialogue'>;
-export type Receipt = { submission: GameSubmission; synced: boolean; stored: boolean };
+export type Receipt = {
+  submission: GameSubmission;
+  synced: boolean;
+  stored: boolean;
+};
 
 function newId() {
   if (crypto.randomUUID) return crypto.randomUUID();
@@ -19,7 +24,7 @@ function newId() {
   ).join('');
 }
 
-export function useResponses() {
+export function useResponses(loadReport = true) {
   const [unconfirmed, setUnconfirmed] = useState(() => pendingBallots().length);
   const [report, setReport] = useState<Report | null>(null);
   const [refreshing, setRefreshing] = useState(true);
@@ -28,7 +33,7 @@ export function useResponses() {
   const refresh = useCallback(async () => {
     const request = ++lastRequest.current;
     setRefreshing(true);
-    const result = await fetchReport(config);
+    const result = REVIEW ? null : await fetchReport(config);
     if (request !== lastRequest.current) return;
     setReport(result);
     setError(!result);
@@ -36,8 +41,8 @@ export function useResponses() {
   }, []);
 
   useEffect(() => {
-    if (!lastRequest.current) void refresh();
-  }, [refresh]);
+    if (loadReport && !lastRequest.current) void refresh();
+  }, [loadReport, refresh]);
 
   const submit = async ({ role, votes, scenarios, dialogue }: Ballot, retryId?: string): Promise<Receipt> => {
     const submission: GameSubmission = {
@@ -49,6 +54,7 @@ export function useResponses() {
       createdAt: new Date().toISOString(),
       source: 'local',
     };
+    if (REVIEW) return { submission, synced: true, stored: false };
     const result = await pushSubmissionRemote(submission, config);
     const synced = config.provider !== 'local' && result.ok;
     const stored = !synced && saveLocalSubmission(submission).some((s) => s.id === submission.id);
@@ -61,7 +67,7 @@ export function useResponses() {
         markPending(submission, false);
         setUnconfirmed(pendingBallots().length);
       }
-      void refresh();
+      if (loadReport) void refresh();
     }
     return { submission, synced, stored };
   };

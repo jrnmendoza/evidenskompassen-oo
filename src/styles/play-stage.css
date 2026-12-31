@@ -1,12 +1,13 @@
-/* A compact version of the same three tabs stays within reach in the story and duels. */
-:root:has(:is(.novel, .duel-stage):not([hidden] *)) {
+/* A compact version of the same three tabs stays within reach in the story and duels.
+   data-tab is set in App. Safari does not re-evaluate :has(:not([hidden] *)) when a tab is hidden. */
+:root[data-tab='play']:has(.novel, .duel-stage, .vote-stage) {
   --night: #0c262e;
   --gold: #ffda92;
-  --mast: calc(62px + env(safe-area-inset-top));
+  --mast: calc(62px + env(safe-area-inset-top) + var(--note, 0px));
   --nav: 0px;
   background: var(--night);
 }
-body:has(:is(.novel, .duel-stage):not([hidden] *)) {
+[data-tab='play'] body:has(.novel, .duel-stage, .vote-stage) {
   .top {
     background: var(--night);
     color: #fffaf0;
@@ -62,10 +63,10 @@ body:has(:is(.novel, .duel-stage):not([hidden] *)) {
   }
 }
 @media (max-width: 800px) {
-  :root:has(:is(.novel, .duel-stage):not([hidden] *)) {
-    --mast: calc(52px + env(safe-area-inset-top));
+  :root[data-tab='play']:has(.novel, .duel-stage, .vote-stage) {
+    --mast: calc(52px + env(safe-area-inset-top) + var(--note, 0px));
   }
-  body:has(:is(.novel, .duel-stage):not([hidden] *)) {
+  [data-tab='play'] body:has(.novel, .duel-stage, .vote-stage) {
     .top .wrap {
       height: 51px;
       gap: 4px;
@@ -94,13 +95,57 @@ body:has(:is(.novel, .duel-stage):not([hidden] *)) {
   }
 }
 @media (max-width: 560px) {
-  body:has(:is(.novel, .duel-stage):not([hidden] *)) .top nav svg {
+  [data-tab='play'] body:has(.novel, .duel-stage, .vote-stage) .top nav svg {
     display: none;
   }
 }
 @media (max-width: 380px) {
-  body:has(:is(.novel, .duel-stage):not([hidden] *)) .top nav button {
+  [data-tab='play'] body:has(.novel, .duel-stage, .vote-stage) .top nav button {
     padding-inline: 8px;
     font-size: 0.815rem;
   }
+}
+
+.vote-stage {
+  min-height: calc(100vh - var(--mast));
+  min-height: calc(100dvh - var(--mast));
+  overflow-x: clip;
+  padding: clamp(10px, 2vh, 22px) 0 max(28px, env(safe-area-inset-bottom));
+  color: #fff9ed;
+  background: radial-gradient(ellipse at 50% 30%, #23565a, #10363e 55%, #0b252e 100%);
+}
+.vote-stage > .narrow {
+  width: min(92%, 810px);
+  max-width: none;
+  grid-template-columns: minmax(0, 1fr);
+}
+.vote-stage > [data-step='ballot'] {
+  width: min(92%, 1060px);
+}
+.vote-stage .panel {
+  color: var(--ink);
+  background: #fffcf5;
+  border-color: transparent;
+  box-shadow: 0 16px 38px #00191f59;
+}
+.vote-stage > .narrow > .text-button,
+.vote-stage .round-bar > .text-button,
+.vote-stage .round-history > summary {
+  color: #ebf6f4;
+  justify-self: start;
+}
+.vote-stage .round-bar > .role-label {
+  background: #ffffff0e;
+  color: #d5eeea;
+  border: 1px solid #ffffff30;
+  font-weight: 580;
+}
+.vote-stage .round-history > p {
+  color: #d5eeea;
+  margin: 4px 0 14px;
+}
+.vote-stage > .narrow > .text-button:focus-visible,
+.vote-stage .round-bar > .text-button:focus-visible,
+.vote-stage .round-history > summary:focus-visible {
+  outline-color: var(--gold);
 }

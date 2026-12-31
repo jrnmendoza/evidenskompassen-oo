@@ -36,7 +36,6 @@
 .facts span,
 .steps,
 .steps span,
-.privacy,
 .time,
 .start {
   display: flex;
@@ -138,11 +137,27 @@
   line-height: 1.25;
 }
 .privacy {
-  margin-top: 26px;
+  display: block;
+  margin: 22px auto 0;
+  max-width: 68ch;
+  font-size: 0.89rem;
+}
+.privacy summary {
+  display: flex;
+  align-items: center;
   justify-content: center;
   gap: 8px;
-  text-align: center;
-  font-size: 0.89rem;
+  color: var(--muted);
+  font-weight: 500;
+  list-style: none;
+}
+.privacy summary::-webkit-details-marker {
+  display: none;
+}
+.privacy u {
+  color: var(--teal);
+  font-weight: 650;
+  text-underline-offset: 3px;
 }
 .privacy svg {
   color: var(--teal);
@@ -427,11 +442,11 @@
   bottom: -22%;
   height: 116%;
   aspect-ratio: 1;
-  background: url('/characters/ensemble.webp') 0 0 / 300% 200% no-repeat;
+  background: url('/characters/expressions/astrid.webp') 0 0 / 200% 200% no-repeat;
   left: 8%;
 }
 .mode-image.dialogue::after {
-  background-position: 50% 0;
+  background-image: url('/characters/expressions/colleague_team.webp');
   right: 8%;
   left: auto;
 }
@@ -530,5 +545,58 @@
   }
   .modes .start {
     font-size: 0.84rem;
+  }
+}
+/* The map is the third way to vote. It has no picture of its own, so it sits above the two games. */
+.explore {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  min-height: 64px;
+  margin-bottom: 18px;
+  padding: 14px clamp(16px, 2.2vw, 27px);
+  text-align: left;
+  border-radius: var(--radius);
+  border: 1px solid #b9d3ca;
+  background: var(--tint);
+}
+.explore > svg {
+  color: var(--teal);
+}
+.explore > span:nth-child(2) {
+  flex: 1;
+  color: #3f5759;
+}
+.explore strong {
+  display: block;
+  font-size: 1.08rem;
+  color: var(--ink);
+}
+.explore .start {
+  gap: 9px;
+  font-weight: 650;
+  color: var(--teal);
+  white-space: nowrap;
+}
+@media (hover: hover) {
+  .explore:hover {
+    border-color: var(--teal);
+  }
+}
+@media (max-width: 640px) {
+  .explore {
+    gap: 12px;
+    margin-bottom: 11px;
+    padding: 11px 14px;
+    font-size: 0.9rem;
+    line-height: 1.35;
+  }
+  .explore .start {
+    align-self: center;
+    margin: 0;
+    padding: 0;
+    font-size: 0;
+    gap: 0;
   }
 }

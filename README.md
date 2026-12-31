@@ -2,15 +2,21 @@
 
 En mobilanpassad app för att välja ämnen till två Journal Club-träffar per termin, 90 minuter per träff.
 
-## Användning
+## Publicerad version
 
-- **Spela**. Välj yrkesroll och sedan **En dag på OO · Dialog** (cirka 4–6 min) eller **Snabbduellen** (cirka 2–3 min). Båda har samma 15 ämnen och börjar med noll valda ämnen. Välj 1–3 ämnen genom att trycka på korten. Endast uttryckliga röster räknas.
+[Ämneskartan](https://jrnmendoza.github.io/evidenskompassen-oo/) öppnas direkt. Välj yrkesroll och sedan ett till tre ämnen. Först när du trycker på **Spara mitt svar** skickas svaret till samma Supabase-tabell som tidigare. Kartan hämtar inga resultat. [Administratörsvyn](https://jrnmendoza.github.io/evidenskompassen-oo/#admin) har kvar sitt nyckelskydd. Välj **Spela** för att återgå till kartan.
+
+Den fristående filen i `dist-amneskarta` är endast för övning. Den skickar inga svar. Den tidigare enkäten nedan finns på `survey.html` i test- och granskningsbyggen, inte i den publicerade versionen.
+
+## Tidigare enkät och testlägen
+
+- **Spela**. Välj yrkesroll och sedan **En dag på OO** (5–6 min) eller **Snabbduellen** (3–4 min). Båda har samma 15 ämnen och börjar med noll valda ämnen. Välj 1–3 ämnen genom att trycka på korten. Endast uttryckliga röster räknas.
 - **Insikter**. Se antal röster och andelar per yrkesgrupp, hitta diskussionsfrågor och öppna artiklar i PubMed. Exempeldata visas separat och ingår aldrig i exporterna.
 - **Artiklar**. Sök lokalt bland 103 kandidatartiklar och åtta tidigare diskuterade artiklar. Du kan öppna fliken under en runda och sedan återgå via Spela. En omladdning avslutar den pågående rundan.
 
-## En dag på OO · Dialog
+## En dag på OO
 
-I varje scen möter du patienten eller kollegorna och gör två val. Din yrkesroll avgör vilka handlingar du får välja mellan. Tryck på **Fortsätt** för nästa replik. Sista repliken visas tillsammans med vägvalet eller följderna. Med tangentbordet fungerar även högerpil, Enter och mellanslag när repliken är i fokus. Vänsterpil går bakåt i samtalet. Öppna **Samtal** för att läsa om situationen och de repliker du har sett. **Ångra val** tar tillbaka det senaste beslutet och återställer balansen. När du går till nästa scen ligger dina tidigare vägval fast.
+I varje scen möter du patienten eller kollegorna och gör två val. Din yrkesroll avgör vilka handlingar du får välja mellan. Alternativen visas som korta rubriker. **Beskriv alla alternativ** öppnar beskrivningarna för samtliga alternativ på en gång och gäller resten av rundan. Tryck på **Fortsätt** för nästa replik. Sista repliken visas tillsammans med vägvalet eller följderna. Med tangentbordet fungerar även högerpil, Enter och mellanslag när repliken är i fokus. Vänsterpil går bakåt i samtalet. Öppna **Samtal** för att läsa om situationen och de repliker du har sett. **Ångra val** tar tillbaka det senaste beslutet och återställer balansen. När du går till nästa scen ligger dina tidigare vägval fast.
 
 Öppna **Visa forskning** efter varje scen för att läsa om båda vägvalen. Om samma artikel passar båda visas den bara en gång. **Visa i artikelbanken** öppnar den aktuella artikeln med svensk sammanfattning och diskussionsfråga. **Läs också** ger ett kompletterande perspektiv när det finns. Du hittar samma artiklar i sammanfattningen både före och efter röstningen. Berättelsen är fiktiv. Texten vid varje artikel förklarar vad studien kan säga om situationen.
 
@@ -18,7 +24,9 @@ Rörelser och gradvis visning av repliker följer enhetens inställning för min
 
 ## Snabbduellen
 
-De 15 ämnena visas en gång var i fem slumpade grupper med tre bildkort. Tryck på ett kort för att välja ämnet. Tryck igen för att ta bort valet. Du kan också ta bort ett tidigare val under korten, gå tillbaka eller hoppa över en grupp. Efter sista gruppen får du en följdfråga per valt ämne. Om du hoppade över alla grupper visas hela ämneslistan. Granska svaren och välj **Ändra ämnesval** om du vill byta ämne. Först när du väljer **Spara mitt svar** skickas rösterna.
+De 15 ämnena visas en gång var i fem slumpade grupper med tre bildkort. Varje kort visar bakgrunden till ämnet, en öppen fråga och var temat väcktes. Texten är densamma för alla yrkesroller. Tryck på ett kort för att välja ämnet. Tryck igen för att ta bort valet. Dina val ligger på tre fasta platser under korten. Du kan ta bort dem där, gå tillbaka eller hoppa över en grupp. Efter sista gruppen får du en följdfråga per valt ämne. Om du hoppade över alla grupper visas alla 15 ämnen som bildkort. **Visa bakgrund till alla ämnen** visar samma text där, även efter En dag på OO. Granska svaren och välj **Ändra ämnesval** om du vill byta ämne. Först när du väljer **Spara mitt svar** skickas rösterna.
+
+Bakgrunden finns i fältet `whyNow` i `src/data/topics.ts`.
 
 ## Kliniska vinklar
 
@@ -76,15 +84,29 @@ Små grupper kan göra enskilda svar igenkännbara. Dela varken nyckeln eller bi
 
 ## Utveckling och test
 
-Använd Node 22.12 eller senare. Kör `npm ci`, sedan `npm run dev`. För en produktionsbyggnad, kör `npm run build`.
+Använd Node 22.12 eller senare. Kör `npm ci`, sedan `npm run review`. För en produktionsbyggnad, kör `npm run build`.
 
-**Även en vanlig förhandsvisning använder produktionsdatabasen.** Testa inskick med Playwright som blockerar extern trafik. Databastestet kör båda migrationerna mot en isolerad PostgreSQL-instans i minnet och kontrollerar bland annat befintliga röster, åtkomst, validering och små grupper.
+**Även en vanlig förhandsvisning använder produktionsdatabasen.** Använd `npm run review` för att prova appen utan att skicka något. Det bygget öppnas på http://127.0.0.1:4185, saknar inskick och har en säkerhetspolicy som stoppar all extern trafik.
+
+`npm run playthrough -- http://127.0.0.1:4185/survey.html <mapp> 390x844` spelar alla sex vägar, sparar skärmbilder och räknar tryck, skärmar, ord och rullning. Tiden är en uppskattning från 230 ord/min, 0,7 s per tryck och 2 s per beslut. Skriptet blockerar extern trafik.
+
+Testa inskick med Playwright som också blockerar extern trafik. Databastestet kör båda migrationerna mot en isolerad PostgreSQL-instans i minnet och kontrollerar bland annat befintliga röster, åtkomst, validering och små grupper.
 
 ```sh
 npx playwright install --only-shell chromium webkit
 npm run test:db
 npm test
 ```
+
+### Ämneskartan
+
+Kartan visar hur de 15 ämnena, källorna och artiklarna hänger ihop. Den är den publicerade omröstningen för alla yrkesroller. I testbygget finns även En dag på OO och Snabbduellen. I kartan går det att välja 1–3 ämnen. En vald huvudartikel blir svaret på ämnets följdfråga och ger ämnet en röst. Övriga följdfrågor kommer efter kartan. Rösten har samma format och skickas på samma sätt som från Snabbduellen, så databasen behöver inte ändras. Vad någon tittar på i kartan sparas inte. Kartan visar inte vilken artikel som är redaktionens grundförslag, eftersom det kan påverka rösten.
+
+Ämnen i kartan går att kasta. De studsar mot varandra och skärmens kanter och far sedan hem igen. Små ljus följer kopplingarna, lika många från och till varje ämne. Med minskad rörelse i enhetens inställningar är båda avstängda.
+
+Ämneskartan är också ett eget spel med egen startsida: välj yrkesroll, utforska, rösta. Sidan finns både på startadressen och på `amneskartan.html`. Den skickar samma slags röst till samma tabell. `npm run amneskarta` bygger en prototyp i en enda fil, `dist-amneskarta/index.html`, och öppnar den på http://127.0.0.1:4187. Filen fungerar utan server och kan inte skicka eller spara svar. Länkarna till artiklarna kräver nätverk.
+
+Kopplingarna kommer från projektets data: artikel till ämne, ämne till källa och diskuterad artikel till Journal Club. Beröringspunkterna, till exempel Höftfraktur, är valda för hand efter artiklarnas titlar och sammanfattningar. De finns i `src/map/graph.ts`. En ny artikel i banken måste läggas till där om den hör till en beröringspunkt. De två artiklarna om våldsutsatthet och oro för barn hör inte till något av de 15 ämnena och visas inte.
 
 [Förslag till användartest](docs/pilot.md) finns för uppföljning med personal.
 
@@ -100,4 +122,4 @@ Vid utebliven bekräftelse sparas om möjligt en kopia i `oo_jc_submissions_v1`.
 2. Kör [01-summary.sql](docs/01-summary.sql) i rätt Supabase-projekt. Kontrollera antal och sammanställning. Håll `jc_internal` utanför de scheman som exponeras av Data API.
 3. Kör [02-private.sql](docs/02-private.sql). Verifiera nekad radläsning, fungerande sammanställning, oförändrade befintliga svar och behörighet för nya inskick. Äldre klienter kan fortfarande skicka giltiga svar men måste laddas om för att se Insikter. Vid återställning behöver klienten behålla det nya rapportanropet.
 4. Kör [03-admin.sql](docs/03-admin.sql) och därefter [04-article-interest.sql](docs/04-article-interest.sql) och [05-adaptive-readings.sql](docs/05-adaptive-readings.sql). Kör till sist [migreringen för ämneskort](supabase/migrations/20261217104314_neutral_topic_votes.sql) före publicering. Om 05 redan är installerad behövs bara den sista migreringen.
-5. En push till `main` publicerar via [GitHub Actions](.github/workflows/deploy.yml) på [GitHub Pages](https://jrnmendoza.github.io/evidenskompassen-oo/). Verifiera att den nya klienten hämtar `jc_summary` och att rätt antal visas.
+5. En push till `main` publicerar via [GitHub Actions](.github/workflows/deploy.yml) på [GitHub Pages](https://jrnmendoza.github.io/evidenskompassen-oo/). Kontrollera att kartan öppnas direkt och att administratörsvyn kan nås på `#admin`.

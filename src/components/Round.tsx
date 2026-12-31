@@ -32,9 +32,10 @@ export function useRound({ role, submit }: RoundProps, dialogue?: string[]) {
 export function RoundBar({
   role,
   onExit,
+  exitLabel = 'Byt läge',
   label,
   disabled,
-}: Pick<RoundProps, 'role' | 'onExit'> & {
+}: Pick<RoundProps, 'role' | 'onExit' | 'exitLabel'> & {
   label: string;
   disabled?: boolean;
 }) {
@@ -43,14 +44,14 @@ export function RoundBar({
     <div className="row round-bar">
       <button className="text-button" disabled={disabled} onClick={() => dialog.current?.showModal()}>
         <ArrowLeft size={17} aria-hidden />
-        <span>Byt läge</span>
+        <span>{exitLabel}</span>
       </button>
       <span className="role-label" data-role={role}>
         {ROLE_MAP[role].shortLabel} · {label}
       </span>
       <dialog ref={dialog} aria-labelledby="leave-title">
         <h2 id="leave-title">Avsluta rundan?</h2>
-        <p>Dina val i den här rundan försvinner om du byter läge.</p>
+        <p>Dina val i den här rundan försvinner om du {exitLabel.toLowerCase().replace('byt', 'byter')}.</p>
         <div className="actions">
           <button className="btn primary" onClick={() => dialog.current?.close()}>
             Fortsätt rundan

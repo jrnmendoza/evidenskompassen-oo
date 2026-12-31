@@ -15,6 +15,8 @@ export default function DialogueShiftView(props: RoundProps) {
   const { role, onExit, onArticles } = props;
   const [day, setDay] = useState(() => startDay(role));
   const [index, setIndex] = useState(0);
+  // Opened descriptions stay open for the rest of the day.
+  const [details, setDetails] = useState(false);
   // The final outcomes contain both decisions. Undo never adds a second signal.
   const papers = Object.values(day.sceneOutcomes).flatMap((choice) =>
     [choice.firstArticleId, choice.candidateId].map((id) => id.slice(5)),
@@ -36,6 +38,8 @@ export default function DialogueShiftView(props: RoundProps) {
         key={scene.id}
         scene={scene}
         day={day}
+        details={details}
+        onDetails={setDetails}
         onExit={onExit}
         onArticles={onArticles}
         onFinish={(result) => {
@@ -52,7 +56,7 @@ export default function DialogueShiftView(props: RoundProps) {
       onArticles={onArticles}
       round={ballot}
       role={role}
-      bar={<RoundBar role={role} onExit={onExit} label="Dagens vägval" disabled={saving} />}
+      bar={<RoundBar role={role} onExit={onExit} label="En dag på OO" disabled={saving} />}
     >
       <h2>{recap.title}</h2>
       <p>{recap.summary}</p>
