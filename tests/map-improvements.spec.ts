@@ -32,6 +32,47 @@ test('a topic name opens the same detail as the picture, with no choice made', a
   await expect(page.locator('.map-done')).toHaveText(/Rösta\s*0/);
 });
 
+test.describe('article titles on mobile', () => {
+  test.use({ hasTouch: true, viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
+
+  test('tapping the words opens and reopens the paper without voting', async ({ page }) => {
+    await page.goto(file);
+    await page.locator('.game-roles button').first().tap();
+    const handle = page.locator('.sheet-handle');
+    await handle.tap();
+    await page.locator('.map-row[data-node="fasting-thirst-prep"]').first().tap();
+    await expect(page.locator('.topic-head h2')).toHaveText('Fasta och törst');
+
+    // Locate the printed words independently of the engine's pointer targets.
+    const tapTitle = async () => {
+      const { x, y } = await page.locator('canvas').evaluate((canvas) => {
+        const c = canvas as HTMLCanvasElement & { map: { draw(): void } };
+        const ctx = c.getContext('2d')!;
+        const fill = ctx.fillText;
+        const box = c.getBoundingClientRect();
+        const points: { x: number; y: number }[] = [];
+        ctx.fillText = function (text, x, y) {
+          if (text.startsWith('Törst och')) {
+            const side = ctx.textAlign === 'right' ? -1 : 1;
+            points.push({ x: box.left + x + side * ctx.measureText(text).width * 0.7, y: box.top + y });
+          }
+          fill.call(ctx, text, x, y);
+        };
+        try { c.map.draw(); } finally { ctx.fillText = fill; }
+        return points[0];
+      });
+      await page.touchscreen.tap(x, y);
+      await expect(page.locator('.map-panel h2')).toHaveText('Törst och hunger');
+      await expect(page.locator('.paper-title')).toBeVisible();
+    };
+    await tapTitle();
+    await handle.tap();
+    await expect(handle).toHaveAttribute('aria-expanded', 'false');
+    await tapTitle();
+    await expect(page.locator('.map-done')).toHaveText(/Rösta\s*0/);
+  });
+});
+
 test('all themes and sources fit between the pictures on a tall phone', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ reducedMotion: 'reduce' });

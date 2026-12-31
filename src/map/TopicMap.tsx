@@ -479,7 +479,10 @@ export default function TopicMap({
   }, [node, path]);
 
   const go: Go = (id) => {
-    if (id === selected) return;
+    if (id === selected) {
+      if (id) setOpen(true);
+      return;
+    }
     setPath((p) => (id === null ? [] : p.includes(id) ? p.slice(0, p.indexOf(id) + 1) : [...p, id]));
     if (id) {
       // Following an explicit link should never open an invisible node.

@@ -87,6 +87,7 @@ export class MapEngine {
   /** Om en nod hör hemma ovanför (-1) eller under (1) artiklarna. */
   private sides = new Map<string, number>();
   private widths = new Map<string, number>();
+  private articleTargets: { body: Body; left: number; right: number; y: number; halfHeight: number }[] = [];
   /** Telefon: varje ämnes hemplats i ett rutnät, som [kolumn, rad]. */
   private homes = new Map<string, [number, number]>();
   /** Större skärm: platsen varje nod har i det färdiga nätet, så att det ser likadant ut igen. */
@@ -900,6 +901,19 @@ export class MapEngine {
     return { x: e.clientX - box.left, y: e.clientY - box.top };
   }
   private hit(p: Point, reach: number) {
+    // Article names are painted last. Test the visible lines in reverse paint order.
+    let best: Body | null = null;
+    let least = reach;
+    for (let i = this.articleTargets.length - 1; i >= 0; i--) {
+      const { body, left, right, y, halfHeight } = this.articleTargets[i];
+      const d = Math.hypot(Math.max(left - p.x, p.x - right, 0), Math.max(Math.abs(p.y - y) - halfHeight, 0));
+      if (d === 0) return body;
+      // Give fingers some room while still letting a closer dot or picture win.
+      if (d < Math.min(least, reach / 2)) {
+        best = body;
+        least = d;
+      }
+    }
     // A printed name is as much a target as the picture. Do this before
     // searching for the closest dot, including when a paper is behind the text.
     const time = this.view.mode === 'time';
@@ -921,8 +935,6 @@ export class MapEngine {
         if (lines[i] && Math.abs(p.x - at.x) <= this.textWidth(lines[i], size, 650) / 2 + 3) return b;
       }
     }
-    let best: Body | null = null;
-    let least = reach;
     for (const b of this.bodies) {
       if (b.alpha < 0.08) continue;
       const s = this.toScreen(b);
@@ -1381,9 +1393,18 @@ export class MapEngine {
 
   private drawArticleLabels(strong: string | null) {
     const { ctx, view, unit } = this;
+    this.articleTargets.length = 0;
+    if (view.hidden.has('article')) return;
     const size = this.textSize('small');
+    const drawLine = (body: Body, text: string, x: number, y: number, color: string) => {
+      this.halo(text, x, y, color);
+      if (body.alpha < 0.08) return;
+      const width = this.textWidth(text, size, 550);
+      const left = x - (ctx.textAlign === 'right' ? width : ctx.textAlign === 'center' ? width / 2 : 0);
+      this.articleTargets.push({ body, left, right: left + width, y, halfHeight: size * 0.6 });
+    };
     const show =
-      view.mode === 'web' && !view.hidden.has('article')
+      view.mode === 'web'
         ? this.bodies.filter((b) => this.slots.has(b.node.id) && this.focus && this.named(b))
         : [];
     this.font(size, 550);
@@ -1395,7 +1416,8 @@ export class MapEngine {
       const x = p.x + side * (b.r * this.cam.k + 9 * unit);
       const lines = this.articleLines(b.node);
       lines.forEach((line, i) =>
-        this.halo(
+        drawLine(
+          b,
           line,
           x,
           p.y + (i - (lines.length - 1) / 2) * size * 1.15,
@@ -1412,7 +1434,7 @@ export class MapEngine {
     const half = ctx.measureText(text).width / 2 + 6;
     ctx.globalAlpha = 1;
     ctx.textAlign = 'center';
-    this.halo(text, clamp(p.x, half, this.width - half), p.y - 20 * unit, GOLD);
+    drawLine(b, text, clamp(p.x, half, this.width - half), p.y - 20 * unit, GOLD);
   }
 
   private drawGrid() {
