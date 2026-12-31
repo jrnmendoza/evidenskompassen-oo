@@ -28,6 +28,7 @@ export default function MapRound(props: RoundProps) {
     );
   return (
     <TopicMap
+      role={props.role}
       exitLabel={props.exitLabel}
       onDone={() => {
         playTurn();

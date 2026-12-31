@@ -1,7 +1,8 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { ArrowLeft, ArrowRight, Check, ChevronDown, ChevronUp, ExternalLink, Layers, Maximize, Minus, Plus, Search } from 'lucide-react';
 import { TopicArt } from '../components/TopicGraphic';
-import { ROLE_MAP } from '../data/roles';
+import type { RoleId } from '../types';
+import { ROLE_MAP, ROLES } from '../data/roles';
 import { SCENARIOS } from '../data/scenarios';
 import { MAX_TOKENS, type Selection } from '../lib/voting';
 import { originLabel } from '../data/topics';
@@ -9,6 +10,7 @@ import { MapEngine, type Mode } from './engine';
 import {
   ARTICLES,
   discussedText,
+  forRole,
   listLabel,
   near,
   NODE,
@@ -101,17 +103,26 @@ function VoteButton(props: {
   );
 }
 
+export const ReadingRole = createContext<RoleId | null>(null);
+
+function RoleMark() {
+  return <i className="role-mark" aria-hidden />;
+}
+
 function Row({ node, go, note, picked }: { node: MapNode; go: Go; note?: string | null | false; picked?: boolean }) {
+  const role = useContext(ReadingRole);
+  const match = role && forRole(node, role);
   return (
     <li>
       <button data-node={node.id} className="map-row" onClick={() => go(node.id)}>
         {node.kind === 'topic' ? (
           <TopicArt id={node.id} />
         ) : (
-          <i className="mark" data-kind={node.discussed ? 'discussed' : node.kind} data-main={node.main} />
+          <i className="mark" data-kind={node.discussed ? 'discussed' : node.kind} data-main={node.main} data-match={match || undefined} />
         )}
         <span>
           <strong>{node.kind === 'article' ? listLabel(node) : node.label}</strong>
+          {match && <span className="role-badge">För din roll</span>}
           {note && <span className="note">{note}</span>}
         </span>
         {picked && (
@@ -209,13 +220,22 @@ function TopicPanel({ node, go, vote }: { node: MapNode; go: Go; vote?: MapVote 
 
 function ArticlePanel({ node, go, vote }: { node: MapNode; go: Go; vote?: MapVote }) {
   const paper = node.paper!;
-  const question = vote && questionOf(node);
+  const role = useContext(ReadingRole)!;
+  const match = forRole(node, role);
+  const team = paper.primaryRoles.length === ROLES.length;
+  const question = questionOf(node);
+  const angle = question?.options.find((o) => o.id === node.id);
   const topic = question && NODE.get(question.topicId)!;
   const candidate = 'pmid' in paper;
   return (
     <>
       <p className="kicker">{paperRole(node)}</p>
       <h2 tabIndex={-1}>{node.label}</h2>
+      <div className="role-info">
+        {match ? (
+          <span className="role-badge"><RoleMark /> För dig som {ROLE_MAP[role].label.toLowerCase()}</span>
+        ) : team ? 'För hela teamet' : 'Särskilt för ' + paper.primaryRoles.map((r) => ROLE_MAP[r].shortLabel).join(' och ')}
+      </div>
       <p className="paper-title" lang="en">
         {paper.title}
       </p>
@@ -224,6 +244,12 @@ function ArticlePanel({ node, go, vote }: { node: MapNode; go: Go; vote?: MapVot
       </p>
       {candidate && <p className="note">{studyNote(node)}</p>}
       <p className="lead">{candidate ? paper.swedishSummary : paper.swedishTakeaway}</p>
+      {angle && (match || team) && (
+        <div className="role-example-map">
+          <strong>{ROLE_MAP[role].label}</strong>
+          <p>{angle.examples[role]}</p>
+        </div>
+      )}
       {node.discussed && <p className="from">{discussedText(node.discussed)}</p>}
       {vote && question && topic && (
         <VoteButton
@@ -265,7 +291,6 @@ function ArticlePanel({ node, go, vote }: { node: MapNode; go: Go; vote?: MapVot
           ))}
         </ul>
       </Group>
-      <p className="note">Kan vara relevant för {paper.primaryRoles.map((r) => ROLE_MAP[r].shortLabel).join(', ')}.</p>
     </>
   );
 }
@@ -352,7 +377,27 @@ function Directory({ go }: { go: Go }) {
   );
 }
 
-function Start({ go, visited, vote }: { go: Go; visited: ReadonlySet<string>; vote: MapVote }) {
+function RoleList({ role, go, vote }: { role: RoleId; go: Go; vote: MapVote }) {
+  const papers = ARTICLES.filter((a) => forRole(a, role)).sort(newest);
+  return (
+    <>
+      <p className="kicker">För min roll</p>
+      <h2 tabIndex={-1}>{ROLE_MAP[role].label}</h2>
+      <p className="lead">
+        {papers.length} artiklar med särskild koppling till din roll. På kartan känns de igen på den ljusa pricken i mitten.
+      </p>
+      <ul className="role-list">
+        {papers.map((a) => (
+          <Row key={a.id} node={a} go={go} picked={isChosen(a, vote)}
+            note={NODE.get(a.topics[0])!.label + ' · ' + (a.main ? 'Kan väljas' : a.discussed ? 'Diskuterad' : 'Fördjupning')} />
+        ))}
+      </ul>
+    </>
+  );
+}
+
+function Start({ go, visited, vote, onRole }: { go: Go; visited: ReadonlySet<string>; vote: MapVote; onRole: () => void }) {
+  const role = useContext(ReadingRole)!;
   const [query, setQuery] = useState('');
   const found = useMemo(() => (query.trim() ? search(query) : null), [query]);
   const seen = TOPICS.filter((t) => visited.has(t.id)).length;
@@ -383,6 +428,11 @@ function Start({ go, visited, vote }: { go: Go; visited: ReadonlySet<string>; vo
           </ul>
         </Group>
       )}
+      <button className="role-link" onClick={onRole}>
+        <RoleMark />
+        <span>För min roll <small>{ROLE_MAP[role].label}</small></span>
+        <ArrowRight size={18} aria-hidden />
+      </button>
       <label className="map-search">
         <Search size={19} aria-hidden />
         <span className="sr">Sök ämne eller artikel</span>
@@ -442,10 +492,12 @@ export function Panel({ node, go, vote }: { node: MapNode; go: Go; vote?: MapVot
 /** Kartan täcker hela skärmen tills den lämnas. */
 export default function TopicMap({
   onDone,
+  role,
   exitLabel = 'Byt läge',
   vote,
 }: {
   onDone: () => void;
+  role: RoleId;
   exitLabel?: string;
   vote: MapVote;
 }) {
@@ -467,6 +519,11 @@ export default function TopicMap({
   const [hidden, setHidden] = useState<ReadonlySet<Kind>>(new Set());
   const [visited, setVisited] = useState<ReadonlySet<string>>(new Set());
   const [open, setOpen] = useState(false);
+  const [roleList, setRoleList] = useState(false);
+  const showRoleList = () => {
+    setRoleList(true);
+    setOpen(true);
+  };
   const selected = path[path.length - 1] ?? null;
   const node = selected ? NODE.get(selected)! : null;
 
@@ -479,6 +536,7 @@ export default function TopicMap({
   }, [node, path]);
 
   const go: Go = (id) => {
+    if (!id) setRoleList(false);
     if (id === selected) {
       if (id) setOpen(true);
       return;
@@ -499,14 +557,14 @@ export default function TopicMap({
     const map = new MapEngine(canvas.current!, (id) => {
       if (!id) setOpen(false);
       latest.current(id);
-    });
+    }, role);
     engine.current = map;
     (canvas.current as unknown as { map: MapEngine }).map = map;
     return () => map.destroy();
-  }, []);
+  }, [role]);
   useEffect(
     () => engine.current!.show({ root, selected, mode, hidden, picked, papers }),
-    [root, selected, mode, hidden, picked, papers],
+    [root, selected, mode, hidden, picked, papers, role],
   );
   const first = useRef(true);
   useEffect(() => {
@@ -516,7 +574,7 @@ export default function TopicMap({
     }
     panel.current!.scrollTop = 0;
     panel.current!.querySelector<HTMLElement>('h1, h2')?.focus({ preventScroll: true });
-  }, [selected]);
+  }, [selected, roleList]);
   const done = useRef(onDone);
   done.current = onDone;
   useLayoutEffect(() => {
@@ -641,10 +699,18 @@ export default function TopicMap({
           ))}
         </div>
       )}
-      <button className="sheet-handle" aria-expanded={open} onClick={() => setOpen(!open)}>
-        {open ? <ChevronDown aria-hidden /> : <ChevronUp aria-hidden />}
-        {open ? 'Visa mer av kartan' : node ? 'Visa ' + node.label : 'Visa alla ämnen'}
-      </button>
+      <div className="sheet-actions">
+        <button className="sheet-handle" aria-expanded={open} onClick={() => {
+          if (open && !node) setRoleList(false);
+          setOpen(!open);
+        }}>
+          {open ? <ChevronDown aria-hidden /> : <ChevronUp aria-hidden />}
+          {open ? 'Visa mer av kartan' : node ? 'Visa ' + node.label : 'Visa alla ämnen'}
+        </button>
+        {!open && !node && (
+          <button className="role-shortcut" onClick={showRoleList}><RoleMark /> För min roll</button>
+        )}
+      </div>
       <aside
         className="map-panel"
         ref={panel}
@@ -656,8 +722,11 @@ export default function TopicMap({
         onPointerUp={(e) => { if (e.pointerType !== 'mouse') preview(null); }}
         onPointerCancel={() => preview(null)}
       >
-        {node && (
+        {(node || roleList) && (
           <nav aria-label="Tillbaka">
+            {roleList && node && !back && (
+              <button onClick={() => setPath([])}><ArrowLeft size={18} aria-hidden /> För min roll</button>
+            )}
             {back && (
               <button onClick={() => go(back)}>
                 <ArrowLeft size={18} aria-hidden />
@@ -665,13 +734,16 @@ export default function TopicMap({
               </button>
             )}
             <button onClick={() => go(null)}>
-              {!back && <ArrowLeft size={18} aria-hidden />}
+              {!back && !(roleList && node) && <ArrowLeft size={18} aria-hidden />}
               Alla ämnen
             </button>
           </nav>
         )}
-        {!node && <Start go={go} visited={visited} vote={vote} />}
-        {node && <Panel node={node} go={go} vote={vote} />}
+        <ReadingRole.Provider value={role}>
+          {!node && roleList && <RoleList role={role} go={go} vote={vote} />}
+          {!node && !roleList && <Start go={go} visited={visited} vote={vote} onRole={showRoleList} />}
+          {node && <Panel node={node} go={go} vote={vote} />}
+        </ReadingRole.Provider>
       </aside>
     </>
   );
@@ -686,6 +758,7 @@ export default function TopicMap({
         if (e.target !== e.currentTarget) return;
         e.preventDefault();
         if (path.length) setPath(path.slice(0, -1));
+        else if (roleList) setRoleList(false);
         else leave();
       }}
     >

@@ -1,7 +1,8 @@
 import { test, expect } from '@playwright/test';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { NEAR, NODES, TOPICS, THREAD_NODES, traceConnections } from '../src/map/graph';
+import { ROLES } from '../src/data/roles';
+import { ARTICLES, forRole, NEAR, NODES, TOPICS, THREAD_NODES, traceConnections } from '../src/map/graph';
 
 const file = pathToFileURL(resolve('dist-amneskarta/index.html')).href;
 test('traces use only actual links and reach exactly the documented themes for each topic', () => {
@@ -162,4 +163,40 @@ test('inactivity covers the round, allows resuming and then clears even a nested
   await page.locator('.game-roles button').last().click();
   await expect(page.locator('.map-done')).toHaveText(/Rösta\s*0/);
   expect(await page.evaluate(() => localStorage.length + sessionStorage.length)).toBe(0);
+});
+
+test('role markers distinguish a specific audience from the whole team', () => {
+  for (const paper of ARTICLES) {
+    const audience = paper.paper!.primaryRoles;
+    for (const role of ROLES) {
+      expect(forRole(paper, role.id)).toBe(audience.includes(role.id) && audience.length < ROLES.length);
+    }
+  }
+});
+
+test('each profession has its own reading list and keeps every voting choice', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto(file);
+  for (const role of ROLES) {
+    await page.locator(`.game-roles [data-role="${role.id}"]`).click();
+    await page.getByRole('button', { name: 'För min roll', exact: true }).click();
+    await expect(page.locator('.map-panel h2')).toHaveText(role.label);
+    const list = page.locator('.role-list .map-row');
+    const ids = await list.evaluateAll((rows) => rows.map((r) => r.getAttribute('data-node')));
+    expect(ids.sort()).toEqual(ARTICLES.filter((a) => forRole(a, role.id)).map((a) => a.id).sort());
+    await list.first().click();
+    await expect(page.locator('.role-info')).toContainText(role.label.toLowerCase());
+    await page.getByRole('button', { name: 'För min roll', exact: true }).click();
+    await expect(list).toHaveCount(ids.length);
+    await page.getByRole('button', { name: 'Alla ämnen', exact: true }).click();
+    await expect(page.locator('.map-row')).toHaveCount(TOPICS.length);
+    await page.locator('[data-node="fasting-thirst-prep"]').click();
+    await expect(page.locator('.map-panel section').first().locator('.map-row')).toHaveCount(3);
+    await page.locator('[data-node="41257406"]').click();
+    await expect(page.locator('.role-info')).toHaveText('För hela teamet');
+    await expect(page.locator('.role-example-map strong')).toHaveText(role.label);
+    await expect(page.locator('.map-done')).toHaveText(/Rösta\s*0/);
+    await page.locator('.map-exit').click();
+  }
 });

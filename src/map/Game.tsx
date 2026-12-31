@@ -10,7 +10,7 @@ import type { RoleId } from '../types';
 import { NODE, TOPICS } from './graph';
 import IdleGuard from './IdleGuard';
 import MapRound from './MapRound';
-import { Panel } from './TopicMap';
+import { Panel, ReadingRole } from './TopicMap';
 import './game.css';
 
 const glyphs = { op_ssk: Scissors, an_ssk: Heartbeat, usk: HandHeart };
@@ -47,7 +47,7 @@ function Opening({ onChoose }: { onChoose: (id: RoleId) => void }) {
           Ämneskartan
         </h1>
         <p className="game-lead">
-          Vad vill du lyfta på nästa Journal Club? Utforska 15 ämnen från vardagen på sal och rösta på 1–3 av dem.
+          Vad vill du lyfta på nästa Journal Club? Rösta på 1–3 av 15 ämnen. Vi markerar artiklar som passar din yrkesroll.
         </p>
         <h2>Välj din yrkesroll för att börja</h2>
         <div className="game-roles">
@@ -80,7 +80,7 @@ function Opening({ onChoose }: { onChoose: (id: RoleId) => void }) {
 }
 
 /** Ett ämne eller en artikel ovanpå frågorna, med samma innehåll som i kartan. */
-function Reader({ start, onClose }: { start: string; onClose: () => void }) {
+function Reader({ start, role, onClose }: { start: string; role: RoleId; onClose: () => void }) {
   const box = useRef<HTMLDialogElement>(null);
   const [path, setPath] = useState([start]);
   const node = NODE.get(path[path.length - 1])!;
@@ -103,7 +103,9 @@ function Reader({ start, onClose }: { start: string; onClose: () => void }) {
           <X size={18} aria-hidden />
         </button>
       </nav>
-      <Panel node={node} go={(id) => id && setPath([...path, id])} />
+      <ReadingRole.Provider value={role}>
+        <Panel node={node} go={(id) => id && setPath([...path, id])} />
+      </ReadingRole.Provider>
     </dialog>
   );
 }
@@ -149,7 +151,7 @@ export default function Game() {
         </main>
       )}
       {role && <IdleGuard onReset={clearRound} />}
-      {reading && <Reader key={reading} start={reading} onClose={() => setReading(undefined)} />}
+      {role && reading && <Reader role={role} key={reading} start={reading} onClose={() => setReading(undefined)} />}
     </div>
   );
 }

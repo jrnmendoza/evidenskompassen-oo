@@ -1,6 +1,7 @@
 import { DUEL_CARDS } from '../data/duelCards';
 import { originLabel } from '../data/topics';
-import { traceConnections, LINKS, NEAR, NODES, NODE, PERIODS, THREAD_NODES, TOPICS, type Kind, type MapNode } from './graph';
+import type { RoleId } from '../types';
+import { forRole, traceConnections, LINKS, NEAR, NODES, NODE, PERIODS, THREAD_NODES, TOPICS, type Kind, type MapNode } from './graph';
 
 export type Mode = 'web' | 'time';
 export interface View {
@@ -135,6 +136,7 @@ export class MapEngine {
   constructor(
     private canvas: HTMLCanvasElement,
     private onSelect: (id: string | null) => void,
+    private role: RoleId,
   ) {
     this.ctx = canvas.getContext('2d')!;
     // Settle on a roomy screen first. The homes on a phone follow from that.
@@ -1283,6 +1285,13 @@ export class MapEngine {
       ctx.closePath();
     } else ctx.arc(p.x, p.y, r, 0, 7);
     ctx.fill();
+    // A light centre is distinct from the outer selection ring and preserves the shape.
+    if (forRole(b.node, this.role)) {
+      ctx.fillStyle = CREAM;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, r * 0.52, 0, 7);
+      ctx.fill();
+    }
     if (strong || chosen || b.node.id === this.view.selected) {
       ctx.strokeStyle = chosen ? GOLD : CREAM;
       ctx.lineWidth = 2.5 * this.unit;

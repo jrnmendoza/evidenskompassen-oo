@@ -2,7 +2,8 @@ import { PAST_ARTICLES } from '../data/articles';
 import { CANDIDATE_ARTICLES } from '../data/candidates';
 import { eligibleIds } from '../data/scenarios';
 import { DEFAULT_TOPICS } from '../data/topics';
-import type { CandidateArticle, PastArticle, TopicCard } from '../types';
+import { ROLES } from '../data/roles';
+import type { CandidateArticle, PastArticle, RoleId, TopicCard } from '../types';
 
 /**
  * Beröringspunkter: sådant som artiklar i minst två ämnen handlar om. Varje artikel är vald för hand
@@ -244,6 +245,12 @@ function build() {
 
 export const { topics: TOPICS, articles: ARTICLES, threads: THREAD_NODES, sources: SOURCE_NODES, links: LINKS } =
   build();
+// Shared papers stay in the library but do not distinguish one role from another.
+export function forRole(node: MapNode, role: RoleId) {
+  const roles = node.paper?.primaryRoles;
+  return !!roles && roles.length < ROLES.length && roles.includes(role);
+}
+
 export const NODES: MapNode[] = [...SOURCE_NODES, ...THREAD_NODES, ...ARTICLES, ...TOPICS];
 export const NODE = new Map(NODES.map((n) => [n.id, n]));
 export const NEAR = new Map(NODES.map((n) => [n.id, new Set<string>()]));
